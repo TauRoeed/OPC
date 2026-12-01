@@ -1,0 +1,119 @@
+% Phone-readable scaling conclusions (likelihood-agent style).
+% Compile: pdflatex NOTE_scaling_conclusions.tex
+\documentclass[10pt]{article}
+\usepackage[paperwidth=5.8in,paperheight=10in,margin=0.35in]{geometry}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{0.45em}{0.12em}
+\titlespacing*{\subsection}{0pt}{0.35em}{0.08em}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{Scaling conclusions}\\[0.15em]
+\large Absolute \(V\), \(N^\star\), capacity$\times N$ --- with numbers}
+\author{OPC project}
+\date{1 December 2026 (Asia/Jerusalem)}
+
+\begin{document}
+\maketitle
+
+\noindent
+\textbf{Done:} Phase~0, Phase~1 linear ladders (\(n{=}5\)), capacity$\times N$ Tiers~1--3.\\
+\textbf{In flight:} Phase~2a seeds 300--309, \(R^\star\)+SoftThresh, \(N_{\max}{=}400\mathrm{k}\).\\
+\textbf{Not yet:} 800k/1.6M, full \(N{\times}C\), multi-ds/ESS, confirmatory.\\
+Primary: exact-greedy CTR\%.
+\(D{=}V_{\mathrm{OPC}}{-}V_{\mathrm{NLL}}\) in pp.
+Clear $=$ 95\% \(t\) CI excludes 0.
+Source: \texttt{NOTE\_ess\_opc\_usability}.
+
+\section{Absolute CTR rises; \(D\) flips}
+OPC absolute greedy climbs with \(N\).
+What flips is \(D\): NLL catches mild misspec; at strong \(\gamma\) NLL stalls.
+
+{\scriptsize
+\begin{tabular}{@{}r rrr l@{}}
+\toprule
+\(N\) & OPC & NLL & \(D\) [95\% CI] & clear \\
+\midrule
+\multicolumn{5}{l}{\textit{linear \(\gamma{=}2\)}} \\
+25k & 16.76 & 13.43 & $+3.33$ $[+1.00,+5.66]$ & \textbf{OPC} \\
+100k & 19.61 & 14.83 & $+4.78$ $[+1.52,+8.04]$ & \textbf{OPC} \\
+400k & 20.96 & 15.41 & $+5.55$ $[+1.94,+9.16]$ & \textbf{OPC} \\
+\bottomrule
+\end{tabular}}
+
+NLL \(\sim\)15\%; OPC \(\sim\)21\% @400k.
+Clipped ESS/\(N\) \(\sim\)0.3\% --- ESS collapse does \textbf{not} track \(\mathrm{sign}(D)\).
+
+\section{\(N^\star(\gamma)\) bands (linear)}
+{\scriptsize
+\begin{tabular}{@{}l ll@{}}
+\toprule
+world & \(N^\star\) band & key \(D\) \\
+\midrule
+\(\gamma{=}0\) & \((25\mathrm{k},50\mathrm{k}]\) &
+  \(D(50\mathrm{k}){=}{-}0.23\); clear NLL from 100k (\({-}1.04\)) \\
+\(\gamma{=}0.5\) & \((100\mathrm{k},200\mathrm{k}]\) &
+  clear OPC thru 25k (\({+}1.68\)); \(D(200\mathrm{k}){=}{-}0.06\) \\
+\(\gamma{=}2\) & none \(\le 400\mathrm{k}\) &
+  \(D\) stays \(+3.3\ldots +5.6\), CI LB\({>}0\) \\
+wellspec & \(D{\to}0\) &
+  \(D(400\mathrm{k}){=}{+}0.26\) \([{-}0.06,{+}0.58]\) \\
+\bottomrule
+\end{tabular}}
+
+\section{Capacity moves \(N^\star\) (mild \(\gamma\))}
+Tier~1 G1\_NO\_STOP. Mean \(D\) pp (\(n{=}5\)):
+
+{\scriptsize
+\begin{tabular}{@{}r rrrr@{}}
+\toprule
+\(N\) & \(\gamma\)0.5 mlp256 & lin & \(\gamma\)2 mlp256 & lin \\
+\midrule
+25k & +1.56 & +1.68 & +2.04 & +3.33 \\
+100k & $-$0.37 & +0.45 & +1.19 & +4.78 \\
+400k & $-$2.87 & $-$0.26 & +0.93 & +5.55 \\
+\bottomrule
+\end{tabular}}
+
+\(\gamma{=}0.5\) dose-response (clear\(*\)):
+
+{\scriptsize
+\begin{tabular}{@{}r rrr@{}}
+\toprule
+\(N\) & linear & mlp64 & mlp256 \\
+\midrule
+25k & \(\mathbf{+1.68}^*\) & +0.85 & +1.56 \\
+50k & +0.86 & +0.36 & +0.04 \\
+100k & +0.45 & $-$0.76 & $-$0.37 \\
+200k & $-$0.06 & \(\mathbf{-1.41}^*\) & $-$0.59 \\
+400k & $-$0.26 & \(\mathbf{-2.82}^*\) & $-$2.87 \\
+\bottomrule
+\end{tabular}}
+
+\(N^\star(\gamma{=}0.5)\): linear\(\approx\)200k \(\to\) mlp64\(\approx\)100k \(\to\) mlp256\(\approx\)50k.
+G2 PASS (no \({>}2\)pp hurt @ \(\gamma{=}0\), 25k).
+
+\section{A3-0 pin}
+Strong lik oracle \(\gamma{=}0\): \(V_{\mathrm{lin,lik}}\approx\mathbf{19.9}\) (was \(\sim\)13).
+Legacy NLL@100k \(\sim\)18.5 does not beat it \(\Rightarrow\) no huge-\(N\) A3 for that F2.
+File: \texttt{phase0\_a3\_0/lik\_pin\_decision.json}.
+
+\section{Does not claim}
+Universal \(N^\star\) outside ML+frozen BPR+\texttt{clip:10}.
+SoftAND/ST \(N\)-laws (Phase~2 SoftThresh is first check).
+Power-law exponents (need leave-largest-\(N\)-out).
+Capacity substitutes for data when \(R^2(\phi)\approx 0\).
+
+\section{Program}
+Phase~0/1 + capacity$\times N$ \textbf{done}.
+Phase~2a \textbf{running} (GPU1 \(R^\star\), GPU2 SoftThresh).
+Next: 2b \(N_{\max}\in\{800\mathrm{k},1.6\mathrm{M}\}\), then Phases~3--5.
+Protocol: \texttt{PROTOCOL\_LOCKED\_scaling\_phase2.md}.
+
+\end{document}
