@@ -1,0 +1,289 @@
+% Phone portrait lab note: SoftAND/ST scaling as qualification of the R* DiD spine.
+% Compile from this directory:
+%   pdflatex REPORT_smallN_ess_bias_infinity.tex && pdflatex REPORT_smallN_ess_bias_infinity.tex
+\documentclass[11pt]{article}
+
+\usepackage[
+  paperwidth=108mm,
+  paperheight=192mm,
+  top=7mm,bottom=9mm,left=6.5mm,right=6.5mm
+]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{needspace}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\setlist[itemize]{leftmargin=1.05em,itemsep=0.15em,topsep=0.15em}
+\pagestyle{plain}
+\graphicspath{{figs/}}
+
+\newcommand{\phonesection}[1]{\Needspace{7\baselineskip}\section*{#1}}
+\newcommand{\phonesub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
+\newcommand{\why}[1]{\par{\footnotesize\color{blue!35!black}\textit{Why this matters:} #1\par}}
+\newcommand{\take}[1]{\par{\footnotesize\color{black!75}\textbf{Takeaway.} #1\par}}
+\newcommand{\stag}[1]{\texttt{[#1]}}
+
+\title{\textbf{Decision regret of logged NLL vs DR}\\[0.15em]
+\large SoftAND / SoftThresh phase diagram\\
+(lab note under the \(R^\star\) DiD spine)\\[0.1em]
+\normalsize Phone report --- greedy CTR; 95\% \(t\) CI}
+\author{OPC misspec program}
+\date{8 Dec 2026 (Asia/Jerusalem)}
+
+\begin{document}
+\maketitle
+
+{\footnotesize\raggedright
+\textbf{Spine.} Primary positive result is confirmatory \(R^\star\) DiD
+(\(+1.53\) \([+0.97,+2.09]\), 10/10) in the paper draft.
+This note qualifies that result with SoftAND/SoftThresh
+\(N\)-scaling under bias=high --- a phase diagram, not a second paper.
+Primary metric: exact-greedy CTR\% \(V_{\mathrm{gr}}\).
+Gap \(D{=}V_{\mathrm{OPC}}{-}V_{\mathrm{NLL}}\) (pp).
+DiD\((\gamma){=}D(\gamma){-}D(0)\).
+\emph{Clear} $=$ 95\% Student-\(t\) CI excludes 0.
+Logger CTR pinned at 5\% --- reported \(V\) is
+\emph{learned-policy} CTR, often \(15\)--\(30\%\).
+\par}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{1. The pedagogic question}
+
+You have offline clicks from a logger.
+Two learners of the \emph{same policy-head} capacity:
+\begin{itemize}
+  \item \textbf{NLL}: fit \(q(x,a)\) by logged Bernoulli likelihood, then greedy
+        (estimate-then-optimize / ETO).
+  \item \textbf{OPC/DR}: optimize a doubly robust estimate of policy value
+        (integrate-estimate-optimize / IEO / decision-aware).
+  \item \textbf{Hybrid}: NLL\(\to\)DR epoch warm-start schedule
+        (default \(f{=}0.5\)) --- \emph{not} a new estimator.
+\end{itemize}
+
+When does value optimization beat likelihood?
+We dial \textbf{sample size} \(N\) and residual strength \(\gamma\)
+on SoftAND\*/SoftThresh stress tests (orthogonalized \(\phi\)).
+The conference claim lives in \(R^\star\) DiD; SoftAND answers
+\emph{when that claim fails to transfer}.
+
+\why{Misspec favoring DR is known in OPL.
+The dial + SoftAND null at moderate \(\gamma\) + measured \(N\) crossings
+are the empirical contribution.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{2. World in one equation}
+
+Truth (clean BPR factors \(x,y\)):
+\[
+q^\star(u,a)=\sigma\!\bigl(b+\langle x_u,y_a\rangle+\gamma\,\alpha\,\phi(u,a)\bigr),
+\]
+with \(\mathrm{sd}(\phi){=}1\) after \(\perp\) to the affine-bilinear span
+(\texttt{norm=v2}).
+Primary stress families here: SoftAND\(^\star\), SoftThresh \(\tau{=}1.5\).
+Logging features may be warped: \(x\mapsto\widetilde x\).
+
+\stag{CONFOUND} All SoftAND/ST scaling below used
+\texttt{bias=high}.
+So \(\gamma{=}0\) is \emph{not} clean well-spec --- biased features + covariate shift remain.
+DR also gets an extra sklearn \(\hat q\) on \([x,a,x{\cdot}a]\)
+(matched capacity is policy-head only).
+Val fixed at \(20\mathrm{k}\); \(\pi_0\) known; oracle greedy CTR.
+
+\take{5\% is \emph{logger} CTR. Tables report \emph{deployment} greedy CTR.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{3. SoftAND: raw \(D\) vs DiD}
+
+\begin{center}
+\includegraphics[width=\linewidth]{fig_softand_D_vs_N.png}
+\end{center}
+
+{\scriptsize
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\(N\) & \(D(0)\) & \(D(0.5)\) & \(D(2)\) \\
+\midrule
+6.25k & \(+1.61\) OPC & \(+1.58\) OPC & \(+1.70\) OPC \\
+50k & \(-0.63\) --- & \(-0.65\) NLL & \(-0.56\) NLL \\
+100k & \(-1.45\) NLL & \(-1.37\) NLL & \(-0.38\) --- \\
+400k & \(-1.41\) NLL & \(-0.83\) NLL & \(+0.93\) OPC \\
+\bottomrule
+\end{tabular}}
+
+\(D(N)\) at \(\gamma{=}0\) and \(\gamma{=}0.5\) \textbf{overlay} through \(\sim 100\mathrm{k}\):
+DiD \(D(0.5){-}D(0)\approx 0\).
+Small-\(N\) OPC under bias=high is therefore \emph{not} a mild-misspec effect ---
+it is the \(\gamma{=}0\) curve.
+What grows with \(N\) is \(D(2){-}D(0)\).
+
+\why{Reading raw \(D\) alone invites the false thumb rule
+``mild \(\gamma\Rightarrow\) crossover.'' DiD nets out the \(\gamma{=}0\) baseline.}
+
+\take{Report DiD\((N,\gamma)\). Small-\(N\) OPC is bias=high / small \(N\),
+not mild residual misspec.}
+
+% Planned companion: fig_softand_did.png (DiD vs N for γ∈{0.5,2}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{4. SoftAND \(\gamma{=}2\): re-entrant \(D(N)\)}
+
+At \(\gamma{=}2\), mid-ladder is \textbf{U-shaped / re-entrant},
+not a ``persistent gap'':
+\begin{itemize}
+  \item clear OPC at 6.25k (\(D{=}{+}1.70\));
+  \item clear NLL dip at \(50\mathrm{k}\) (\(D{=}{-}0.56\));
+  \item OPC returns at \(400\mathrm{k}\) (\(D{=}{+}0.93\)).
+\end{itemize}
+P1 (\(n{=}20\)) repeats \(\gamma{=}2\) OPC at \(400\mathrm{k}\)
+(\(D{=}{+}1.15\)).
+
+\begin{center}
+\includegraphics[width=\linewidth]{fig_softand_g2_abs.png}
+\end{center}
+
+\take{Under linear SoftAND \(\gamma{=}2\), absolute CTR of the NLL\(\to\)DR
+schedule often leads mid-\(N\); describe \(D(N)\) as re-entrant.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{5. Hybrid = warm-start schedule}
+
+On SoftAND/SoftThresh \(\gamma{\approx}2\) \emph{linear}, hybrid often
+best absolute CTR from mid \(N\) onward
+(SoftAND 12.5k\(\to\)400k; SoftThresh through 1.6M--3.2M).
+P4 sentinel: at 6.25k pure OPC can edge hybrids;
+at 25k--100k, adapt / \(f{=}0.5\) win among linear arms.
+
+\stag{COUNTEREX} SoftAND MLP \(\gamma{=}2\) @\(100\mathrm{k}\):
+NLL leads \emph{and} hybrid loses
+(mlp64: NLL \(22.4\) vs hybrid \(21.3\); mlp256: NLL \(22.1\) vs hybrid \(22.0\)).
+
+\why{Treat hybrid as a linear-class NLL\(\to\)DR warm-start,
+not a default estimator or asymptotic interpolant.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{6. Embedding-space noise}
+
+\begin{center}
+\includegraphics[width=\linewidth]{fig_bias_axes_D.png}
+\end{center}
+
+Matched \(\texttt{signal\_kept}\) (label carefully: all50 kept\({\approx}0.50\)
+vs solos @ \(0.85\) are \emph{not} matched across bars):
+\begin{itemize}
+  \item \textbf{group} (cluster): strongest OPC/hybrid edge
+        (group50 \(\gamma{=}2\): \(D{\approx}{+}4\)--\(5\) at small \(N\);
+         group85 @12.5k: \(D{=}{+}7.17\)).
+  \item \textbf{vector} (personal): weaker / noisier.
+  \item \textbf{warp} (global): softest for OPC; @100k often NLL.
+  \item \textbf{all-three @ kept\({\approx}0.5\)} + mild \(\gamma\):
+        @100k clear NLL (\(D{=}{-}1.79\)).
+\end{itemize}
+
+\take{``Noisy embeddings'' \(\neq\) always OPC.
+Structure of the noise + \(N\) + residual \(\gamma\) decide.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{7. Capacity (incomplete)}
+
+SoftAND \(\times\) mlp64/256 with \textbf{bias=high} cocktail
+at \(N\in\{6.25\mathrm{k},25\mathrm{k},100\mathrm{k}\}\)
+(\emph{extend runs in flight} past \(100\mathrm{k}\)):
+
+\begin{center}
+\includegraphics[width=\linewidth]{fig_mlp_vs_linear_g2.png}
+\end{center}
+
+{\scriptsize
+\begin{tabular}{@{}l r r@{}}
+\toprule
+SoftAND \(\gamma{=}2\) @100k & CTR OPC & CTR NLL \\
+\midrule
+linear & 18.6 & 19.0 (unclear \(D\)) \\
+mlp64 & 19.5 & \textbf{22.4} clear NLL \\
+mlp256 & 20.3 & \textbf{22.1} clear NLL \\
+\bottomrule
+\end{tabular}}
+
+Existing \(R^\star\) mlp256 ladder through \(400\mathrm{k}\):
+point \(D\) compresses (\({+}2.04\to{+}0.93\)) but stays
+non-negative (CIs wide, \(n{=}5\)).
+% Planned: fig_capacity_panel.png (SoftAND MLP stop@100k + R* mlp256).
+
+\stag{OBSERVED} Extra capacity can flip SoftAND \(\gamma{=}2\) toward NLL by \(100\mathrm{k}\).
+\stag{IN FLIGHT} SoftAND MLP\({\ge}400\mathrm{k}\); solo-axis \(\times\) MLP;
+\texttt{bias=none} clean-feature ladder.
+
+\why{``OPC forever under strong misspec'' was a linear SoftAND claim.
+Try capacity before switching objective.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{8. Mega-\(N\) / free HPO (not ``infinity'')}
+
+\begin{center}
+\includegraphics[width=\linewidth]{fig_infinity_softand.png}
+\end{center}
+
+Do \emph{not} join locked \(\leftrightarrow\) free HPO as one continuous curve.
+Locked schedule (\(n_{\mathrm{trials}}{=}1\)) falsely revived mild-\(\gamma\)
+OPC at \(3.2\mathrm{M}\) (footnote artifact).
+\textbf{Free HPO} (\(60\) trials), through \(3.2\mathrm{M}\) under this linear class:
+\begin{itemize}
+  \item SoftAND \(\gamma{=}0.5\): \(D{=}{+}0.19\) \([{-}0.35,{+}0.73]\) unclear.
+  \item SoftAND \(\gamma{=}2\): \(D{=}{+}2.85\) \([{+}2.20,{+}3.51]\) OPC.
+  \item SoftThresh \(\gamma{=}0.5\): \(D{=}{+}0.87\) clear OPC
+        --- contradicts any ``mild \(\Rightarrow\) NLL forever'' rule
+        (possible second crossover \(N^{\star\star}\)).
+  \item SoftThresh \(\gamma{=}2\): \(D{=}{+}6.68\) OPC; hybrid CTR \(\approx 30.7\%\).
+\end{itemize}
+
+\take{Say ``through \(3.2\mathrm{M}\) under free HPO in this linear class'' ---
+never ``infinity'' as a proved limit.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{9. ESS mediation (M2)}
+
+Model \(D=\alpha+\beta_N\log N+\beta_\rho\rho_{\%}+\beta_{N\rho}(\log N)\rho_{\%}\).
+Median-\(\rho\to\)OPC rule disagrees with \(\mathrm{sign}(D)\) on
+\textbf{56\%} of SoftAND/ST cells.
+Low-\(\rho\) tertile has \emph{higher} mean \(D\).
+
+\take{Ignore \(\rho\) as a veto. Report it; decide on greedy \(D\) / DiD CI.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{10. Inventory + queue}
+
+\begin{itemize}
+  \item SoftAND/ST identifying ladders \(N\) to \(400\mathrm{k}\) (linear, bias=high).
+  \item SoftThresh 800k / 1.6M (p2b); free HPO to \(3.2\mathrm{M}\).
+  \item P1 SoftAND confirm \(n{=}20\); P2 geometry; P3 fairness; P4 hybrid sentinel.
+  \item SoftAND MLP sanity (bias=high) to \(100\mathrm{k}\) only.
+  \item \(R^\star\) mlp256 capacity ladder to \(400\mathrm{k}\) (existing).
+\end{itemize}
+
+\stag{QUEUED} \texttt{bias=none}; oracle \(V^\star / V^\star_{\mathrm{class}} / V_{\mathrm{KL}}\);
+\(\hat q\) ablations (DM-only, NLL-as-\(\hat q\)); SoftAND MLP+hybrid \(\ge 400\mathrm{k}\);
+matched IPS-BCE / joint NLL+\(\lambda\)DR.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{11. Conference-facing claim (lab note)}
+
+Under a locked residual dial, exact-greedy value of linear DR vs NLL is a
+\textbf{sample-size / capacity race}.
+Primary positive: \(R^\star\) confirmatory DiD at moderate \(\gamma\).
+SoftAND null at moderate \(\gamma\) + re-entrant strong-\(\gamma\) linear gap
+qualify when the claim transfers.
+NLL\(\to\)DR warm-start is a linear-class schedule (MLP SoftAND counterexample).
+Not an asymptotic misspecification theorem.
+
+\end{document}
