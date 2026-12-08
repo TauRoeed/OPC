@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1.4cm]{geometry}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks
+
+\title{Cross-validation for\\off-policy learning}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to read this note}
+
+This note is the math of one pilot. It trains a policy.
+It does not only score a policy that is already fixed.
+
+Read it in order. Each symbol is defined once, the first time it appears.
+A line that starts with \emph{Why} says what that formula is for.
+A line that starts with \emph{Check} is a small pause: if that sentence is clear, the next formula will be too.
+
+The last section is what the three seeds actually did. The formulas above are exactly the ones in that run.
+
+\section{The object we train}
+
+A row in the log is a tuple
+\[
+(x,\, a,\, r,\, \mu).
+\]
+Here \(x\) is the user, \(a\) is the item the logger showed, \(r\in\{0,1\}\) is the click, and
+\[
+\mu=\mu(a\mid x)
+\]
+is the probability the logger assigned to that item. In this simulator \(\mu\) is known.
+
+The learner is a policy \(\pi_\theta\). It starts as the logger. The score is a linear correction of the logger embeddings, and that correction starts at zero, so
+\[
+\pi_\theta(\,\cdot\mid x)=\mu(\,\cdot\mid x)
+\]
+at step zero. Training changes \(\theta\). The delivered object is \(\pi_\theta\) after the last epoch.
+
+\emph{Why.} The cross-validation step never edits \(\theta\). It only chooses which loss the next epoch is allowed to descend.
+
+\emph{Check.} If \(\theta\) did not move, we would not have trained a policy.
+
+\section{Four losses, one row at a time}
+
+Fix \(\theta\) for a moment. Write the importance weight of the logged item as
+\[
+w=\frac{\pi_\theta(a\mid x)}{\mu}.
+\]
+A reward model \(\hat q(x,a')\) is fit once, by cross-fitting, and then frozen. The direct term is the value of the whole policy under that model:
+\[
+m(x)=\sum_{a'}\pi_\theta(a'\mid x)\,\hat q(x,a').
+\]
+Each candidate loss has a number on every logged row.
+
+\begin{align*}
+\text{DM}
+  &= m(x),\\[0.3em]
+\text{IPS}_{10}
+  &= \min(w,10)\,r,\\[0.3em]
+\text{DR}
+  &= m(x)+w\bigl(r-\hat q(x,a)\bigr),\\[0.3em]
+\text{DR}_{10}
+  &= m(x)+\min(w,10)\bigl(r-\hat q(x,a)\bigr).
+\end{align*}
+
+The validator, on the other side of the split, is raw inverse propensity on the same row:
+\[
+v=w\,r.
+\]
+\emph{Why.} \(v\) is unbiased for the value of \(\pi_\theta\) when \(\mu\) is the true logging probability. The four lines above are the candidates. \(v\) is the yardstick. It is not itself a training loss.
+
+\emph{Check.} DM ignores \(r\) and \(\mu\). IPS ignores \(\hat q\). DR uses both. Clipping replaces \(w\) by \(\min(w,10)\) and changes the target.
+
+\section{One split}
+
+There are \(n\) rows. For a candidate with per-row numbers \(c_1,\ldots,c_n\), let \(\sigma_c\) be their sample standard deviation, and let \(\sigma_v\) be the same for \(v_1,\ldots,v_n\). The candidate is given
+\[
+n_c
+=\mathrm{clip}\!\left(
+\mathrm{round}\!\left(n\,\frac{\sigma_c}{\sigma_c+\sigma_v}\right),\,
+0.05n,\,
+0.95n
+\right)
+\]
+rows. The validator receives the other \(n-n_c\) rows. If both standard deviations are zero, the split is half and half.
+
+\emph{Why.} A noisy side needs more rows before its average is worth comparing. The validator is usually the noisy side, so it usually receives the larger share.
+
+Draw \(K=10\) random permutations of the same \(n\) rows. Permutation \(k\) is shared by every candidate. On that permutation the loss of a candidate is one number, the squared gap of two averages:
+\[
+L_k
+=\Bigl(
+\underbrace{\mathrm{mean}(c)}_{\text{first }n_c\text{ rows}}
+-
+\underbrace{\mathrm{mean}(v)}_{\text{the other rows}}
+\Bigr)^{\!2}.
+\]
+
+\emph{A four-row picture.} Suppose the candidate rows average to \(0.30\) and the validator rows average to \(0.42\). Then
+\[
+L=(0.30-0.42)^2=0.0144.
+\]
+A second permutation might give \(L=0.002\). The candidate is judged by those \(K\) numbers, not by a single split.
+
+\emph{Check.} \(L_k\) is small when the candidate's average and the validator's average tell the same story about this frozen \(\pi_\theta\).
+
+\section{The choice for the next epoch}
+
+Average the \(K\) losses, and add one standard error:
+\begin{align*}
+\bar L
+&=\frac1K\sum_{k=1}^{K} L_k,\\[0.4em]
+U
+&=\bar L+\frac{s}{\sqrt K}.
+\end{align*}
+Here \(s\) is the sample standard deviation of \(L_1,\ldots,L_K\). The next epoch uses the candidate with the smallest \(U\), among
+\[
+\text{DM},\;
+\text{IPS}_{10},\;
+\text{DR}_{10},\;
+\text{DR}.
+\]
+If two upper bounds tie, that list is also the tie-break: DM wins a tie against the others.
+
+\emph{Why the extra \(s/\sqrt K\).} A candidate that looks good on average, but whose \(L_k\) jump around, has to beat a calm candidate by a visible margin. One lucky split is not enough.
+
+There is a second gate. On the validator rows of the winning candidate, let \(w_i\) be the importance weights and let \(n_{\mathrm{val}}\) be the number of those rows. The effective-sample fraction is
+\[
+\frac{1}{n_{\mathrm{val}}}
+\cdot
+\frac{\bigl(\sum_i w_i\bigr)^2}{\sum_i w_i^2}.
+\]
+Average that fraction over the \(K\) splits. If the average is below \(0.01\), the epoch is \emph{unresolved}. Training keeps whatever loss it used last. Before any epoch has resolved, that fallback is \(\text{DR}_{10}\).
+
+\emph{Why the gate.} A tiny effective sample means the validator average is one or two rows in disguise. The squared gap is then noise, and we do not switch the loss because of it.
+
+\emph{Check.} Resolving an epoch changes the loss. It does not, by itself, change \(\theta\).
+
+\section{The epoch that actually learns}
+
+After the choice, \(\theta\) is updated for one epoch of Adam, step size \(10^{-3}\), batches of \(2048\), on all \(n\) rows. The loss is the mean of the chosen per-row number, with a minus sign in front so gradient descent ascends it. The gradient is the direct one: \(w\) depends on \(\pi_\theta\), and that dependence is kept.
+
+Then \(\theta\) is frozen again, the four averages are rebuilt, and a new \(U\) is computed. Ten epochs. No selection of a checkpoint. No second training run on the full log.
+
+The four controls do the same training with the loss held fixed, so the path can be compared with ``always DM'', ``always \(\text{IPS}_{10}\)'', ``always \(\text{DR}_{10}\)'', and ``always DR''.
+
+\emph{Check.} Same data, same start, same number of epochs. The only difference is which formula supplies the gradient.
+
+\section{What the pilot did}
+
+MovieLens, linear policy, \(n=10^5\) logged rows, seeds \(100,101,102\). The world is bilinear at \(\gamma=0\), and it carries a SoftAND residual at \(\gamma=100\). The table is mean oracle greedy CTR, in percentage points.
+
+\begin{center}
+\begin{tabular}{lcc}
+loss used for training & \(\gamma=0\) & \(\gamma=100\)\\
+\hline
+path & \(29.70\) & \(18.32\)\\
+DM & \(29.70\) & \(18.32\)\\
+\(\text{IPS}_{10}\) & \(28.93\) & \(23.51\)\\
+\(\text{DR}_{10}\) & \(28.75\) & \(21.92\)\\
+DR & \(26.85\) & \(26.82\)
+\end{tabular}
+\end{center}
+
+At epoch \(0\), \(\pi_\theta\) is the logger, so \(w\) is about \(1\) on every row. DM then has the smallest \(U\): its average sits on the validator, and its \(L_k\) barely move. The first epoch therefore trains DM.
+
+At \(\gamma=0\), DM keeps the smallest \(U\) for all ten epochs. The effective-sample fraction stays above \(0.01\), near \(0.26\) at the end. The path and the DM control finish on the same policy. That policy is the best of the four controls.
+
+At \(\gamma=100\), epoch \(0\) again chooses DM. One epoch of DM drives the effective-sample fraction from about \(1\) to about \(5\cdot 10^{-4}\). Epochs \(1\) through \(9\) are unresolved, so they keep DM. The path finishes on the DM policy, at \(18.32\). The control that trained DR for all ten epochs finishes at \(26.82\).
+
+\emph{Why this is the end of the note.} The rule did what it was built to do. At the logger it trusted the calm surrogate. After that surrogate had moved the policy, the validator was too thin to change the decision, and the path stayed there.
+
+\end{document}
