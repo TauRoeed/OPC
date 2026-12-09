@@ -1,0 +1,219 @@
+% Phone note: cross-validation may grade an estimator only when the
+% policy it just picked still overlaps the log.
+% Compile: pdflatex NOTE_cv_picks_estimator.tex
+\documentclass[10pt]{article}
+\usepackage[paperwidth=5.8in,paperheight=10in,margin=0.42in]{geometry}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{0.55em}{0.2em}
+\titlespacing*{\subsection}{0pt}{0.4em}{0.12em}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\setlength{\parskip}{0.32em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{When cross-validation can pick the estimator}\\[0.2em]
+\large Two policies, one veto}
+\author{OPC project}
+\date{9 December 2026 (Asia/Jerusalem)}
+
+\begin{document}
+\maketitle
+
+\noindent
+We train several policies by log loss on logged clicks, then we have to deploy one.
+Cross-validation is asked to choose the scorer, and that scorer chooses the policy.
+This note says when that request can be answered, using two policies from the vector-noise grid.
+The user and item vectors in that grid are noisy.
+
+\section{The grid, in one paragraph}
+
+MovieLens. The click logit is a linear score plus $\gamma$ times a SoftAND term, a fixed nonlinear residual.
+$\gamma = 0$ is linear. $\gamma = 100$ is dominated by that residual.
+Each seed logs $100{,}000$ rows and holds out half, so $n = 50{,}000$.
+The starting policy, called \texttt{init}, is the embedding dot product with no training.
+The other policies are small MLPs trained on the logged clicks.
+Click rates below are the true greedy click rate, in percentage points, unless a cell is labeled as a score.
+
+\section{What the split was grading}
+
+Three numbers sit on each logged row.
+$p$ is the logger's probability of the logged item.
+$r$ is the logged click, $0$ or $1$.
+$q$ is a cross-fit estimate of the expected click.
+$q_{\mathrm{greedy}}$ is $q$ at the candidate policy's greedy item.
+In the correction below, the $q$ next to $r$ is $q$ on the logged row.
+
+For a greedy policy the weight on a row is
+\[
+w =
+\begin{cases}
+1/p & \text{if the logged item is the greedy item},\\
+0 & \text{otherwise}.
+\end{cases}
+\]
+A ranker is a cap $M \in \{1, 10, 100, \text{none}\}$ on that weight.
+Its score is the direct piece plus a self-normalized correction,
+\[
+\mathrm{score}(M)
+= \mathrm{mean}(q_{\mathrm{greedy}})
++ \frac{\sum \min(w, M)\,(r - q)}{\sum \min(w, M)}.
+\]
+On one slice the ranker scores every policy with this formula and keeps the best, $\pi_{M}$.
+On the complement, plain IPS picks its own winner, $\pi_{\mathrm{IPS}}$.
+The loss of the split is
+\[
+\mathrm{IPS}(\pi_{\mathrm{IPS}}) - \mathrm{IPS}(\pi_{M}).
+\]
+The ranker with the smallest average loss is the one we keep.
+The unclipped ranker is the case $M = \mathrm{none}$.
+
+That loss is a measurement only when the complement still contains enough logged plays of the chosen policy's greedy item.
+The effective sample size says how many:
+\[
+\mathrm{ESS}
+= \frac{(\sum w)^{2}}{n \sum w^{2}},
+\qquad
+n_{\mathrm{eff}} = \mathrm{ESS} \times n.
+\]
+$n_{\mathrm{eff}}$ is the number of rows the IPS number is made of.
+
+The direct method, written DM below, does not use $w$.
+It is the average of $q_{\mathrm{greedy}}$.
+It can score a policy the logger almost never played.
+It is right when $q$ matches the click, and wrong when the residual in the click logit is large enough that $q$ no longer matches the click.
+
+\section{Two policies}
+
+Means over ten seeds. The column \emph{eff.\ rows} is the mean of $n_{\mathrm{eff}}$.
+A single seed can sit far from that mean.
+
+\begin{center}
+\scriptsize
+\begin{tabular}{@{}l l r r r r r@{}}
+\toprule
+$\gamma$ & policy & true & log loss & eff.\ rows & DM & IPS \\
+\midrule
+0 & init & 22.3 & 4.08 & 7{,}408 & 22.8 & 22.2 \\
+0 & mlp\_hi\_wd & 19.8 & 0.45 & 294 & 19.9 & 20.3 \\
+100 & init & 7.1 & 4.76 & 7{,}306 & 7.7 & 7.2 \\
+100 & mlp\_hi & 23.9 & 0.16 & 5 & 6.7 & 16.9 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $\gamma = 0$, \texttt{init} is the best policy in the grid.
+Its log loss is awful, because those embedding scores were never calibrated as click probabilities.
+Log loss keeps \texttt{mlp\_hi\_wd}.
+DM and IPS both see that \texttt{init} is ahead on average.
+The split's IPS judge is not reliable seed by seed: on seeds 100 and 107 it scores \texttt{mlp\_hi\_wd} at 24.5 and 24.2, above \texttt{init}, while the true rates are 19.6 and 19.9.
+DM stays near 20 for the trained policy and near 23 for \texttt{init}.
+
+At $\gamma = 100$, \texttt{mlp\_hi} is the best policy and the best log loss, on all ten seeds.
+It matches the logger on about five rows.
+DM scores it 6.7 and scores \texttt{init} 7.7, so DM has the order reversed and both numbers are far from 23.9.
+Across the ten seeds, IPS for this policy runs from about 4 to about 42.
+The split cannot tell it from a much worse policy.
+
+\section{The rule}
+
+Log loss proposes. DM may veto that proposal only while the proposal is still visible.
+
+\begin{enumerate}
+\item Proposal $=$ the policy with the smallest held-out log loss.
+\item If that policy has fewer than 30 effective rows, deploy it.
+\item Otherwise restrict to policies with at least 30 effective rows.
+Let the safe policy be the one with the highest DM score in that set.
+\item If the safe policy's DM score is higher than the proposal's DM score, deploy the safe policy.
+Otherwise deploy the proposal.
+\end{enumerate}
+
+The cutoff is a few dozen rows, so that a policy with hundreds of rows can be compared and a policy with about five rows cannot.
+Thirty is the cutoff used in the replay below. It is a visibility cutoff, not a tuned click-rate target.
+
+\subsection*{$\gamma = 0$, seed 101, the veto fires}
+
+Log loss proposes \texttt{mlp\_hi\_wd}: true click rate 19.4, log loss 0.45, 450 effective rows.
+The table's 294 is the mean; this seed is higher.
+DM scores the proposal 19.7 and scores \texttt{init} 22.8.
+Both are visible, and 22.8 is higher than 19.7, so step 4 deploys \texttt{init}.
+The true rate of \texttt{init} on this seed is 22.0.
+
+This happens on 9 of 10 seeds.
+Seed 104 is the miss. Log loss proposes \texttt{mlp\_wd}, true rate 18.7, with 21 effective rows.
+Twenty-one is below the cutoff, so step 2 deploys \texttt{mlp\_wd} and does not substitute \texttt{init}, whose true rate on that seed is 23.2.
+The mean over seeds is 21.8.
+The old split ranker gets 22.3. Log loss alone gets 19.3. The best policy in the grid is 22.3.
+
+\subsection*{$\gamma = 100$, seed 100, the veto stays silent}
+
+Log loss proposes \texttt{mlp\_hi}: true click rate 27.7, log loss 0.15, 3 effective rows.
+The table's 5 is the mean.
+DM scores the proposal 8.4 and scores \texttt{init} 6.4.
+Both scores are far from 27.7. Three rows are below the cutoff, so step 2 deploys \texttt{mlp\_hi} and does not consult DM.
+The same silence holds on all ten seeds. The mean is 23.9, next to the best policy in the grid at 24.1.
+The old split ranker gets 21.9, because on the seeds where the unclipped ranker won the split, a weak policy was deployed.
+
+\section{The same rule, as a cross-validation that may abstain}
+
+The old split always wrote down an IPS loss, including splits where the chosen policy had about five effective rows.
+That loss was noise, and the smallest noise won.
+This is how the unclipped ranker ($M = \mathrm{none}$) got 2 of 10 seeds at $\gamma = 100$.
+
+Tie the grade to the log-loss proposal, which is what steps 2 to 4 already do.
+
+If the proposal has fewer than 30 effective rows on the complement, abstain and keep the proposal.
+That is step 2.
+If the proposal is visible, replace it when DM wins on the visible policies.
+That is steps 3 and 4.
+
+At $\gamma = 0$ the proposal usually has a few hundred effective rows, so DM is consulted and replaces it with \texttt{init}.
+At $\gamma = 100$ the proposal has about five effective rows, so the split abstains and the proposal stays.
+DM's preference for \texttt{init} on that grid is not consulted.
+An IPS regret on those five rows is not allowed to choose the ranker.
+
+\section{Gamma = 1, seed 106, the veto is wrong}
+
+Log loss proposes \texttt{mlp\_hi\_wd}: true click rate 21.7, 212 effective rows.
+DM scores it 17.3 and scores \texttt{init} 20.4, so step 4 deploys \texttt{init}, whose true rate is 19.1.
+The residual in the click logit is already large enough that $q$ under-scores the trained policy, and 212 rows are enough for the rule to trust that score.
+The veto fires on 4 of 10 seeds.
+The mean falls from 20.5 for log loss alone to 19.9.
+The best policy in the grid is 21.1.
+
+\section{Replay on the logged scores}
+
+The table applies the veto to scores already computed on the full holdout.
+A fresh cross-validation would choose on one half and deploy from the other.
+Read the table as a check of the direction.
+
+\begin{center}
+\small
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+$\gamma$ & best & split ranker & log loss & veto \\
+\midrule
+0 & 22.3 & 22.3 & 19.3 & 21.8 \\
+1 & 21.1 & 19.5 & 20.5 & 19.9 \\
+10 & 27.4 & 24.7 & 26.8 & 26.8 \\
+100 & 24.1 & 21.9 & 23.9 & 23.9 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At $\gamma = 0$ the veto recovers most of the gap that log loss gives up, and it gives a little back on the one seed with 21 effective rows.
+At $\gamma = 10$ and $\gamma = 100$ the proposal has about 5 to 8 effective rows, the veto stays silent, and the result matches log loss.
+Those are the cells where the split ranker was losing about two points by trusting an unclipped draw.
+At $\gamma = 1$ the veto speaks too soon.
+
+\section{What to keep}
+
+The holdout can rank two policies when both still have a few dozen effective rows.
+In this grid, DM is the score that got those comparisons right at $\gamma = 0$.
+The holdout cannot rank a policy built from about five rows.
+Log loss is the score that orders the trained policies there.
+A cross-validation that turns every split into an IPS regret will, on the five-row policies, choose a ranker by lottery.
+\end{document}
