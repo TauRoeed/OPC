@@ -1,0 +1,224 @@
+% Phone portrait --- pedagogic note: usage manual + value-stationarity dial g.
+% Compile from this directory:
+%   pdflatex NOTE_usage_regime_phone.tex && pdflatex NOTE_usage_regime_phone.tex
+\documentclass[11pt]{article}
+
+\usepackage[
+  paperwidth=108mm,
+  paperheight=192mm,
+  top=7mm,bottom=9mm,left=6.5mm,right=6.5mm
+]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{needspace}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\setlist[itemize]{leftmargin=1.05em,itemsep=0.15em,topsep=0.15em}
+\pagestyle{plain}
+
+\newcommand{\phonesection}[1]{\Needspace{7\baselineskip}\section*{#1}}
+\newcommand{\phonesub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
+\newcommand{\why}[1]{\par{\footnotesize\color{blue!35!black}\textit{Why this matters:} #1\par}}
+\newcommand{\take}[1]{\par{\footnotesize\color{black!75}\textbf{Takeaway.} #1\par}}
+\newcommand{\stag}[1]{\texttt{[#1]}}
+
+\title{\textbf{When to ship NLL, DM, or DR}\\[0.15em]
+\large A usage manual + the value-stationarity dial \(g\)\\[0.1em]
+\normalsize Phone note --- after Paper~A/B}
+\author{OPC misspec program}
+\date{11 Dec 2026 (Asia/Jerusalem)}
+
+\begin{document}
+\maketitle
+
+{\footnotesize\raggedright
+\textbf{Stage.} SoftAND-null \stag{NO-GO}.
+Paper~A (audit) + Paper~B (matched-\(B\) structure) done.
+This note: \textbf{method usage manual} and the locked dial
+\(g=\nabla_\theta\widehat V_{\mathrm{DR}}(\pi_\theta)|_{\hat\theta_{\mathrm{ETO}}}\).
+Protocol: \texttt{PROTOCOL\_LOCKED\_usage\_regime.md}.
+Numbers: \texttt{usage\_regime\_g\_SUMMARY.md}.
+\par}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{1. What theory already says}
+
+Locked score class \(\mathcal{F}\). Three arms:
+\begin{itemize}
+  \item \textbf{NLL}: SGD on logged likelihood (ETO).
+  \item \textbf{DM}: greedy on converged \(\hat q\) (pure ETO).
+  \item \textbf{OPC/DR}: value objective using \(\hat q\) + propensities.
+\end{itemize}
+
+Literature switch (Qi--Grigas--Shen; Hu--Kallus--Mao; SPO):
+\begin{itemize}
+  \item well-specified \(\mathcal{F}\) + enough \(N\) \(\Rightarrow\) \textbf{ETO wins};
+  \item misspecified \(\mathcal{F}\) \(\Rightarrow\) \textbf{IEO/DR} keeps best-in-class.
+\end{itemize}
+Voloshin: no universal OPE winner.
+Dud\'ik DR: with known \(\pi_0\), consistency is about \(\hat q\), not propensities.
+
+\why{Paper~A is the well-spec side (DM beats OPC).
+Paper~B is the misspec side (OPC \(\gg\) DM; family still moves \(D_{\mathrm{DM}}\)).}
+
+\take{The hole is not another theorem --- it is an
+\textbf{observable} for which side you are on.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{2. Do not estimate \(B\)}
+
+Population decision gap
+\[
+B=V(\pi^\star_{\mathrm{value}})-V(\pi^\star_{\mathrm{likelihood}})
+\]
+is a \emph{lab} ruler only.
+Paper~B already broke sufficiency:
+at matched \(B\approx 7.5\,\mathrm{pt}\),
+\[
+D_{\mathrm{DM}}(R^\star)=+3.15,\quad
+D_{\mathrm{DM}}(\mathrm{SoftThresh})=+1.35.
+\]
+Naive \(\widehat B=V(\pi_{\hat q})-V(\pi_{\mathrm{NLL}})\) collapses to the
+\textbf{optimizer gap} \(\Delta_{\mathrm{ETO}}\) (Paper~A).
+
+\take{Estimate whether ETO is already value-stationary --- not \(B\).}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{3. Flagship dial \(g\)}
+
+Converged ETO \(\hat\theta\) in \(\mathcal{F}\)
+(interaction logistic / soft \(\pi=\mathrm{softmax}(\mathrm{logit}_{\hat q}/\tau)\)).
+Cross-fit residual score (clip\({:}10\), known \(\pi_0\)):
+\[
+g
+=
+\widehat{\mathbb{E}}\!\left[
+w_{\mathrm{clip}}\,(r-\hat q)\,\nabla_\theta\log\pi_{\hat\theta}
+\right].
+\]
+Companion scalar (DM over-optimism):
+\[
+C=\widehat{\mathbb{E}}\!\bigl[w_{\mathrm{clip}}\,(r-\hat q)\bigr].
+\]
+\begin{itemize}
+  \item \(\|g\|\) / \(C\) near null \(\Rightarrow\) \textbf{ETO-OK} (ship DM).
+  \item large, and ranks like \(D_{\mathrm{DM}}\) \(\Rightarrow\) spend a DR budget.
+\end{itemize}
+Kill if SoftThresh ranks above \(R^\star\) at matched \(B\),
+or if the dial only separates \(\gamma{=}0\) from \(\gamma{>}0\).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{4. Usage manual (flowchart)}
+
+\begin{enumerate}[leftmargin=1.15em,itemsep=0.2em]
+  \item \(\pi_0\) unknown / catastrophic tails \(\to\) stop
+        (propensity problem).
+  \item Fit \(\pi_{\mathrm{Adam}}\) and \(\pi_{\mathrm{ETO}}\)
+        (converged \(\hat q\)).
+  \item \(\Delta_{\mathrm{ETO}}=\mathrm{SNIPS}(\pi_{\mathrm{ETO}})-\mathrm{SNIPS}(\pi_{\mathrm{Adam}})\).
+        If this eats ``OPC$-$NLL'' \(\to\) ship \(\pi_{\mathrm{ETO}}\)
+        (optimizer confound; Paper~A).
+  \item Compute cross-fit \(g\) (and \(C\)) at \(\hat\theta_{\mathrm{ETO}}\).
+  \item Null \(\Rightarrow\) \textbf{ETO-OK} \(\to\) ship DM.
+  \item Else widen once (mlp). Wide ETO wins SNIPS \(\to\)
+        \textbf{capacity-first}.
+  \item Else train OPC in the surviving class.
+  \item Ship by held-out SNIPS/DR among
+        \(\{\pi_{\mathrm{ETO}},\mathrm{OPC},\mathrm{mlp\text{-}ETO}\}\).
+  \item Ambiguous \(\Rightarrow\) online A/B.
+        ESS never votes.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{5. Paper A/B recall (why the manual)}
+
+{\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\(N\) @ \(\gamma{=}0\) & OPC$-$NLL & OPC$-$DM & DM$-$NLL \\
+\midrule
+6.25k & \(+9.57\) & \(+0.83\) & \(+8.73\) \\
+25k   & \(+6.26\) & \(-0.27\) & \(+6.53\) \\
+100k  & \(+1.54\) & \(-0.66\) & \(+2.20\) \\
+\bottomrule
+\end{tabular}
+}
+
+{\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+matched \(B\) & OPC$-$NLL & OPC$-$DM & DM$-$NLL \\
+\midrule
+ST \(\gamma{=}0.5\) & \(+0.83\) & \(+1.35\) & \(-0.52\) \\
+\(R^\star\) \(\gamma{=}1\) & \(+2.52\) & \(+3.15\) & \(-0.62\) \\
+\bottomrule
+\end{tabular}
+}
+
+\take{Audit first.
+Under residuals, DR residue is real --- and \emph{family} still matters.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{6. \(g\) on locked cells (done)}
+
+Seeds 320--329, \texttt{bias=none}, clip\({:}10\).
+Gate with \(C\) (\(|C_z|{<}1.96\)); rank with \(\|g\|\).
+
+{\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+cell & \(\|g\|\) & \(C_z\) & null & \(D_{\mathrm{DM}}\) \\
+\midrule
+\(\gamma0\) 6.25k & 0.196 & \(-0.09\) & 100\% & \(+0.83\) \\
+\(\gamma0\) 25k & 0.120 & \(+0.17\) & 100\% & \(-0.27\) \\
+\(\gamma0\) 100k & 0.087 & \(+0.03\) & 100\% & \(-0.66\) \\
+ST \(0.5\) & 0.110 & \(+0.32\) & 90\% & \(+1.35\) \\
+\(R^\star\,1.0\) & 0.123 & \(+0.60\) & 80\% & \(+3.15\) \\
+SoftAND \(0.5\) & 0.095 & \(+0.14\) & 100\% & \(+0.97\) \\
+\(R^\star\,0.75\) & 0.109 & \(+0.27\) & 90\% & \(+2.03\) \\
+\bottomrule
+\end{tabular}
+}
+
+{\footnotesize
+\textbf{F1} PASS --- \(C\)-null 100\% at \(\gamma{=}0\).\\
+\textbf{F2} PASS --- \(\|g\|_{R^\star}>\|g\|_{\mathrm{ST}}\) (0.123 vs 0.110).\\
+\textbf{F3} PASS --- \(\|g\|_{R^\star}>\|g\|_{\mathrm{SoftAND}}\) (0.109 vs 0.095).\\
+Spearman(\(\|g\|,D_{\mathrm{DM}})=\rho{=}0.58\) (\(p{=}8.6{\times}10^{-6}\); below 0.8 kill bar --- ranking alive, not a tight dial yet).
+}
+
+\take{\(C\) catches the well-spec side; \(\|g\|\) weakly tracks structure.
+Ship rule stays held-out SNIPS among trained arms.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{7. Novelty (blunt)}
+
+\begin{itemize}
+  \item Manual alone: workshop hygiene (\(\sim\)10--20\%).
+  \item \(g\) that passes F1--F3 and separates equal-\(B\) families:
+        the interesting bet (\(\sim\)35\%).
+  \item ``DR iff \(\widehat B>t\)'': already falsified (\(<\)10\%).
+\end{itemize}
+
+\take{Ship negatives (ESS, SoftAND-null, OPC$-$NLL\(\neq\)DR, equal-\(\gamma\neq B\))
+plus this one pre-registered dial.}
+
+{\footnotesize\raggedright
+Refs: Qi et al.\ arXiv:2304.06833;
+Hu--Kallus--Mao MS 2022;
+Elmachtoub--Grigas SPO;
+Dud\'ik--Langford--Li 2011;
+Voloshin et al.\ NeurIPS D\&B 2021.
+\par}
+
+\end{document}
