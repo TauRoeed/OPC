@@ -1,0 +1,230 @@
+% Phone portrait --- pedagogic note: Paper A audit + Paper B matched-B structure.
+% Compile from this directory:
+%   pdflatex NOTE_audit_structure_phone.tex && pdflatex NOTE_audit_structure_phone.tex
+\documentclass[11pt]{article}
+
+\usepackage[
+  paperwidth=108mm,
+  paperheight=192mm,
+  top=7mm,bottom=9mm,left=6.5mm,right=6.5mm
+]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{needspace}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\setlist[itemize]{leftmargin=1.05em,itemsep=0.15em,topsep=0.15em}
+\pagestyle{plain}
+
+\newcommand{\phonesection}[1]{\Needspace{7\baselineskip}\section*{#1}}
+\newcommand{\phonesub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
+\newcommand{\why}[1]{\par{\footnotesize\color{blue!35!black}\textit{Why this matters:} #1\par}}
+\newcommand{\take}[1]{\par{\footnotesize\color{black!75}\textbf{Takeaway.} #1\par}}
+\newcommand{\stag}[1]{\texttt{[#1]}}
+
+\title{\textbf{Audit first, then structure}\\[0.15em]
+\large When a ``DR win'' is the Direct Method\\
+--- and when residual \emph{family} still matters\\[0.1em]
+\normalsize Phone note --- greedy CTR; 95\% \(t\) CI}
+\author{OPC misspec program}
+\date{11 Dec 2026 (Asia/Jerusalem)}
+
+\begin{document}
+\maketitle
+
+{\footnotesize\raggedright
+\textbf{Stage.} SoftAND-null / residual-geometry as a main-track claim:
+\stag{NO-GO}.
+Paper~A (optimizer audit) and Paper~B (matched-\(B\) structure)
+\textbf{compute done}; GPUs idle; next step is write-up.
+Primary metric: exact-greedy CTR\%.
+Gaps in percentage points (pp).
+\emph{Clear} $=$ 95\% Student-\(t\) CI excludes 0.
+Full dump: \texttt{paper\_ab\_RESULTS.md}.
+Long tour: \texttt{WALKTHROUGH\_audit\_structure.md}.
+\par}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{1. The pedagogic question}
+
+Offline clicks from a known logger \(\pi_0\).
+Three arms of the \emph{same} linear policy head:
+\begin{itemize}
+  \item \textbf{NLL}: Adam SGD on logged Bernoulli likelihood, then greedy
+        (estimate-then-optimize / ETO).
+  \item \textbf{DM}: greedy on a \emph{converged} sklearn \(\hat q\)
+        fit on \([x,a,x{\cdot}a]\) (Direct Method / pure ETO on \(\hat q\)).
+  \item \textbf{OPC/DR}: doubly robust value objective that \emph{also}
+        uses that \(\hat q\), plus propensity weights.
+\end{itemize}
+
+Ask two questions in order:
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{A --- Audit.} At clean \(\gamma{=}0\), is \(V_{\mathrm{OPC}}-V_{\mathrm{NLL}}\)
+        mostly \(V_{\mathrm{DM}}-V_{\mathrm{NLL}}\)?
+  \item \textbf{B --- Structure.} After matching families on population
+        decision gap \(B\), does residual \emph{kind} still move the gaps?
+\end{enumerate}
+
+\why{ETO vs IEO is known.
+What is easy to miss: an ``OPC edge'' can be
+under-trained NLL vs a converged reward model --- not DR.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{2. World in one line}
+
+Truth click probability (clean factors \(x,a\)):
+\[
+q_\gamma(u,a)=\sigma\!\bigl(
+  \alpha\langle x_u,a_a\rangle + b'(\gamma) + \gamma\,\alpha\,\phi(u,a)
+\bigr),
+\]
+with \(\mathrm{sd}(\phi){=}1\) after orthogonalization (\texttt{norm=v2}).
+Dial \(\gamma{=}0\) turns the residual off.
+Paper~A+B primary cells use \texttt{bias=none} (clean features).
+
+Population decision gap (oracle ladder, not learners):
+\[
+B(\gamma)
+=
+V\!\bigl(\pi^\star_{\mathrm{value}}\bigr)
+-
+V\!\bigl(\pi^\star_{\mathrm{likelihood}}\bigr)
+\]
+in the affine-bilinear class.
+Report \(100\cdot B\) in \textbf{pt}.
+Equal \(\gamma\) \(\neq\) equal loudness:
+SoftThresh \(\gg\) SoftAND \(\gg R^\star\) in \(B\) at fixed \(\gamma\).
+
+\take{Match on \(B\), not on \(\gamma\), before claiming geometry.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{3. Contrasts (compile these)}
+
+\[
+\begin{aligned}
+D &= V_{\mathrm{OPC}}-V_{\mathrm{NLL}},\\
+D_{\mathrm{DM}} &= V_{\mathrm{OPC}}-V_{\mathrm{DM}},\\
+\Delta_{\mathrm{ETO}} &= V_{\mathrm{DM}}-V_{\mathrm{NLL}}.
+\end{aligned}
+\]
+Identity: \(D = D_{\mathrm{DM}} + \Delta_{\mathrm{ETO}}\).
+
+\stag{KILL-A}
+If \(D_{\mathrm{DM}}\approx 0\) (or \(\lvert D_{\mathrm{DM}}\rvert\ll\lvert D\rvert\))
+while \(\Delta_{\mathrm{ETO}}\approx D\), the ``DR win'' is ETO/DM.
+\stag{KILL-B}
+At matched \(B\), if SoftThresh/SoftAND sit on \(R^\star\)'s \(D{=}f(B)\) curve
+(CIs overlap), structure is dead.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{4. Paper A --- audit @ \(\gamma{=}0\)}
+
+\texttt{bias=none}, seeds 320--329, arms \texttt{nll}/\texttt{opc}/\texttt{dm}.
+
+{\scriptsize
+\begin{tabular}{@{}r rrr@{}}
+\toprule
+\(N\) & \(D\) & \(D_{\mathrm{DM}}\) & DM$-$NLL \\
+\midrule
+6.25k & $+9.57$ & $+0.83$ & $+8.73$ \\
+25k & $+6.26$ & $\mathbf{-0.27}$ & $+6.53$ \\
+100k & $+1.54$ & $\mathbf{-0.66}$ & $+2.20$ \\
+\bottomrule
+\end{tabular}}
+
+CIs (abbrev.): \(D(6.25\mathrm{k})\) \([+8.4,+10.7]\);
+\(D_{\mathrm{DM}}(25\mathrm{k})\) \([{-}0.38,{-}0.16]\);
+\(D_{\mathrm{DM}}(100\mathrm{k})\) \([{-}0.83,{-}0.49]\).
+
+\take{Audit \textbf{confirmed}.
+Almost all of small-\(N\) \(D\) is \(\Delta_{\mathrm{ETO}}\).
+From 25k up, \textbf{DM beats OPC}.
+Clean \(\gamma{=}0\) ``DR win'' is not DR-specific.}
+
+\why{Round-2 SoftAND kills already pointed here:
+DM\(\approx\)OPC under bias=none; DiD(high$-$none)\({<}0\);
+mlp64 flips SoftAND \(\gamma{=}2\) toward NLL.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{5. Matched \(B\) doses}
+
+3-seed oracle means (\texttt{bias=none}):
+
+{\scriptsize
+\begin{tabular}{@{}ll r@{}}
+\toprule
+role & cell & mean \(B\) (pt) \\
+\midrule
+mid & \(R^\star\), \(\gamma{=}0.75\) & 5.18 \\
+mid & SoftAND, \(\gamma{=}0.5\) & 5.47 \\
+high & SoftThresh, \(\gamma{=}0.5\) & 7.54 \\
+high & \(R^\star\), \(\gamma{=}1.0\) & 7.40 \\
+\bottomrule
+\end{tabular}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{6. Paper B --- structure survives}
+
+\(N{=}100\mathrm{k}\), seeds 320--329, same three arms.
+
+{\scriptsize
+\begin{tabular}{@{}l r rr@{}}
+\toprule
+family & \(B\) & \(D\) & \(D_{\mathrm{DM}}\) \\
+\midrule
+SoftThresh \(0.5\) & 7.5 & $+0.83$ & $+1.35$ \\
+\(R^\star\) \(1.0\) & 7.4 & $\mathbf{+2.52}$ & $\mathbf{+3.15}$ \\
+\midrule
+SoftAND \(0.5\) & 5.5 & $+1.18$ & $+0.97$ \\
+\(R^\star\) \(0.75\) & 5.2 & $\mathbf{+2.14}$ & $\mathbf{+2.03}$ \\
+\bottomrule
+\end{tabular}}
+
+\take{Structure \textbf{alive} (scoped).
+At matched loudness, \(R^\star \gg\) SoftThresh/SoftAND on both \(D\) and \(D_{\mathrm{DM}}\).
+Under residuals, \textbf{OPC \(\gg\) DM} --- unlike the \(\gamma{=}0\) audit.
+SoftAND-null does \emph{not} return; SoftThresh falls off \(R^\star\)'s curve.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{7. One thesis (write this)}
+
+\begin{quote}\footnotesize
+Under clean well-spec (\(\gamma{=}0\)), finite-sample OPC$-$NLL gaps are an
+optimizer/ETO confound: DM matches or beats OPC while SGD-NLL lags.
+Under amplitude-matched residual families, structure reappears:
+\(R^\star\) yields a larger OPC edge than SoftAND/SoftThresh at the same
+population \(B\), and OPC beats DM --- so DR is not always ``just DM,''
+but SoftAND geometry remains the wrong novelty claim.
+\end{quote}
+
+\stag{VENUE}
+Workshop / RecSys Eval / TMLR audit+structure note.
+Not AISTATS SoftAND-null.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{8. What to do next}
+
+\textbf{Do:} rewrite Abstract/Intro/Conclusion of
+\texttt{PAPER\_DRAFT.md} to \S7;
+lead with \(\gamma{=}0\) NLL/DM/OPC vs \(N\), then matched-\(B\) panel.
+
+\textbf{Do not:} SoftAND \(\gamma\) zoo; equal-\(\gamma\) \(R^\star\) vs SoftAND
+as the title; treat a \({\sim}1\)--\(2\)\,pp family gap as a new principle
+without the audit.
+
+\stag{GO}
+Write-up now.
+Compute for A+B is finished.
+
+\end{document}

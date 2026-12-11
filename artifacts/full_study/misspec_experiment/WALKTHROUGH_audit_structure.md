@@ -8,7 +8,7 @@ Self-contained tour of the **post SoftAND-geometry** program: Paper A (optimizer
 > 2. Richer KaTeX preview: choose **“Markdown Preview Enhanced: Open Preview to the Side”** (extension `shd101wyy.markdown-preview-enhanced` is installed).
 > 3. Formulas use `$...$` and `$$...$$`, which both previews render.
 
-**Companion memos:** `PROTOCOL_LOCKED_audit_structure.md`, `paper_ab_RESULTS.md`, `novelty_oracle_ladder.md`, `paper/PAPER_DRAFT.md` (§5.5 go/no-go), older geometry tour `WALKTHROUGH.md` (historical SoftAND/hybrid spine — **not** the current claim).
+**Companion memos:** phone note `NOTE_audit_structure_phone.{tex,pdf}` (pedagogic, portrait), `PROTOCOL_LOCKED_audit_structure.md`, `paper_ab_RESULTS.md`, `novelty_oracle_ladder.md`, `paper/PAPER_DRAFT.md` (§5.5 go/no-go), older geometry tour `WALKTHROUGH.md` (historical SoftAND/hybrid spine — **not** the current claim).
 
 ---
 
