@@ -1,4 +1,4 @@
-% Phone portrait --- pedagogic note: usage manual + value-stationarity dial g.
+% Phone portrait --- pedagogic note: when to ship NLL vs DM vs DR (usage manual + dials C, g).
 % Compile from this directory:
 %   pdflatex NOTE_usage_regime_phone.tex && pdflatex NOTE_usage_regime_phone.tex
 \documentclass[11pt]{article}
@@ -33,7 +33,8 @@
 \newcommand{\stag}[1]{\texttt{[#1]}}
 
 \title{\textbf{When to ship NLL, DM, or DR}\\[0.15em]
-\large A usage manual + the value-stationarity dial \(g\)\\[0.1em]
+\large A usage manual for offline policy learning\\
+--- and a first smoke test of two cheap dials\\[0.1em]
 \normalsize Phone note --- after Paper~A/B}
 \author{OPC misspec program}
 \date{11 Dec 2026 (Asia/Jerusalem)}
@@ -42,110 +43,68 @@
 \maketitle
 
 {\footnotesize\raggedright
-\textbf{Stage.} SoftAND-null \stag{NO-GO}.
-Paper~A (audit) + Paper~B (matched-\(B\) structure) done.
-This note: \textbf{method usage manual} and the locked dial
-\(g=\nabla_\theta\widehat V_{\mathrm{DR}}(\pi_\theta)|_{\hat\theta_{\mathrm{ETO}}}\).
-Protocol: \texttt{PROTOCOL\_LOCKED\_usage\_regime.md}.
-Numbers: \texttt{usage\_regime\_g\_SUMMARY.md}.
+\textbf{Stage.} Papers~A/B: compute done. SoftAND-null \stag{NO-GO};
+ESS dial \stag{DEAD}. This note: the \textbf{usage manual} and a first
+smoke of dials \(C\), \(g\) \stag{ALIVE, WEAK}. Gaps in CTR
+percentage points (pp). Protocol:
+\texttt{PROTOCOL\_LOCKED\_usage\_regime.md}; numbers:
+\texttt{usage\_regime\_g\_SUMMARY.md}.
+Companion tour of A/B:
+\texttt{NOTE\_audit\_structure\_phone.pdf}.
 \par}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{1. What theory already says}
+\phonesection{1. The problem the manual solves}
 
-Locked score class \(\mathcal{F}\). Three arms:
+You have logged clicks from a \emph{known} logging policy \(\pi_0\),
+and a fixed policy class \(\mathcal{F}\)
+(here: a linear head on \([x,a,x{\cdot}a]\)).
+You must ship \emph{one} policy. Three ways to train it:
 \begin{itemize}
-  \item \textbf{NLL}: SGD on logged likelihood (ETO).
-  \item \textbf{DM}: greedy on converged \(\hat q\) (pure ETO).
-  \item \textbf{OPC/DR}: value objective using \(\hat q\) + propensities.
+  \item \textbf{NLL} --- click model fit by SGD (Adam), then greedy.
+  \item \textbf{DM} (Direct Method) --- greedy on a \emph{converged}
+        click model \(\hat q\).
+  \item \textbf{OPC/DR} --- optimize a doubly robust \emph{value}
+        estimate, built from the same \(\hat q\) plus weights \(\pi/\pi_0\).
 \end{itemize}
+NLL and DM are \emph{estimate-then-optimize} (ETO): learn clicks, then
+pick. DR learns the decision directly.
 
-Literature switch (Qi--Grigas--Shen; Hu--Kallus--Mao; SPO):
-\begin{itemize}
-  \item well-specified \(\mathcal{F}\) + enough \(N\) \(\Rightarrow\) \textbf{ETO wins};
-  \item misspecified \(\mathcal{F}\) \(\Rightarrow\) \textbf{IEO/DR} keeps best-in-class.
-\end{itemize}
-Voloshin: no universal OPE winner.
-Dud\'ik DR: with known \(\pi_0\), consistency is about \(\hat q\), not propensities.
+Theory (Qi--Grigas--Shen; Hu--Kallus--Mao; Elmachtoub--Grigas) gives a
+clean switch. If \(\mathcal{F}\) contains the truth and data suffice,
+ETO is as good and lower-variance. If \(\mathcal{F}\) is misspecified,
+the best click model in \(\mathcal{F}\) need not yield the best policy
+in \(\mathcal{F}\); only a value objective aims at the latter.
+The catch: nobody tells you which side you are on.
 
-\why{Paper~A is the well-spec side (DM beats OPC).
-Paper~B is the misspec side (OPC \(\gg\) DM; family still moves \(D_{\mathrm{DM}}\)).}
-
-\take{The hole is not another theorem --- it is an
-\textbf{observable} for which side you are on.}
+\why{DR when ETO suffices buys variance for nothing; ETO under
+misspecification leaves up to \(\sim\)3\,pp CTR on the table
+(Paper~B). The manual turns ``which side am I on?'' into steps you can
+run on logs.}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{2. Do not estimate \(B\)}
+\phonesection{2. What Papers A and B showed}
 
-Population decision gap
+Three gaps, all in pp of true CTR:
 \[
-B=V(\pi^\star_{\mathrm{value}})-V(\pi^\star_{\mathrm{likelihood}})
-\]
-is a \emph{lab} ruler only.
-Paper~B already broke sufficiency:
-at matched \(B\approx 7.5\,\mathrm{pt}\),
-\[
-D_{\mathrm{DM}}(R^\star)=+3.15,\quad
-D_{\mathrm{DM}}(\mathrm{SoftThresh})=+1.35.
-\]
-Naive \(\widehat B=V(\pi_{\hat q})-V(\pi_{\mathrm{NLL}})\) collapses to the
-\textbf{optimizer gap} \(\Delta_{\mathrm{ETO}}\) (Paper~A).
-
-\take{Estimate whether ETO is already value-stationary --- not \(B\).}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{3. Flagship dial \(g\)}
-
-Converged ETO \(\hat\theta\) in \(\mathcal{F}\)
-(interaction logistic / soft \(\pi=\mathrm{softmax}(\mathrm{logit}_{\hat q}/\tau)\)).
-Cross-fit residual score (clip\({:}10\), known \(\pi_0\)):
-\[
-g
+\underbrace{V_{\mathrm{OPC}}-V_{\mathrm{NLL}}}_{D}
 =
-\widehat{\mathbb{E}}\!\left[
-w_{\mathrm{clip}}\,(r-\hat q)\,\nabla_\theta\log\pi_{\hat\theta}
-\right].
+\underbrace{V_{\mathrm{OPC}}-V_{\mathrm{DM}}}_{D_{\mathrm{DM}}}
++
+\underbrace{V_{\mathrm{DM}}-V_{\mathrm{NLL}}}_{\Delta_{\mathrm{ETO}}}.
 \]
-Companion scalar (DM over-optimism):
-\[
-C=\widehat{\mathbb{E}}\!\bigl[w_{\mathrm{clip}}\,(r-\hat q)\bigr].
-\]
-\begin{itemize}
-  \item \(\|g\|\) / \(C\) near null \(\Rightarrow\) \textbf{ETO-OK} (ship DM).
-  \item large, and ranks like \(D_{\mathrm{DM}}\) \(\Rightarrow\) spend a DR budget.
-\end{itemize}
-Kill if SoftThresh ranks above \(R^\star\) at matched \(B\),
-or if the dial only separates \(\gamma{=}0\) from \(\gamma{>}0\).
+\(D\) is the headline ``DR win''. \(D_{\mathrm{DM}}\) is what DR adds
+over a good ETO model. \(\Delta_{\mathrm{ETO}}\) is just the optimizer
+gap between two ETO fits.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{4. Usage manual (flowchart)}
+\phonesub{Paper A: clean world (\(\gamma{=}0\))}
 
-\begin{enumerate}[leftmargin=1.15em,itemsep=0.2em]
-  \item \(\pi_0\) unknown / catastrophic tails \(\to\) stop
-        (propensity problem).
-  \item Fit \(\pi_{\mathrm{Adam}}\) and \(\pi_{\mathrm{ETO}}\)
-        (converged \(\hat q\)).
-  \item \(\Delta_{\mathrm{ETO}}=\mathrm{SNIPS}(\pi_{\mathrm{ETO}})-\mathrm{SNIPS}(\pi_{\mathrm{Adam}})\).
-        If this eats ``OPC$-$NLL'' \(\to\) ship \(\pi_{\mathrm{ETO}}\)
-        (optimizer confound; Paper~A).
-  \item Compute cross-fit \(g\) (and \(C\)) at \(\hat\theta_{\mathrm{ETO}}\).
-  \item Null \(\Rightarrow\) \textbf{ETO-OK} \(\to\) ship DM.
-  \item Else widen once (mlp). Wide ETO wins SNIPS \(\to\)
-        \textbf{capacity-first}.
-  \item Else train OPC in the surviving class.
-  \item Ship by held-out SNIPS/DR among
-        \(\{\pi_{\mathrm{ETO}},\mathrm{OPC},\mathrm{mlp\text{-}ETO}\}\).
-  \item Ambiguous \(\Rightarrow\) online A/B.
-        ESS never votes.
-\end{enumerate}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{5. Paper A/B recall (why the manual)}
+\texttt{bias=none}, seeds 320--329. Residual dial off.
 
 {\footnotesize
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}rrrr@{}}
 \toprule
-\(N\) @ \(\gamma{=}0\) & OPC$-$NLL & OPC$-$DM & DM$-$NLL \\
+\(N\) & \(D\) & \(D_{\mathrm{DM}}\) & \(\Delta_{\mathrm{ETO}}\) \\
 \midrule
 6.25k & \(+9.57\) & \(+0.83\) & \(+8.73\) \\
 25k   & \(+6.26\) & \(-0.27\) & \(+6.53\) \\
@@ -154,71 +113,275 @@ or if the dial only separates \(\gamma{=}0\) from \(\gamma{>}0\).
 \end{tabular}
 }
 
-{\footnotesize
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-matched \(B\) & OPC$-$NLL & OPC$-$DM & DM$-$NLL \\
-\midrule
-ST \(\gamma{=}0.5\) & \(+0.83\) & \(+1.35\) & \(-0.52\) \\
-\(R^\star\) \(\gamma{=}1\) & \(+2.52\) & \(+3.15\) & \(-0.62\) \\
-\bottomrule
-\end{tabular}
-}
+At 6.25k, OPC beats NLL by 9.6\,pp --- but DM alone gets 8.7 of it.
+From 25k on, DM \emph{beats} OPC. The ``DR win'' was an under-trained
+SGD model against a converged one.
 
-\take{Audit first.
-Under residuals, DR residue is real --- and \emph{family} still matters.}
+\phonesub{Paper B: misspecified, matched loudness}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{6. \(g\) on locked cells (done)}
-
-Seeds 320--329, \texttt{bias=none}, clip\({:}10\).
-Gate with \(C\) (\(|C_z|{<}1.96\)); rank with \(\|g\|\).
+\(N{=}100\)k. Families matched on population gap \(B\) (\S3), not on
+\(\gamma\).
 
 {\footnotesize
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-cell & \(\|g\|\) & \(C_z\) & null & \(D_{\mathrm{DM}}\) \\
+family & \(B\) & \(D\) & \(D_{\mathrm{DM}}\) & \(\Delta_{\mathrm{ETO}}\) \\
 \midrule
-\(\gamma0\) 6.25k & 0.196 & \(-0.09\) & 100\% & \(+0.83\) \\
-\(\gamma0\) 25k & 0.120 & \(+0.17\) & 100\% & \(-0.27\) \\
-\(\gamma0\) 100k & 0.087 & \(+0.03\) & 100\% & \(-0.66\) \\
-ST \(0.5\) & 0.110 & \(+0.32\) & 90\% & \(+1.35\) \\
-\(R^\star\,1.0\) & 0.123 & \(+0.60\) & 80\% & \(+3.15\) \\
-SoftAND \(0.5\) & 0.095 & \(+0.14\) & 100\% & \(+0.97\) \\
-\(R^\star\,0.75\) & 0.109 & \(+0.27\) & 90\% & \(+2.03\) \\
+SoftThresh \(\gamma{=}0.5\) & 7.54 & \(+0.83\) & \(+1.35\) & \(-0.52\) \\
+\(R^\star\) \(\gamma{=}1.0\) & 7.40 & \(+2.52\) & \(+3.15\) & \(-0.62\) \\
+\midrule
+SoftAND \(\gamma{=}0.5\) & 5.47 & \(+1.18\) & \(+0.97\) & \(+0.21\) \\
+\(R^\star\) \(\gamma{=}0.75\) & 5.18 & \(+2.14\) & \(+2.03\) & \(+0.12\) \\
 \bottomrule
 \end{tabular}
 }
 
-{\footnotesize
-\textbf{F1} PASS --- \(C\)-null 100\% at \(\gamma{=}0\).\\
-\textbf{F2} PASS --- \(\|g\|_{R^\star}>\|g\|_{\mathrm{ST}}\) (0.123 vs 0.110).\\
-\textbf{F3} PASS --- \(\|g\|_{R^\star}>\|g\|_{\mathrm{SoftAND}}\) (0.109 vs 0.095).\\
-Spearman(\(\|g\|,D_{\mathrm{DM}})=\rho{=}0.58\) (\(p{=}8.6{\times}10^{-6}\); below 0.8 kill bar --- ranking alive, not a tight dial yet).
-}
+Now the optimizer gap is near zero and DR really beats DM, by
+1--3\,pp. And at the same \(B\), the residual \emph{family} changes
+how much: \(R^\star\) gains about twice what SoftThresh or SoftAND gain.
 
-\take{\(C\) catches the well-spec side; \(\|g\|\) weakly tracks structure.
-Ship rule stays held-out SNIPS among trained arms.}
+\take{Two lessons the manual must encode. (i) Audit the optimizer
+before crediting DR. (ii) Under misspecification DR is real, and how
+much it helps depends on the \emph{shape} of the misfit, not only its
+size.}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{7. Novelty (blunt)}
+\phonesection{3. Why ``estimate \(B\)'' is the wrong product}
 
+The lab ruler is the population decision gap:
+\[
+B=V\bigl(\pi^\star_{\mathrm{value}}\bigr)-V\bigl(\pi^\star_{\mathrm{likelihood}}\bigr),
+\]
+the best-by-value policy in \(\mathcal{F}\) minus the policy built from
+the best-likelihood model in \(\mathcal{F}\), both with infinite data.
+\(B{=}0\) means ETO is already optimal in \(\mathcal{F}\).
+It is tempting to estimate \(B\) and ship DR when \(\widehat B\) is
+large. Two reasons not to.
+
+\textbf{Even the true \(B\) misranks.} At \(B\approx7.5\), DR's real
+edge over DM is \(+3.15\) for \(R^\star\) but \(+1.35\) for SoftThresh.
+Same \(B\), a factor \(\sim\)2.3 apart. \(B\) is not sufficient.
+
+\textbf{The obvious estimate measures the wrong thing.}
+The plug-in \(\widehat B=V(\pi_{\hat q})-V(\pi_{\mathrm{NLL}})\)
+compares two finite-sample learners, so it reads their optimizer gap
+\(\Delta_{\mathrm{ETO}}\). In the clean world it would report
+\(+8.7\)\,pp at 6.25k --- pure SGD lag, no misspecification at all.
+
+\take{The deployable question is local, not global: \emph{is the ETO
+solution I already have value-stationary in \(\mathcal{F}\)?} That is a
+slope at one point, and a slope can be estimated from logs.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{4. Two dials: \(C\) and \(g\)}
+
+Start from the converged ETO fit \(\hat\theta\). Soften it so it can be
+differentiated:
+\(\pi_\theta(a\mid x)=\mathrm{softmax}_a\bigl(s_\theta(x,a)/\tau\bigr)\).
+Use clipped IPS weights on the logged action,
+\(w_{\mathrm{clip}}=\min\{1/\pi_0,\,10\}\)
+(smoke; \(\pi_{\hat\theta}\) enters through \(\nabla\log\pi\)),
+and \emph{cross-fit}: \(\hat q\) is fit on folds other than the ones
+being averaged over.
+
+One identity does all the work. DR is DM plus a correction:
+\[
+\widehat V_{\mathrm{DR}}(\pi)
+=
+\widehat V_{\mathrm{DM}}(\pi)
++
+\widehat{\mathbb{E}}\bigl[w\,(r-\hat q)\bigr].
+\]
+The correction uses only residuals \(r-\hat q\): what the click model
+got wrong, reweighted to where \(\pi\) acts.
+
+\phonesub{\(C\): is DM wrong about its own policy?}
+\[
+C=\widehat{\mathbb{E}}\bigl[w_{\mathrm{clip}}\,(r-\hat q)\bigr]
+\quad\text{at }\pi_{\hat\theta}.
+\]
+\(C\) is DR's correction to DM's self-assessment --- the DM
+over-optimism term. If \(\hat q\) is right where the ETO policy puts
+its mass, \(C\approx0\). We test \(|C_z|<1.96\) (\(C\) over its
+standard error).
+
+\phonesub{\(g\): is there a direction where that error pays?}
+\[
+g=\widehat{\mathbb{E}}\bigl[w_{\mathrm{clip}}\,(r-\hat q)\,
+\nabla_\theta\log\pi_\theta\bigr]_{\theta=\hat\theta}.
+\]
+\(g\) is the residual part of the DR gradient: the push on \(\theta\)
+that DM cannot see. If \(\mathcal{F}\) is well-specified, residuals are
+noise, uncorrelated with every direction in \(\theta\), so
+\(g\approx0\): ETO is value-stationary. If misspecified, residuals line
+up with some direction, and moving the policy that way gains value.
+We read the scalar \(\|g\|\).
+
+\why{Both dials need one ETO fit plus the logs --- no OPC training, no
+oracle. That makes them pre-training triage. \(C\) asks ``is DM's score
+off?''; \(g\) asks ``can a policy in \(\mathcal{F}\) exploit what DM
+misses?''}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{5. The manual, as a story}
+
+Picture a team with a week of logs and a ship date.
+
+\textbf{First, can the weights be trusted?}
+If \(\pi_0\) is unknown, or the weights have catastrophic tails, stop.
+That is a propensity problem; no dial below fixes it.
+
+\textbf{Then, rule out Paper~A.}
+Train NLL by SGD and the converged ETO policy. Compare on held-out
+SNIPS (self-normalized IPS):
+\[
+\Delta_{\mathrm{ETO}}=\mathrm{SNIPS}(\pi_{\mathrm{ETO}})-\mathrm{SNIPS}(\pi_{\mathrm{Adam}}).
+\]
+If that gap explains whatever ``OPC beats NLL'' looked like, you have
+an optimizer story. Ship \(\pi_{\mathrm{ETO}}\); do not claim DR.
+
+\textbf{Next, ask \(C\).}
+If \(C\) is null, the default is \emph{ETO-OK}: ship
+\(\pi_{\mathrm{ETO}}\). Caveat from \S6: \(C\) does not cry wolf, but
+its power is unproven. If OPC is cheap to train, train it anyway and
+let SNIPS decide.
+
+\textbf{Before changing the objective, change the capacity.}
+Widen the class once (MLP). If wide ETO wins on SNIPS, the misfit was
+a capacity problem (\emph{capacity-first}): ship MLP-ETO. Precedent:
+our SoftAND \(\gamma{=}2\) cells can flip toward clear NLL once the
+class is an MLP.
+
+\textbf{Only now does DR earn its budget.}
+Train OPC in the class that survived. If you are triaging many
+problems, \(\|g\|\) at equal \(N\) is a weak hint about where DR pays
+most --- a priority, not a verdict.
+
+\textbf{Ship on held-out evidence.} Pick by SNIPS/DR among ETO, OPC and
+MLP-ETO. If the CI covers 0, or SNIPS and the dials disagree, run an
+online A/B. ESS never casts a vote.
+
+{\footnotesize
+\textbf{One line:} weights \(\to\) optimizer \(\to\) \(C\) \(\to\)
+capacity \(\to\) DR \(\to\) held-out SNIPS \(\to\) A/B if tied.
+\par}
+
+\take{The dials route \emph{effort}. Held-out SNIPS makes the
+\emph{ship} decision.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{6. First smoke: F1--F3}
+
+Same chamber as Paper A/B: seeds 320--329, \texttt{bias=none},
+clip\({:}10\). Three pre-registered tests, one kill bar. The dials pass
+if they follow \(D_{\mathrm{DM}}\) (what DR really adds), not \(\gamma\).
+
+{\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+cell & \(\|g\|\) & \(g_z\) & \(C_z\) & \(C\) null & \(D_{\mathrm{DM}}\) \\
+\midrule
+\(\gamma0\), 6.25k & 0.196 & 2.67 & \(-0.09\) & 100\% & \(+0.83\) \\
+\(\gamma0\), 25k   & 0.120 & 2.98 & \(+0.17\) & 100\% & \(-0.27\) \\
+\(\gamma0\), 100k  & 0.087 & 3.47 & \(+0.03\) & 100\% & \(-0.66\) \\
+\midrule
+ST \(0.5\)            & 0.110 & 3.45 & \(+0.32\) & 90\%  & \(+1.35\) \\
+\(R^\star\) \(1.0\)   & 0.123 & 4.36 & \(+0.60\) & 80\%  & \(+3.15\) \\
+\midrule
+SoftAND \(0.5\)       & 0.095 & 3.50 & \(+0.14\) & 100\% & \(+0.97\) \\
+\(R^\star\) \(0.75\)  & 0.109 & 4.13 & \(+0.27\) & 90\%  & \(+2.03\) \\
+\bottomrule
+\end{tabular}
+}
+
+{\footnotesize Residual cells at \(N{=}100\)k. Means over 10 seeds.\par}
+
+\phonesub{Verdicts}
 \begin{itemize}
-  \item Manual alone: workshop hygiene (\(\sim\)10--20\%).
-  \item \(g\) that passes F1--F3 and separates equal-\(B\) families:
-        the interesting bet (\(\sim\)35\%).
-  \item ``DR iff \(\widehat B>t\)'': already falsified (\(<\)10\%).
+  \item \textbf{F1 PASS} (no false alarm; need \(\ge\)90\%).
+        \(C\) null in 100\% of seeds at \(\gamma{=}0\), 25k and 100k ---
+        and at 6.25k, where plug-in \(\widehat B\) would read \(+8.7\)\,pp.
+  \item \textbf{F2 PASS} (high \(B\)). \(\|g\|\): \(R^\star\) 0.123
+        \(>\) SoftThresh 0.110, matching the \(D_{\mathrm{DM}}\) order.
+  \item \textbf{F3 PASS} (mid \(B\)). \(\|g\|\): \(R^\star\) 0.109
+        \(>\) SoftAND 0.095.
+  \item \textbf{Kill bar \(\rho\ge0.8\): not met.}
+        Spearman\((\|g\|,D_{\mathrm{DM}})=0.58\)
+        (\(p=8.6\times10^{-6}\); seed-level, residual cells plus
+        \(\gamma{=}0\) at 100k). Signal is real; ranking is weak.
 \end{itemize}
 
-\take{Ship negatives (ESS, SoftAND-null, OPC$-$NLL\(\neq\)DR, equal-\(\gamma\neq B\))
-plus this one pre-registered dial.}
+\phonesub{What these passes do \emph{not} prove}
+\begin{itemize}
+  \item \textbf{\(C\) has no shown power.} F1 tests specificity only.
+        In the residual cells \(C\) still says ``null'' in 80--100\% of
+        seeds --- 100\% for SoftAND, where DR beats DM by 0.97\,pp.
+  \item \textbf{\(\|g\|\) cannot be a gate.} \(g_z\approx3\) even at
+        \(\gamma{=}0\). The norm of a noisy vector is always positive,
+        so \(\|g\|\) has a noise floor that shrinks with \(N\)
+        (0.196 \(\to\) 0.087). Compare \(\|g\|\) only at equal \(N\).
+  \item \textbf{F2/F3 are two orderings, 10 seeds, one simulator, one
+        class.} The \(\|g\|\) CIs overlap
+        (\(R^\star\) 1.0: [0.105, 0.141]; ST: [0.088, 0.132]).
+  \item \textbf{Capacity routing (F4) is not tested yet.}
+\end{itemize}
+
+\take{First smoke, not a finished method. Practical split:
+\textbf{gate with \(C\)}, \textbf{weak-rank with \(\|g\|\)},
+\textbf{ship by SNIPS}. Absolute \(\|g\|\)-null alone is not usable.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{7. Where the negatives fit}
+
+\phonesub{SoftAND-null}
+The old hope: SoftAND-shaped misspecification gives DR \emph{no}
+advantage, so residual geometry predicts transfer. It died twice.
+First, under \texttt{bias=none} the earlier ``DR effects'' were mostly
+\(\Delta_{\mathrm{ETO}}\) (Paper~A). Second, at matched \(B\) SoftAND is
+not null --- \(D_{\mathrm{DM}}=+0.97\) --- just smaller than \(R^\star\)
+at the same loudness. Earlier contrasts compared families at equal
+\(\gamma\), and equal \(\gamma\) is not equal \(B\).
+
+In the manual, SoftAND is simply a low-\(D_{\mathrm{DM}}\) cell, and
+\(\|g\|\) ranks it below \(R^\star\) (F3). It is why the dials must
+track \(D_{\mathrm{DM}}\), not \(\gamma\).
+
+\phonesub{ESS}
+Kish ESS measures how concentrated the weights are --- the variance of
+an IPS estimate. It says nothing about whether ETO is value-stationary.
+Empirically, a ``high ESS \(\Rightarrow\) ship OPC'' rule disagreed with
+the sign of \(D\) on a majority of cells --- worse than a coin.
+
+In the manual, ESS belongs to the first step (are the weights usable?)
+and never to the ship vote.
+
+\take{Four traps, each with a kill test behind it: treating the
+OPC$-$NLL gap as DR (it is often \(\Delta_{\mathrm{ETO}}\)); shipping
+DR when \(\widehat B\) is large; comparing families at equal
+\(\gamma\); ESS as a regime dial. These negatives are half the paper.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{8. Bottom line}
+
+Novelty odds, bluntly:
+\begin{itemize}
+  \item \textbf{Manual alone}: hygiene, workshop-level (\(\sim\)10--20\%).
+  \item \textbf{\(g\) that separates equal-\(B\) families}: the
+        interesting bet (\(\sim\)35\%) --- a first-order test for
+        value-stationarity of ETO, which ETO/IEO theory lacks.
+        Today: alive, weak (\(\rho=0.58\)).
+  \item \textbf{``DR iff \(\widehat B>t\)''}: falsified (\(<\)10\%).
+\end{itemize}
+
+\take{Write-up spine: the negatives, the manual, and one
+pre-registered dial reported honestly as a first smoke.}
 
 {\footnotesize\raggedright
 Refs: Qi et al.\ arXiv:2304.06833;
-Hu--Kallus--Mao MS 2022;
-Elmachtoub--Grigas SPO;
+Hu--Kallus--Mao, Mgmt.\ Sci.\ 2022;
+Elmachtoub--Grigas, SPO;
 Dud\'ik--Langford--Li 2011;
-Voloshin et al.\ NeurIPS D\&B 2021.
+Voloshin et al., NeurIPS D\&B 2021.
 \par}
 
 \end{document}
