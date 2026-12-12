@@ -76,7 +76,8 @@ value optimizer (DM) and its DR twin (OPC) in the same score class, compare
 them with SNIPS, use ESS only to choose how far to trust each score, and
 abstain when the gap is inside noise. Capacity, when it pays, comes through
 the \emph{likelihood} head (NLL)---a plug-in policy bound to a fixed external
-$\hat q$ cannot collect a widen. Online A/B remains the final court.
+$\hat q$ cannot collect a widen. On ABSTAIN the cookbook decides the widen with
+an \emph{offline} proper-score A/B (BCE/Brier), not a live experiment.
 
 \paragraph{Audience.}
 We assume IPW, DM, and DR as \emph{value estimators}. We do not assume SNIPS,
