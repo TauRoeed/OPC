@@ -1,0 +1,586 @@
+% Formal paper outline: Off-policy cookbook (ETO vs DR).
+% Rhetorical order: WHY → WHAT → HOW → Monday → EVIDENCE.
+% Composer coherence pass: chamber only in Evidence; Status = author meta.
+% Compile: pdflatex COOKBOOK_PAPER_OUTLINE.tex && pdflatex COOKBOOK_PAPER_OUTLINE.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{natbib}
+
+\hypersetup{colorlinks=true,linkcolor=blue!40!black,citecolor=blue!40!black,urlcolor=blue!40!black}
+\onehalfspacing
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.25em,topsep=0.3em}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=0.25em,topsep=0.3em}
+
+\title{An Off-Policy Learning Cookbook for Logged Recommenders:\\
+When to Spend on Estimate-then-Optimize versus Doubly Robust Policy Learning\\[0.4em]
+\large Paper outline (Why\,$\to$\,What\,$\to$\,How)}
+\author{OPC misspec program\\
+\texttt{artifacts/full\_study/misspec\_experiment/}\\
+12 December 2026 (Asia/Jerusalem)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Claim.}
+Given logged bandit data with a \emph{known} logging policy $\pi_0$ and a locked
+score class, the next modeling dollar is a fork between the propensity
+correction (OPC) and model capacity via the likelihood head (NLL)---decided by
+dueling a plug-in value optimizer (DM) against OPC on held-out SNIPS, with ESS
+choosing the estimator per arm (not the regime). When DM wins, capacity ships
+widened NLL \emph{without} a SNIPS re-duel against OPC; when Stage-1 abstains,
+a rate-adjusted held-out proper score (BCE / Brier) chooses between DM and
+\texttt{nll\_mlp}.
+
+\noindent\textbf{Contributions (outline).}
+(1)~A self-contained path from the decision problem through objects, scoring,
+and a ship procedure.
+(2)~Menus that keep NLL out of Stage-1 but route capacity to NLL without
+unfair SNIPS scoring of soft likelihood heads.
+(3)~Evidence on an 8-cell MVP ($n{=}120$), a Brier transfer probe, and an
+anime@mlsize transfer ($n{=}20$) under a \textbf{LOCKED} doctrine
+(\texttt{PROTOCOL\_LOCKED\_offpolicy\_cookbook.md}).
+
+\noindent This document is a math-first outline, not a finished paper.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% WHY
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Why: the budget decision}
+\label{sec:why}
+
+Teams that train recommenders from logged clicks face the same choice after
+every release: spend the next round on the \emph{propensity correction}
+(doubly robust policy learning that targets value) or on a \emph{better click
+model} whose greedy ranking ships. Classical OPE estimates $V(\pi)$ of a
+candidate in hand; it does not say which candidate to train next. Wrong spend
+is costly both ways: DR where the model was already adequate adds variance for
+no gain; widening a class that still cannot absorb the residual burns compute.
+This paper is a cookbook for that fork when $\pi_0$ is known: train a plug-in
+value optimizer (DM) and its DR twin (OPC) in the same score class, compare
+them with SNIPS, use ESS only to choose how far to trust each score, and
+abstain when the gap is inside noise. Capacity, when it pays, comes through
+the \emph{likelihood} head (NLL)---a plug-in policy bound to a fixed external
+$\hat q$ cannot collect a widen. Online A/B remains the final court.
+
+\paragraph{Audience.}
+We assume IPW, DM, and DR as \emph{value estimators}. We do not assume SNIPS,
+ESS, ETO vs.\ integrated estimation-and-optimization (IEO), or residual
+class-misspecification dials. Every later term gets one job before reuse.
+
+\paragraph{Positioning (related work in one breath).}
+Standard pieces: IPS/SNIPS/DR OPE, Switch-DR, ETO vs.\ decision-focused / IEO
+(SPO, Hu--Kallus--Mao), Jeunen-style DM vs.\ DR in recommenders, Open Bandit
+Pipeline hygiene manuals. Novelty here is an operational recipe plus a residual
+stress chamber---not a new estimator.
+
+\paragraph{Non-claims.}
+Not a new DR consistency theorem; not unknown-$\pi_0$ robustness; not
+``DR fixes confounding''; not ``DM win $\Rightarrow$ drop OPE forever'';
+not ``widen cures all misspec.''
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% WHAT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{What: value, policies, and three training heads}
+\label{sec:what-heads}
+
+After this section the reader can name the ship target and distinguish three
+training recipes. It must \emph{not} license any ship rule yet.
+
+\subsection{Value and the two policies of a score}
+\label{sec:value}
+
+The object we care about is
+\begin{equation}
+\label{eq:V}
+  V(\pi)
+  \;=\;
+  \mathbb{E}_{x}\sum_{a}\pi(a\mid x)\,q^\star(x,a),
+  \qquad
+  q^\star(x,a)=\mathbb{E}[r\mid x,a].
+\end{equation}
+A score $s(x,a)$ induces two policies that must never be confused:
+\begin{align}
+\label{eq:pi-g-T}
+  \pi^{g}_{s}(a\mid x)
+  &\;=\;
+  \mathbf{1}\{a=g_s(x)\},
+  \quad
+  g_s(x)=\arg\max_{a'}s(x,a')
+  \quad\text{(ties: smallest index)},
+  \\
+  \pi^{T}_{s}(a\mid x)
+  &\;=\;
+  \mathrm{softmax}\bigl(s(x,\cdot)/T_\pi\bigr).
+\end{align}
+Production ships $\pi^{g}_{s}$. Softmax $\pi^{T}_{s}$ is the differentiable
+surrogate used in training. For peaked scores, $V(\pi^{T}_{s})\le V(\pi^{g}_{s})$.
+
+\subsection{Locked score class}
+\label{sec:Fk}
+
+All compared heads live in a score class $\mathcal{F}_k$ at capacity rung $k$
+(e.g.\ linear at $k{=}0$; MLP width $64$ or $256$ at $k\ge 1$).
+``Matched capacity'' means matched \emph{policy head}, not matched nuisance
+$\hat q$.
+
+\subsection{Three heads: NLL, DM, OPC (as implemented)}
+\label{sec:three-heads}
+
+A shared external reward model $\hat q$ (sklearn logistic on
+$[x,a,x{\odot}a]$, fitted on a separate slice) is fixed for DM and OPC.
+NLL never uses $\hat q$.
+
+\paragraph{NLL (logged likelihood --- the only ETO head).}
+\begin{equation}
+\label{eq:nll}
+  \mathcal{L}_{\mathrm{NLL}}(\theta)
+  \;=\;
+  -\frac{1}{n}\sum_{i=1}^{n}
+  \Bigl[
+    r_i\log\sigma(s_\theta(x_i,a_i))
+    +(1-r_i)\log\bigl(1-\sigma(s_\theta(x_i,a_i))\bigr)
+  \Bigr].
+\end{equation}
+Fits clicks \emph{inside} $\mathcal{F}_k$; ships $\pi^{g}_{s_{\hat\theta}}$.
+
+\paragraph{DM and OPC (both optimize value under $\hat q$).}
+\begin{align}
+\label{eq:dm-opc}
+  J_{\mathrm{DM}}(\theta)
+  &\;=\;
+  \frac{1}{n}\sum_{i}\sum_{a}\pi^{T}_\theta(a\mid x_i)\,\hat q(x_i,a),
+  \\
+  J_{\mathrm{OPC}}(\theta)
+  &\;=\;
+  J_{\mathrm{DM}}(\theta)
+  \;+\;
+  \frac{1}{n}\sum_{i}
+  \min\!\Bigl(\tfrac{\pi^{T}_\theta(a_i\mid x_i)}{p_{0,i}},\,M\Bigr)
+  \bigl(r_i-\hat q(x_i,a_i)\bigr).
+\end{align}
+DM maximizes plug-in value over $\theta\in\mathcal{F}_k$ (no propensity term).
+OPC $=$ DM $+$ clipped importance correction.
+\textbf{Stage-1 therefore asks whether the correction pays}, not ``ETO vs DR.''
+NLL is the capacity / likelihood twin. Because DM's policy cannot beat greedy
+$\hat q$, widening $\mathcal{F}_k$ under the DM loss is definitionally capped
+by $\hat q$---``DM flat under mlp'' is a design consequence, not a surprise.
+
+\paragraph{Two targets (why NLL and value-heads can disagree).}
+\begin{equation}
+\label{eq:two-targets}
+  \theta_{\mathrm{NLL}}
+  \;=\;
+  \arg\min_{\theta\in\mathcal{F}_k}
+  \mathbb{E}_{x,a\sim\pi_0}\ell(r,s_\theta),
+  \qquad
+  \theta_{V}
+  \;=\;
+  \arg\max_{\theta\in\mathcal{F}_k}
+  V(\pi^{g}_{s_\theta}).
+\end{equation}
+They agree in ranking when $q^\star\in\mathcal{F}_k$; under residual misspec
+they need not.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{What: how trained policies are scored offline}
+\label{sec:what-score}
+
+After this section the reader can score a trained policy on held-out logs and
+know why NLL is excluded from the first duel. It must \emph{not} yet describe
+the full ship flowchart.
+
+\subsection{Logged tuples and splits}
+\label{sec:splits}
+
+Each row is $(x_i,a_i,r_i,p_{0,i})$ with $p_{0,i}=\pi_0(a_i\mid x_i)$ known.
+Partition into train / tune / select / confirm (and an oracle split in the lab).
+Fit on train ($n$); supervised HPO on tune (\textbf{never} SNIPS);
+rank on select ($n_{\mathrm{sel}}$); confirm never retunes thresholds.
+
+\subsection{IPS and SNIPS}
+\label{sec:snips}
+
+Importance weights $w_i=\pi(a_i\mid x_i)/p_{0,i}$. IPS is
+$\widehat V_{\mathrm{IPS}}=n_{\mathrm{sel}}^{-1}\sum_i w_i r_i$ (unbiased under
+correct $p_0$, high variance). Self-normalized IPS (SNIPS) is
+\begin{equation}
+\label{eq:snips}
+  \widehat{V}_{\mathrm{SNIPS}}(\pi)
+  \;=\;
+  \frac{\sum_i w_i r_i}{\sum_i w_i}.
+\end{equation}
+SNIPS is a \emph{ratio} estimator ($O(1/n)$ bias even unclipped). Clipping
+$w_i\leftarrow\min\{w_i,M\}$ adds clip bias; default soft clip $M{=}10$.
+SNIPS is the held-out \emph{ship arbiter} for already-trained policies---not
+an inner training objective.
+
+\paragraph{Soft vs greedy SNIPS.}
+Soft: weights from $\pi^{T}_{s}$, usually clipped.
+Greedy: $w^{g}_i=\mathbf{1}\{a_i=g_s(x_i)\}/p_{0,i}$, \textbf{unclipped}.
+Deploy is greedy; soft SNIPS can severely underestimate confident NLL heads.
+
+\subsection{ESS as trust, not a vote}
+\label{sec:ess}
+
+Kish effective sample size
+\begin{equation}
+\label{eq:ess}
+  n_{\mathrm{eff}}(w)
+  \;=\;
+  \frac{\bigl(\sum_i w_i\bigr)^2}{\sum_i w_i^2},
+  \qquad
+  \rho^{g}_m
+  \;=\;
+  n_{\mathrm{eff}}(w^{g}_m)\,/\,n_{\mathrm{sel}}
+\end{equation}
+measures how many rows support the SNIPS average.
+ESS selects an \emph{estimator} per arm (greedy vs soft SNIPS) and never acts
+as a regime predictor; an arm below the floor is systematically scored soft,
+so report how often the two duel arms land on opposite sides of $\rho_{\min}$.
+
+\subsection{Hybrid ship score}
+\label{sec:Sm}
+
+\begin{equation}
+\label{eq:hybrid}
+  S_m
+  \;=\;
+  \mathbf{1}\{\rho^{g}_m\ge\rho_{\min}\}\,\widehat V^{\mathrm{g}}_m
+  \;+\;
+  \mathbf{1}\{\rho^{g}_m<\rho_{\min}\}\,\widehat V^{\mathrm{soft}}_m,
+\end{equation}
+with code default $\rho_{\min}{=}0.02$ (relative ESS only on the current grid).
+$S_m$ is a \textbf{decision score}: across arms it can mix greedy and soft
+estimands. In paired bootstrap, recompute the gate inside each resample.
+
+\paragraph{Why NLL is out of Stage-1.}
+Soft SNIPS is biased low for soft NLL heads; greedy SNIPS often collapses ESS
+(match rate $\approx\rho^{g}$). Exclusion is a scoring fairness issue, not a
+claim that NLL loses true CTR.
+$S_m$ \emph{can} score NLL; Stage-1 \emph{refuses} to.
+NLL returns only after a DM win (hygiene) or on the capacity menu
+$\mathcal{M}_{\mathrm{cap}}$---never as a Stage-1 voter.
+
+\paragraph{Closure.}
+The reader now has objects $V$, $\pi^{g}/\pi^{T}$, three heads, and ship score
+$S_m$. Next is the procedure that uses them---not the residual simulator
+(that enters only as evidence).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% HOW
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{How: the cookbook procedure}
+\label{sec:how}
+
+After this section the reader can run the procedure on a new log dump with
+known $\pi_0$. Stress-test panels are defined in \S\ref{sec:evidence}; this
+section states the rule for real logs.
+
+\subsection{Preconditions}
+Known $\pi_0$. If propensities are estimated or every candidate has
+catastrophic weight tails, stop: fix logging first.
+
+\subsection{Menus (LOCKED)}
+\label{sec:menus}
+\begin{align}
+\label{eq:menus}
+  \mathcal{M}_1 &\;=\; \{\mathrm{DM},\,\mathrm{OPC}\}
+  && \text{Stage-1 duel (hybrid SNIPS)},\\
+  \mathcal{M}_{\mathrm{cap}} &\;=\; \{\mathrm{NLL}_{\mathrm{mlp}}\}
+  && \text{DM-win capacity (no OPC re-duel)},\\
+  \mathcal{M}_{\mathrm{ab}} &\;=\; \{\mathrm{DM},\,\mathrm{NLL}_{\mathrm{mlp}}\}
+  && \text{ABSTAIN offline A/B (proper score)}.
+\end{align}
+NLL stays out of $\mathcal{M}_1$: soft SNIPS systematically underscores soft
+likelihood heads, and greedy SNIPS collapses ESS. Capacity means width on the
+\emph{likelihood} head---widening DM under fixed $\hat q$ cannot beat greedy
+$\hat q$ (\S\ref{sec:three-heads}). SoftAND evidence
+(\S\ref{sec:evidence-softand}) supports both the OPC-win one-widen path and
+DM-win $\Rightarrow$ ship \texttt{nll\_mlp}.
+
+\subsection{Stage-1 duel and abstain}
+\label{sec:duel}
+
+On select, compute $S_m$ for $m\in\mathcal{M}_1$ and
+$\Delta=S_{\mathrm{DM}}-S_{\mathrm{OPC}}$ with paired bootstrap
+(gate inside each resample):
+\begin{equation}
+\label{eq:abstain}
+  \textsf{ABSTAIN}
+  \;\iff\;
+  |\widehat\Delta|\le z\cdot\widehat{\mathrm{se}}(\Delta)
+  \;\vee\;
+  \mathrm{sign}(\Delta^{\mathrm{cf}})\ne\mathrm{sign}(\widehat\Delta).
+\end{equation}
+Otherwise pick $\arg\max_{m\in\mathcal{M}_1}S_m$.
+On ABSTAIN: \emph{do not} stop at linear DM blindly---see
+\S\ref{sec:abstain-bce}.
+
+\subsection{If OPC wins: DR regime}
+Allow \emph{exactly one} matched-head OPC widen (e.g.\ \texttt{opc\_mlp64}) and
+re-duel on hybrid SNIPS$+$CONFIRM. If OPC still wins, ship OPC.
+
+\subsection{If DM wins: hygiene vs capacity}
+\label{sec:hygiene}
+
+Hygiene (ship linear DM) only if NLL is greedily ESS-scoreable
+($\rho^g_{\mathrm{NLL}}\ge\tau$) and the SNIPS plug-in--likelihood gap is large:
+\begin{equation}
+\label{eq:hygiene}
+  \widehat\Delta_{\mathrm{PL}}
+  \;=\;
+  S_{\mathrm{DM}}-S_{\mathrm{NLL}},
+  \qquad
+  \textsf{HYGIENE}
+  \;\iff\;
+  \widehat\Delta>0
+  \;\wedge\;
+  \widehat\Delta_{\mathrm{PL}}\ge\kappa\,\widehat\Delta.
+\end{equation}
+Locked $\kappa{=}0.5$. Else \textbf{CAPACITY}: ship \texttt{nll\_mlp64}
+immediately---\emph{do not} put OPC back on a SNIPS ladder with NLL.
+
+\subsection{ABSTAIN: rate-adjusted proper score}
+\label{sec:abstain-bce}
+
+Fit one \texttt{nll\_mlp64}. Offline A/B on $\mathcal{M}_{\mathrm{ab}}$:
+\begin{itemize}
+  \item Well-spec ($\mathrm{family}{=}\mathrm{none}$, $\mathrm{bias}{=}\mathrm{none}$):
+        keep DM (NLL widen overfits; W0 cells).
+        \emph{Lab / chamber label only}---not a Monday log field.
+        Raw $0.95\cdot H(p)$ alone false-ships W0\_midN, so the gate is
+        load-bearing in evaluation; a log-only surrogate is open work.
+  \item Else ship \texttt{nll\_mlp} iff
+        $\mathrm{BCE}_{\mathrm{SELECT}}(\texttt{nll\_mlp})
+         < 0.95\cdot H(p)$,
+        where $p$ is the SELECT click rate and
+        $H(p)=-[p\log p+(1{-}p)\log(1{-}p)]$ is the Bernoulli null.
+\end{itemize}
+On binary clicks the MSE analog is Brier vs $0.95\cdot p(1{-}p)$
+(agreed with BCE on $28/29$ ABSTAIN rows in the probe).
+Plug-in $\hat q$ value is \emph{not} a valid A/B under misspec (DM owns that
+$\hat q$).
+
+\subsection{Worked path (two contexts) --- misspec, logger, ABSTAIN}
+\label{sec:toy}
+
+Contexts $u,v$ each with probability $1/2$.
+$q^\star(u,\cdot)=(0.10,0.04)$, $q^\star(v,\cdot)=(0.02,0.06)$;
+logger $\pi_0(\cdot\mid u)=(0.1,0.9)$, $\pi_0(\cdot\mid v)=(0.9,0.1)$.
+Class $=$ item-only scores (cannot represent context).
+Likelihood sees $\mathbb{E}[r\mid a]=(0.028,0.042)$ $\Rightarrow$ NLL ships
+item~2 with $V{=}0.05$. Value maximization (DM with correct $\hat q$, or OPC)
+ships item~1 with $V{=}0.06$. Widening to context$\times$item reaches
+$V{=}0.08$ by NLL. At $n_{\mathrm{sel}}{=}1000$ the paired SNIPS gap is inside
+noise (abstain): well-spec would keep DM, while a residual cell that clears
+the BCE null ships widened NLL. The gap becomes decisive near
+$n_{\mathrm{sel}}{\approx}40\mathrm{k}$.
+\emph{Misspec decides whether NLL and value-heads disagree; the logger decides
+support; ESS picks the Stage-1 estimator; select size decides abstain;
+proper score decides the ABSTAIN widen.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% EVIDENCE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Evidence}
+\label{sec:evidence}
+
+Evidence that the How rule survives held-out triage and a locked stress cell.
+The residual chamber is defined \emph{here} as the evaluation world---not as
+an input to Monday morning.
+
+\subsection{Evaluation world: residual chamber}
+\label{sec:chamber}
+
+Clean BPR factors define a bilinear index $\tilde z_1$. The learner may see
+biased features. Truth is
+\begin{equation}
+\label{eq:logit-gamma}
+  \ell^\star_\gamma
+  \;=\;
+  \alpha\,\tilde z_1
+  \;+\;
+  \gamma\,\phi_f
+  \;+\;
+  b'(\gamma),
+  \qquad
+  q^\star=\sigma(\ell^\star_\gamma),
+\end{equation}
+with $\phi_f\perp\mathrm{span}_{\mathrm{aff\text{-}bilin}}$, unit SD, and
+$b'(\gamma)$ holding mean CTR $\approx 5\%$. SoftAND builds
+\begin{equation}
+\label{eq:softand}
+  \phi_{\mathrm{SoftAND}}
+  \;=\;
+  \mathrm{normalize}\!\bigl(\sigma(\beta\phi_1)\,\sigma(\beta\phi_2)\bigr);
+\end{equation}
+at $\gamma{=}2$, roughly $80\%$ of logit variance sits outside a linear score.
+Loudness $B_f$ differs by family ($R^\star$ is louder at equal nominal $\gamma$).
+SoftAND is one cell, not a law that every residual yields to width.
+
+\subsection{LOCKED procedure: post-action regret}
+\label{sec:evidence-lock}
+
+Estimand: $R=V(\pi^\star_{\mathrm{post}})-V(\pi_{\mathrm{ship}})$;
+report $Q_{0.9}(R)$ (and mean) vs always-OPC / always-DM.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Grid & $n$ & mean / $Q_{0.9}$ & OPC $Q_{0.9}$ & ABSTAIN agree \\
+\midrule
+ML MVP (BCE doctrine) & 120 & ${+}0.36$ / ${+}1.42$ & ${+}3.51$ & $61/62$ \\
+Brier probe (4 cells) & 40 & ${+}0.45$ / ${+}1.55$ & ${+}3.01$ & BCE$=$Brier $28/29$ \\
+Anime@mlsize transfer & 20 & ${+}0.43$ / ${+}2.25$ & ${+}3.59$ & $13/13$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+BCE mult $0.95$ freeze/validate-confirmed on even/odd MVP seeds.
+F-panel $Q_{0.9}$ can still trail always-OPC (well-spec keep-DM conservatism);
+N-panel is where the cookbook wins.
+
+\subsection{SoftAND $\gamma{=}2$: capacity means the NLL twin}
+\label{sec:evidence-softand}
+
+SoftAND, $\gamma{=}2$, $n{=}100\mathrm{k}$, bias$=$high (SA\_capflip).
+Simulator greedy CTR (\%):
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& NLL & OPC & DM \\
+\midrule
+linear & $18.58$ & $18.56$ & $16.55$ \\
+mlp64  & $21.85$ & $19.83$ & $16.58$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+NLL ${+}3.3$\,pp, OPC ${+}1.3$, DM ${+}0.03$. Under LOCK doctrine the cookbook
+ships \texttt{nll\_mlp} on $28/30$ SA\_capflip seeds (harden $n{=}30$).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Monday morning and limits}
+\label{sec:monday}
+
+\begin{quote}
+Given a known logger and a locked score class: duel DM vs OPC on hybrid SNIPS;
+if OPC wins, ship OPC (optional one OPC widen); if DM wins, ship widened NLL
+unless hygiene; if abstain, BCE-gate NLL (in the lab, well-spec keeps DM).
+\end{quote}
+\begin{itemize}
+  \item \textbf{Abstain:} $|\widehat\Delta|\le z\cdot\widehat{\mathrm{se}}$ ($z{=}1$;
+        \emph{not} ``CI covers zero'') or confirm flips $\to$
+        BCE / Brier A/B on $\{\mathrm{DM},\mathrm{NLL}_{\mathrm{mlp}}\}$.
+        Chamber well-spec $\to$ DM is a \emph{lab} gate; Monday needs a
+        log-only surrogate (open).
+  \item \textbf{Ship OPC:} OPC beats DM (and optional OPC widen clears).
+  \item \textbf{Hygiene:} DM beats OPC and $\Delta_{\mathrm{PL}}$ accounts for the gap
+        (requires greedy-ESS$_{\mathrm{NLL}}\ge\tau$).
+  \item \textbf{Capacity:} ship \texttt{nll\_mlp}---no OPC on the SNIPS menu.
+\end{itemize}
+\textbf{Refuse to license:}
+capacity $=$ widen DM;
+SNIPS capacity menu with NLL$+$OPC;
+plug-in $\hat q$ A/B under misspec;
+blind ABSTAIN$\to$NLL;
+tiny ESS drops OPC / picks the regime;
+greedy CTR table $=$ ship rule;
+DM $=$ ``NLL run to convergence.''
+
+\textbf{Scope:} known $\pi_0$, one logged action. Estimated propensities,
+slates, and HPO on SNIPS sit outside the rule. Residual-chamber cells above
+are stress tests, not prerequisites for shipping.
+Anime transfer uses \texttt{embeddings\_mlsize} (catalog matched to ML), not
+full $73\mathrm{k}{\times}10\mathrm{k}$ anime.
+
+\appendix
+\section{Notation quick reference}
+\label{sec:notation}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.7\linewidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$V(\pi)$ & policy value \eqref{eq:V} \\
+$\pi^{g}_{s},\pi^{T}_{s}$ & greedy ship / softmax surrogate \eqref{eq:pi-g-T} \\
+$\mathcal{F}_k$ & score class at capacity rung $k$ \\
+$\gamma,\phi_f,B_f$ & residual dial, family, loudness (Evidence only) \\
+$S_m,\rho_{\min}$ & hybrid ship score, ESS floor \\
+$\mathcal{M}_1,\mathcal{M}_{\mathrm{cap}},\mathcal{M}_{\mathrm{ab}}$ & Stage-1 / capacity / ABSTAIN menus \\
+$\Delta_{\mathrm{PL}},\kappa$ & hygiene gap and fraction \\
+$H(p),0.95$ & Bernoulli null and BCE mult \\
+$R,Q_{0.9}(R)$ & post-action regret and upper-tail estimand \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Author meta: LOCK status}
+\label{sec:status}
+
+\emph{Not part of the reader-facing paper arc.}
+\textbf{PROTOCOL LOCKED} (2026-12-12 Asia/Jerusalem):
+\texttt{PROTOCOL\_LOCKED\_offpolicy\_cookbook.md}.
+Original MVP under the \emph{old} SNIPS capacity ladder failed
+(\texttt{cookbook\_v1\_SUMMARY.md}); redesign
+(CAPACITY$\Rightarrow$NLL; ABSTAIN$\Rightarrow$BCE) restores pass bars
+(\texttt{cookbook\_v1\_bce\_mvp\_SUMMARY.md}, anime transfer,
+Brier probe). Inclusive inventory:
+\texttt{COOKBOOK\_WHAT\_WE\_HAVE.md}.
+Optional next: full-catalog anime; continuous-reward MSE head;
+paper draft beyond outline.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}
+
+\bibitem[Dud\'ik et al.(2011)]{dudik2011}
+M.~Dud\'ik, J.~Langford, and L.~Li.
+\newblock Doubly robust policy evaluation and learning.
+\newblock In \emph{ICML}, 2011.
+
+\bibitem[Swaminathan and Joachims(2015)]{snips}
+A.~Swaminathan and T.~Joachims.
+\newblock The self-normalized estimator for counterfactual learning.
+\newblock In \emph{NeurIPS}, 2015.
+
+\bibitem[Elmachtoub and Grigas(2022)]{spo}
+A.~N.~Elmachtoub and P.~Grigas.
+\newblock Smart ``predict, then optimize''.
+\newblock \emph{Management Science}, 2022.
+
+\bibitem[Hu et al.(2022)]{hkm}
+Y.~Hu, N.~Kallus, and X.~Mao.
+\newblock Fast rates for contextual linear optimization.
+\newblock \emph{Management Science}, 2022.
+
+\bibitem[Jeunen et al.(2020)]{jeunen2020}
+O.~Jeunen et~al.
+\newblock An empirical evaluation of doubly robust learning for recommendation.
+\newblock In \emph{REVEAL workshop}, 2020.
+
+\bibitem[Wang et al.(2017)]{switchdr}
+Y.~Wang, A.~Agarwal, and M.~Dud\'ik.
+\newblock Optimal and adaptive off-policy evaluation.
+\newblock In \emph{ICML}, 2017.
+
+\end{thebibliography}
+
+\end{document}
