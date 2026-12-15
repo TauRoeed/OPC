@@ -1,0 +1,110 @@
+% Phone-geometry companion — SNIPS DM vs DR, then capacity NLL
+% Build: pdflatex NOTE_dm_dr_then_nll_full_summary.tex
+\documentclass[10pt]{article}
+\usepackage[paperwidth=5.8in,paperheight=10in,margin=0.35in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\pagestyle{plain}
+\begin{document}
+
+\begin{center}
+{\large\bfseries NOTE --- SNIPS DM vs DR, then capacity NLL}\\[0.3em]
+{\small Updated: 2026-12-15 $\sim$11:55 Asia/Jerusalem}\\[0.2em]
+{\footnotesize LOCK: \texttt{PROTOCOL\_LOCKED\_offpolicy\_cookbook.md}
+(\texttt{cursor/conference-review-rewrite-a817}, 2026-12-12).}
+\end{center}
+
+\section*{0.\ Claim}
+With known $\pi_0$, duel \textbf{DM vs OPC} on hybrid SNIPS;
+OPC win $\Rightarrow$ ship OPC (DR);
+DM win $\Rightarrow$ ship \textbf{widened NLL} (\texttt{nll\_mlp64}, no OPC SNIPS re-duel);
+abstain $\Rightarrow$ well-spec keeps DM, else NLL iff BCE $<0.95\cdot H(p)$.
+
+\section*{1.\ Stage-1 --- SNIPS $\{\mathrm{DM},\mathrm{OPC}\}$}
+Hybrid-ESS SNIPS: greedy-$\infty$ if $\rho^g\ge\tau=0.02$, else soft SNIPS clip $M=10$.
+ABSTAIN if $|\widehat\Delta|\le z\cdot\widehat{\mathrm{se}}$ ($z=1$; not ``CI covers 0'') or CONFIRM flip.
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+symbol & value & role \\
+\midrule
+$\tau$ ESS/$N$ & 0.02 & hybrid ESS \\
+$M$ & 10 & soft clip \\
+$z$ & 1.0 & ABSTAIN \\
+$\kappa$ & 0.5 & hygiene \\
+BCE mult & 0.95 & freeze/validate \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Forbidden:} plug-in $\hat q$ A/B under misspec; blind ABSTAIN$\to$NLL;
+SNIPS capacity menu with OPC+NLL.
+
+\section*{2.\ Then capacity NLL}
+\begin{itemize}
+\item OPC confirmed $\to$ ship \texttt{opc}; optional one \texttt{opc\_mlp64}.
+\item DM confirmed $\to$ hygiene \texttt{dm} only if NLL ESS$\ge\tau$ and
+$\Delta_{\mathrm{PL}}\ge\kappa\Delta$; else \textbf{CAPACITY $\Rightarrow$ \texttt{nll\_mlp64}}.
+\item ABSTAIN $\to$ fit \texttt{nll\_mlp64}; well-spec $\to$ DM;
+else BCE $<0.95\cdot H(p)$ (Brier: $0.95\cdot p(1-p)$; BCE=Brier 28/29).
+\end{itemize}
+
+\paragraph{Capacity physics (SoftAND $\gamma=2$).}
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+head & linear & mlp64 & $\Delta$ \\
+\midrule
+NLL & 18.58 & 21.85 & \textbf{+3.27} \\
+OPC & 18.56 & 19.83 & +1.27 \\
+DM & 16.55 & 16.58 & +0.03 \\
+\bottomrule
+\end{tabular}
+\end{center}
+DM flat under MLP (fixed $\hat q$); SA\_capflip ships \texttt{nll\_mlp} 28/30.
+
+\section*{3.\ Evidence}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+grid & $n$ & mean/$Q_{.9}$ & OPC $Q_{.9}$ & \\
+\midrule
+ML MVP BCE & 120 & \textbf{+0.36/+1.42} & +3.51 & PASS \\
+Brier probe & 40 & +0.45/+1.55 & +3.01 & PASS \\
+Anime@mlsize & 20 & +0.43/+2.25 & +3.59 & PASS \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ablation: v0 SNIPS ladder $+1.66/+3.18$ LOCK FAIL;
+BCE ABSTAIN locked $+0.36/+1.42$.
+BCE mult 0.95: even/odd agree 29/29.
+
+\section*{4.\ Lab vs Monday}
+Well-spec (\texttt{family=none}, \texttt{bias=none}) is a \textbf{chamber label},
+not a log field --- lab-only until a log-only surrogate.
+$z=1$ is a noise bar. CAPACITY is primary; hygiene is ESS-gated remnant.
+N-panel almost never ships DM; F-panel keep-DM is intentional conservatism.
+
+\section*{5.\ Non-claims}
+Not: DM win $\Rightarrow$ well-spec proved; full anime LOCK; continuous MSE;
+Monday log-only well-spec. Don't re-duel OPC+NLL on SNIPS.
+
+\section*{6.\ Artifacts}
+\texttt{COOKBOOK\_WHAT\_WE\_HAVE.md},
+\texttt{COOKBOOK\_PEDAGOGIC\_NOTES.md},
+\texttt{paper/COOKBOOK\_PAPER\_OUTLINE.pdf},
+runners \texttt{run\_cookbook\_v1\_harden.py} /
+\texttt{run\_offpolicy\_cookbook\_trial.py}.
+Full markdown: \texttt{NOTE\_dm\_dr\_then\_nll\_full\_summary.md}.
+
+\vspace{0.6em}
+{\footnotesize Prior Misspec-DR-v1 DiD arc is background only.
+If anything conflicts with the LOCK cookbook, the LOCK wins.}
+
+\end{document}

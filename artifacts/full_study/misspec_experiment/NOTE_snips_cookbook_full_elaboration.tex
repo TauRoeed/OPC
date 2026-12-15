@@ -1,0 +1,144 @@
+% Phone-geometry elaboration — SNIPS cookbook (math, sim, data, rules)
+% Build: pdflatex NOTE_snips_cookbook_full_elaboration.tex (×2)
+\documentclass[9pt]{article}
+\usepackage[paperwidth=5.8in,paperheight=10in,margin=0.32in]{geometry}
+\usepackage{booktabs,amsmath,amssymb,hyperref}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\pagestyle{plain}
+\begin{document}
+
+\begin{center}
+{\large\bfseries Off-policy cookbook --- full elaboration}\\[0.2em]
+{\small Math $\cdot$ simulation $\cdot$ data $\cdot$ rules $\cdot$ evidence}\\[0.15em]
+{\footnotesize 2026-12-15 $\sim$12:15 Asia/Jerusalem}\\[0.1em]
+{\footnotesize LOCK: \texttt{PROTOCOL\_LOCKED\_offpolicy\_cookbook.md}
+(2026-12-12). Outline: \texttt{COOKBOOK\_PAPER\_OUTLINE.pdf}.}\\[0.1em]
+{\footnotesize Full markdown: \texttt{NOTE\_snips\_cookbook\_full\_elaboration.md}}
+\end{center}
+
+\section*{0.\ Claim}
+Known $\pi_0$: duel \textbf{DM vs OPC} on hybrid-ESS SNIPS.
+OPC win $\Rightarrow$ ship DR; DM win $\Rightarrow$ ship \textbf{\texttt{nll\_mlp64}}
+(no OPC+NLL SNIPS re-duel); ABSTAIN $\Rightarrow$ BCE vs $0.95\cdot H(p)$
+(lab well-spec keeps DM). Residual chamber $=$ evidence world, not Monday input.
+
+\section*{1.\ Why}
+Spend next dollar on propensity correction (OPC) or capacity (NLL).
+Wrong either way: DR when ETO suffices adds variance; widen that cannot absorb
+$\phi$ burns compute. Paper~A: ``OPC$-$NLL'' at small $N$ was mostly SGD lag
+($\Delta_{\mathrm{ETO}}$). Paper~B: at matched loudness $B$, family shape
+changes $D_{\mathrm{DM}}$ by $\sim$2$\times$.
+
+\section*{2.\ Math --- value and heads}
+\[
+V(\pi)=\mathbb{E}_x\sum_a\pi(a\mid x)\,q^\star(x,a).
+\]
+Score $s$ induces greedy ship $\pi^g_s$ and softmax train $\pi^T_s$.
+Shared $\hat q$ (logistic on $[x,a,x{\odot}a]$) for DM/OPC only.
+
+\paragraph{NLL.} Logged BCE on $s_\theta(x_i,a_i)$; ships $\pi^g$.
+
+\paragraph{DM / OPC.}
+\begin{align*}
+J_{\mathrm{DM}}
+&=\tfrac1n\sum_i\sum_a\pi^T_\theta(a\mid x_i)\,\hat q(x_i,a),\\
+J_{\mathrm{OPC}}
+&=J_{\mathrm{DM}}+\tfrac1n\sum_i\min(\pi^T/p_0,M)\,(r-\hat q).
+\end{align*}
+Stage-1 asks whether the \textbf{correction} pays.
+DM under fixed $\hat q$ cannot beat greedy $\hat q$ $\Rightarrow$ DM flat under MLP.
+
+\paragraph{Two targets.}
+$\theta_{\mathrm{NLL}}=\arg\min \mathbb{E}_{\pi_0}\ell$; 
+$\theta_V=\arg\max V(\pi^g)$. Agree iff $q^\star\in\mathcal{F}_k$.
+
+\section*{3.\ Math --- SNIPS + ESS $\to$ hybrid score}
+Weights $w=\pi/p_0$. SNIPS:
+$\widehat V=\sum wr/\sum w$ (ratio; soft clip $M{=}10$).
+Greedy SNIPS uses unclipped $1\{a=g_s\}/p_0$.
+Kish $\rho^g=n_{\mathrm{eff}}(w^g)/n_{\mathrm{sel}}$.
+\[
+S_m=\mathbf{1}\{\rho^g_m\ge\tau\}\,\widehat V^g_m
++\mathbf{1}\{\rho^g_m<\tau\}\,\widehat V^{\mathrm{soft}}_m,
+\quad\tau=0.02.
+\]
+ESS picks estimator per arm, never the regime.
+\textbf{NLL out of Stage-1:} soft SNIPS underscores soft NLL; greedy collapses ESS.
+
+\section*{4.\ Simulation chamber}
+\[
+\ell^\star_\gamma=\alpha\tilde z_1+\gamma\phi_f+b'(\gamma),\quad
+q^\star=\sigma(\ell^\star).
+\]
+$\phi\perp$ affine-bilinear, unit SD; $b'$ holds CTR$\approx$5\%.
+Logger frozen at $\gamma{=}0$; exact $\pi_0$; Bernoulli clicks; CRN.
+SoftAND: $\phi=\mathrm{normalize}(\sigma(\beta\phi_1)\sigma(\beta\phi_2))$;
+at $\gamma{=}2$, $\sim$80\% logit variance outside linear.
+Loudness $B_f$ differs by family --- do not ship on $\widehat B$.
+
+\paragraph{Decomposition.}
+$D=(\mathrm{OPC}-\mathrm{NLL})=D_{\mathrm{DM}}+\Delta_{\mathrm{ETO}}$.
+
+\section*{5.\ Data}
+ML residual chamber (BPR $d{=}32$); MVP 8-span:
+W0\_smallN/midN, SA\_null/capflip, Rstar\_persist/high, Noise\_high, ST\_lowESS.
+Anime transfer: \texttt{embeddings\_mlsize} only (not full 73k$\times$10k).
+Splits: train / tune (never SNIPS) / select / confirm.
+Estimand: $R=V(\pi^\star_{\mathrm{post}})-V(\pi_{\mathrm{ship}})$; mean+$Q_{0.9}$.
+
+\section*{6.\ Locked rules}
+\textbf{Menus:}
+$\mathcal{M}_1=\{\mathrm{DM},\mathrm{OPC}\}$,
+$\mathcal{M}_{\mathrm{cap}}=\{\mathrm{NLL}_{\mathrm{mlp}}\}$,
+$\mathcal{M}_{\mathrm{ab}}=\{\mathrm{DM},\mathrm{NLL}_{\mathrm{mlp}}\}$.
+
+\textbf{Constants:} $\tau{=}0.02$, $M{=}10$, $z{=}1$, $\kappa{=}0.5$, BCE mult $0.95$.
+
+\textbf{ABSTAIN:} $|\Delta|\le z\cdot\mathrm{se}$ or CONFIRM flip
+(not ``CI covers 0'').
+
+\textbf{OPC win:} optional one \texttt{opc\_mlp64}; ship OPC.
+
+\textbf{DM win:} hygiene DM iff $\rho^g_{\mathrm{NLL}}\ge\tau$ and
+$\Delta_{\mathrm{PL}}\ge\kappa\Delta$; else \textbf{CAPACITY $\Rightarrow$ \texttt{nll\_mlp64}}.
+
+\textbf{ABSTAIN:} well-spec (lab) $\to$ DM; else BCE $<0.95\cdot H(p)$
+(Brier: $0.95\cdot p(1-p)$; BCE=Brier 28/29).
+
+\textbf{Forbidden:} $\hat q$ A/B under misspec; blind ABSTAIN$\to$NLL;
+SNIPS menu with OPC+NLL; ESS as regime dial; capacity $=$ widen DM.
+
+\section*{7.\ Evidence}
+\begin{center}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+grid & $n$ & mean/$Q_{.9}$ & OPC $Q_{.9}$ & \\
+\midrule
+ML MVP BCE & 120 & \textbf{+0.36/+1.42} & +3.51 & PASS \\
+Brier & 40 & +0.45/+1.55 & +3.01 & PASS \\
+Anime@mlsize & 20 & +0.43/+2.25 & +3.59 & PASS \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+v0 SNIPS ladder $+1.66/+3.18$ LOCK FAIL; BCE redesign restores PASS.
+SoftAND $\gamma{=}2$: NLL 18.58$\to$21.85 ($+3.27$); OPC $+1.27$; DM $+0.03$;
+ships \texttt{nll\_mlp} 28/30.
+
+\section*{8.\ Paper A/B (precursor)}
+Clean $\gamma{=}0$: at 6.25k, $D{=}{+}9.57$ but $\Delta_{\mathrm{ETO}}{=}{+}8.73$.
+Matched-$B$ misspec: $D_{\mathrm{DM}}$ real ($+1$--$3$\,pp); family shape matters.
+Usage dial $g$: smoke Spearman 0.58 (weak); ship still by SNIPS.
+
+\section*{9.\ Non-claims}
+Not: DM win $\Rightarrow$ well-spec proved; unknown-$\pi_0$; continuous MSE;
+full-anime LOCK; Monday log-only well-spec (surrogate open).
+If anything conflicts with LOCK, LOCK wins.
+
+\vspace{0.4em}
+{\footnotesize Short companion: \texttt{NOTE\_dm\_dr\_then\_nll\_full\_summary.pdf}.
+Branch: \texttt{cursor/conference-review-rewrite-a817}.}
+
+\end{document}
