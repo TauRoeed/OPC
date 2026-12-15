@@ -1,6 +1,5 @@
-% Phone-geometry companion for NOTE_dm_dr_then_nll_full_summary.md
+% Phone-geometry companion — SNIPS DM vs DR, then capacity NLL
 % Build: pdflatex NOTE_dm_dr_then_nll_full_summary.tex
-% Push PDF to branch `pdf` via worktree when the working tree is dirty.
 \documentclass[10pt]{article}
 \usepackage[paperwidth=5.8in,paperheight=10in,margin=0.35in]{geometry}
 \usepackage{booktabs}
@@ -10,134 +9,102 @@
 \begin{document}
 
 \begin{center}
-{\large\bfseries NOTE --- DM $\to$ DR $\to$ NLL}\\[0.3em]
-{\small Methods + locked results (full summary)}\\[0.2em]
-{\small Updated: 2026-12-15 $\sim$11:39 Asia/Jerusalem}\\[0.2em]
-{\footnotesize Sources: \texttt{cursor/agent-handoff-2026-12-01} (\texttt{08f7187}),
-\texttt{cursor/fair-linear-mlp64-efa2} (\texttt{683cbc4}).
-Wakefulness principles via \texttt{AGENT\_CONTINUATION\_BRIEF.md}.}
+{\large\bfseries NOTE --- SNIPS DM vs DR, then capacity NLL}\\[0.3em]
+{\small Updated: 2026-12-15 $\sim$11:55 Asia/Jerusalem}\\[0.2em]
+{\footnotesize LOCK: \texttt{PROTOCOL\_LOCKED\_offpolicy\_cookbook.md}
+(\texttt{cursor/conference-review-rewrite-a817}, 2026-12-12).}
 \end{center}
 
-\section*{0.\ One-paragraph state}
-Offline policy learning under controlled mean-function misspecification:
-residual dial $\gamma$ adds structured $\phi$ on bilinear truth; logger frozen at $\gamma{=}0$.
-Arms: DM, OPC/raw DR, NLL, \texttt{nll\_dr}, \texttt{hybrid\_seq\_f0.5}.
-Primary = exact-greedy CTR\%.
-Identifying $\mathcal{F}$ = linear; fair head = matched \texttt{linear+mlp@64}.
-Do not reopen mlsize / catalog-amp paths.
+\section*{0.\ Claim}
+With known $\pi_0$, duel \textbf{DM vs OPC} on hybrid SNIPS;
+OPC win $\Rightarrow$ ship OPC (DR);
+DM win $\Rightarrow$ ship \textbf{widened NLL} (\texttt{nll\_mlp64}, no OPC SNIPS re-duel);
+abstain $\Rightarrow$ well-spec keeps DM, else NLL iff BCE $<0.95\cdot H(p)$.
 
-\section*{1.\ World}
-\[
-\ell_\gamma=\alpha\langle x_u,a_a\rangle+b'(\gamma)+\gamma\alpha\phi,\quad
-q_\gamma=\sigma(\ell_\gamma).
-\]
-Misspec-DR-v1 lock: R*=rstar, $\gamma^*=0.5$, combined-high, $n{=}100$k, 20 trials, raw DR; seeds 300--309.
-
-\section*{2.\ Methods arc}
-
-\paragraph{DM.} $\hat V_{\mathrm{DM}}=\mathbb{E}_n[\sum_a\hat q\,\pi]$. Ablation arm DM/DR.
-
-\paragraph{DR / OPC.} $\widehat V_{\mathrm{DR}}=\underbrace{\sum_a\hat q\,\pi}_{\mathrm{DM}}+w(r-\hat q)$.
-Raw train weights; select DR-LB (\texttt{clip:10}).
-
-\paragraph{NLL.} Logged BCEWithLogits on click logit; select val NLL.
-\texttt{nll\_dr} = NLL train + DR-LB select.
-
-\paragraph{Hybrid.} Not mixed loss. Schedule $f{=}0.5$: NLL epochs $\to$ freeze click bias $\to$ DR epochs; select DR-LB.
-
-\paragraph{Primary.} $D(\gamma)=V(\mathrm{OPC})-V(\mathrm{NLL})$, $\mathrm{DiD}=D(\gamma^*)-D(0)$.
-Clear winner iff 95\% $t$ CI excludes 0. SEOI $=0.5$ pt.
-
-\section*{3.\ Misspec-DR-v1 (ml, T2--T7)}
-
-\begin{tabular}{lp{0.52\textwidth}}
-\toprule
-DiD OPC$-$NLL & $\mathbf{+1.53}$ [+0.97,+2.09] 10/10 \\
-NC1 DiD & +0.20 [$-$0.08,+0.49] pass \\
-Kill DR$\approx$DM & no (OPC$-$DM DiD $\approx$ +1.17) \\
-Kill NLL$\to$DR & no (OPC$-$NLL/DR $\sim$ +3 pt) \\
-\bottomrule
-\end{tabular}
-
-\vspace{0.4em}
-\noindent Mean $D$: $\gamma0$ $-$1.07; $\gamma0.25$ $-$0.70; $\gamma^*$ +0.46.
+\section*{1.\ Stage-1 --- SNIPS $\{\mathrm{DM},\mathrm{OPC}\}$}
+Hybrid-ESS SNIPS: greedy-$\infty$ if $\rho^g\ge\tau=0.02$, else soft SNIPS clip $M=10$.
+ABSTAIN if $|\widehat\Delta|\le z\cdot\widehat{\mathrm{se}}$ ($z=1$; not ``CI covers 0'') or CONFIRM flip.
 
 \begin{center}
 \small
-\begin{tabular}{ccccc}
+\begin{tabular}{lll}
 \toprule
-$\gamma$ & OPC & NLL & DM & NLL/DR \\
+symbol & value & role \\
 \midrule
-0 & 16.99 & 18.06 & 17.34 & 14.10 \\
-0.25 & 17.26 & 17.96 & 17.56 & 13.96 \\
-0.5 & 18.42 & 17.96 & 17.61 & 14.57 \\
+$\tau$ ESS/$N$ & 0.02 & hybrid ESS \\
+$M$ & 10 & soft clip \\
+$z$ & 1.0 & ABSTAIN \\
+$\kappa$ & 0.5 & hygiene \\
+BCE mult & 0.95 & freeze/validate \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\paragraph{Phase-2.} OPC-mlp64 $-$ CausE-cap-C-mlp64 DiD $\mathbf{+2.32}$ [+1.11,+3.54] 9/10.
-Abs $\gamma^*$: OPC-mlp 19.55\%, CausE-mlp 18.68\%, BLOB 20.09\% (BLOB still leads level).
-Blob-class lean DiD +1.31 [+0.12,+2.49] 4/5.
-Phase-3 greedy\_share=0.95 DiD +2.45 [+1.86,+3.05] 10/10.
+\textbf{Forbidden:} plug-in $\hat q$ A/B under misspec; blind ABSTAIN$\to$NLL;
+SNIPS capacity menu with OPC+NLL.
 
-\section*{4.\ Hybrid / when to use}
-Prefer \texttt{hybrid\_seq\_f0.5} vs pure NLL when misspec strength unknown.
-Best rule: \texttt{hybrid\_unless\_OPC\_NLL\_le\_-1.0}
-(summed regret: always-NLL 74.65, always-hybrid 3.52, rule 2.95; clear wins 26/28).
+\section*{2.\ Then capacity NLL}
+\begin{itemize}
+\item OPC confirmed $\to$ ship \texttt{opc}; optional one \texttt{opc\_mlp64}.
+\item DM confirmed $\to$ hygiene \texttt{dm} only if NLL ESS$\ge\tau$ and
+$\Delta_{\mathrm{PL}}\ge\kappa\Delta$; else \textbf{CAPACITY $\Rightarrow$ \texttt{nll\_mlp64}}.
+\item ABSTAIN $\to$ fit \texttt{nll\_mlp64}; well-spec $\to$ DM;
+else BCE $<0.95\cdot H(p)$ (Brier: $0.95\cdot p(1-p)$; BCE=Brier 28/29).
+\end{itemize}
 
+\paragraph{Capacity physics (SoftAND $\gamma=2$).}
 \begin{center}
 \small
-\begin{tabular}{lcc}
+\begin{tabular}{lccc}
 \toprule
-Regime & mean H$-$NLL & CI LB$>$0 \\
+head & linear & mlp64 & $\Delta$ \\
 \midrule
-extreme & +4.97 pt & 5/5 \\
-mid & +1.64 pt & 23/30 \\
-well\_spec & $-$0.23 pt & 0/13 \\
+NLL & 18.58 & 21.85 & \textbf{+3.27} \\
+OPC & 18.56 & 19.83 & +1.27 \\
+DM & 16.55 & 16.58 & +0.03 \\
 \bottomrule
 \end{tabular}
 \end{center}
+DM flat under MLP (fixed $\hat q$); SA\_capflip ships \texttt{nll\_mlp} 28/30.
 
-Start with NLL at $\gamma{\approx}0$; switch via locked hybrid.
-OPC$-$NLL$\ge0.5$ is a loud-misspec flag, not a good hybrid gate.
-Fair mlp64: R* H$-$NLL DiD stays positive; SoftThresh mid-$\gamma$ may absorb (not dial failure).
-
-\section*{5.\ Kuai full catalog ($n{=}20$)}
+\section*{3.\ Evidence}
 \begin{center}
 \small
-\begin{tabular}{llccc}
+\begin{tabular}{lcccc}
 \toprule
-ds & contrast & DiD & CI & signs \\
+grid & $n$ & mean/$Q_{.9}$ & OPC $Q_{.9}$ & \\
 \midrule
-kuairec & OPC$-$NLL & +1.56 & [+0.92,+2.20] & 19/20 \\
-kuairec & H$-$NLL & +1.30 & [+0.72,+1.88] & 18/20 \\
-kuairand & OPC$-$NLL & +0.17 & [$-$0.28,+0.62] & 11/20 \\
-kuairand & H$-$NLL & +0.61 & [+0.12,+1.11] & 16/20 \\
+ML MVP BCE & 120 & \textbf{+0.36/+1.42} & +3.51 & PASS \\
+Brier probe & 40 & +0.45/+1.55 & +3.01 & PASS \\
+Anime@mlsize & 20 & +0.43/+2.25 & +3.59 & PASS \\
 \bottomrule
 \end{tabular}
 \end{center}
-Anime/myket: hybrid H$-$NLL clears (+0.50 / +0.69); OPC DiD weak/null.
 
-\section*{6.\ Scaling $N^\star(\gamma)$}
-Absolute $V_{\mathrm{OPC}}$ rises with $N$; $D$ flips.
-Linear $\gamma{=}2$ @400k: $D{=}{+}5.55$ [+1.94,+9.16] clear OPC.
-$N^\star$: $\gamma0\in(25\mathrm{k},50\mathrm{k}]$; $\gamma0.5\in(100\mathrm{k},200\mathrm{k}]$; $\gamma2$ none $\le400\mathrm{k}$.
-Capacity $\gamma0.5$: lin$\approx200\mathrm{k}\to$mlp64$\approx100\mathrm{k}\to$mlp256$\approx50\mathrm{k}$.
-Pin $V_{\mathrm{lin,lik}}\approx19.9$ (A3-0). ESS collapse $\not\!\!\!\propto$ sign of $D$.
+Ablation: v0 SNIPS ladder $+1.66/+3.18$ LOCK FAIL;
+BCE ABSTAIN locked $+0.36/+1.42$.
+BCE mult 0.95: even/odd agree 29/29.
 
-\section*{7.\ Do not claim / hard don'ts}
-Not: confounding fix; OPC-mlp vs CausE-linear primary; BLOB beaten in level;
-universal $N^\star$; residual realism.
-Don't: mlsize/catalog amp; free-fit asymptotes; SoftAND mid-$\gamma$ as P1 scaling;
-stochastic rewards as deployment primary.
+\section*{4.\ Lab vs Monday}
+Well-spec (\texttt{family=none}, \texttt{bias=none}) is a \textbf{chamber label},
+not a log field --- lab-only until a log-only surrogate.
+$z=1$ is a noise bar. CAPACITY is primary; hygiene is ESS-gated remnant.
+N-panel almost never ships DM; F-panel keep-DM is intentional conservatism.
 
-\section*{8.\ Artifacts}
-\texttt{PROTOCOL\_LOCKED.md}, \texttt{REPORT.md}, \texttt{WALKTHROUGH.md},
-\texttt{hybrid\_by\_cell/REPORT.md}, \texttt{NOTE\_scaling\_conclusions.md},
-\texttt{kuai\_full\_p1\_results/report.txt}, \texttt{handoff/AGENT\_CONTINUATION\_BRIEF.md}.
+\section*{5.\ Non-claims}
+Not: DM win $\Rightarrow$ well-spec proved; full anime LOCK; continuous MSE;
+Monday log-only well-spec. Don't re-duel OPC+NLL on SNIPS.
+
+\section*{6.\ Artifacts}
+\texttt{COOKBOOK\_WHAT\_WE\_HAVE.md},
+\texttt{COOKBOOK\_PEDAGOGIC\_NOTES.md},
+\texttt{paper/COOKBOOK\_PAPER\_OUTLINE.pdf},
+runners \texttt{run\_cookbook\_v1\_harden.py} /
+\texttt{run\_offpolicy\_cookbook\_trial.py}.
 Full markdown: \texttt{NOTE\_dm\_dr\_then\_nll\_full\_summary.md}.
 
-\vspace{0.8em}
-{\footnotesize If anything conflicts with a LOCKED protocol file, the LOCKED file wins.}
+\vspace{0.6em}
+{\footnotesize Prior Misspec-DR-v1 DiD arc is background only.
+If anything conflicts with the LOCK cookbook, the LOCK wins.}
 
 \end{document}
