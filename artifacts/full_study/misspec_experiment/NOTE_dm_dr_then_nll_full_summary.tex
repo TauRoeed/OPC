@@ -1,0 +1,143 @@
+% Phone-geometry companion for NOTE_dm_dr_then_nll_full_summary.md
+% Build: pdflatex NOTE_dm_dr_then_nll_full_summary.tex
+% Push PDF to branch `pdf` via worktree when the working tree is dirty.
+\documentclass[10pt]{article}
+\usepackage[paperwidth=5.8in,paperheight=10in,margin=0.35in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\pagestyle{plain}
+\begin{document}
+
+\begin{center}
+{\large\bfseries NOTE --- DM $\to$ DR $\to$ NLL}\\[0.3em]
+{\small Methods + locked results (full summary)}\\[0.2em]
+{\small Updated: 2026-12-15 $\sim$11:39 Asia/Jerusalem}\\[0.2em]
+{\footnotesize Sources: \texttt{cursor/agent-handoff-2026-12-01} (\texttt{08f7187}),
+\texttt{cursor/fair-linear-mlp64-efa2} (\texttt{683cbc4}).
+Wakefulness principles via \texttt{AGENT\_CONTINUATION\_BRIEF.md}.}
+\end{center}
+
+\section*{0.\ One-paragraph state}
+Offline policy learning under controlled mean-function misspecification:
+residual dial $\gamma$ adds structured $\phi$ on bilinear truth; logger frozen at $\gamma{=}0$.
+Arms: DM, OPC/raw DR, NLL, \texttt{nll\_dr}, \texttt{hybrid\_seq\_f0.5}.
+Primary = exact-greedy CTR\%.
+Identifying $\mathcal{F}$ = linear; fair head = matched \texttt{linear+mlp@64}.
+Do not reopen mlsize / catalog-amp paths.
+
+\section*{1.\ World}
+\[
+\ell_\gamma=\alpha\langle x_u,a_a\rangle+b'(\gamma)+\gamma\alpha\phi,\quad
+q_\gamma=\sigma(\ell_\gamma).
+\]
+Misspec-DR-v1 lock: R*=rstar, $\gamma^*=0.5$, combined-high, $n{=}100$k, 20 trials, raw DR; seeds 300--309.
+
+\section*{2.\ Methods arc}
+
+\paragraph{DM.} $\hat V_{\mathrm{DM}}=\mathbb{E}_n[\sum_a\hat q\,\pi]$. Ablation arm DM/DR.
+
+\paragraph{DR / OPC.} $\widehat V_{\mathrm{DR}}=\underbrace{\sum_a\hat q\,\pi}_{\mathrm{DM}}+w(r-\hat q)$.
+Raw train weights; select DR-LB (\texttt{clip:10}).
+
+\paragraph{NLL.} Logged BCEWithLogits on click logit; select val NLL.
+\texttt{nll\_dr} = NLL train + DR-LB select.
+
+\paragraph{Hybrid.} Not mixed loss. Schedule $f{=}0.5$: NLL epochs $\to$ freeze click bias $\to$ DR epochs; select DR-LB.
+
+\paragraph{Primary.} $D(\gamma)=V(\mathrm{OPC})-V(\mathrm{NLL})$, $\mathrm{DiD}=D(\gamma^*)-D(0)$.
+Clear winner iff 95\% $t$ CI excludes 0. SEOI $=0.5$ pt.
+
+\section*{3.\ Misspec-DR-v1 (ml, T2--T7)}
+
+\begin{tabular}{lp{0.52\textwidth}}
+\toprule
+DiD OPC$-$NLL & $\mathbf{+1.53}$ [+0.97,+2.09] 10/10 \\
+NC1 DiD & +0.20 [$-$0.08,+0.49] pass \\
+Kill DR$\approx$DM & no (OPC$-$DM DiD $\approx$ +1.17) \\
+Kill NLL$\to$DR & no (OPC$-$NLL/DR $\sim$ +3 pt) \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\noindent Mean $D$: $\gamma0$ $-$1.07; $\gamma0.25$ $-$0.70; $\gamma^*$ +0.46.
+
+\begin{center}
+\small
+\begin{tabular}{ccccc}
+\toprule
+$\gamma$ & OPC & NLL & DM & NLL/DR \\
+\midrule
+0 & 16.99 & 18.06 & 17.34 & 14.10 \\
+0.25 & 17.26 & 17.96 & 17.56 & 13.96 \\
+0.5 & 18.42 & 17.96 & 17.61 & 14.57 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Phase-2.} OPC-mlp64 $-$ CausE-cap-C-mlp64 DiD $\mathbf{+2.32}$ [+1.11,+3.54] 9/10.
+Abs $\gamma^*$: OPC-mlp 19.55\%, CausE-mlp 18.68\%, BLOB 20.09\% (BLOB still leads level).
+Blob-class lean DiD +1.31 [+0.12,+2.49] 4/5.
+Phase-3 greedy\_share=0.95 DiD +2.45 [+1.86,+3.05] 10/10.
+
+\section*{4.\ Hybrid / when to use}
+Prefer \texttt{hybrid\_seq\_f0.5} vs pure NLL when misspec strength unknown.
+Best rule: \texttt{hybrid\_unless\_OPC\_NLL\_le\_-1.0}
+(summed regret: always-NLL 74.65, always-hybrid 3.52, rule 2.95; clear wins 26/28).
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Regime & mean H$-$NLL & CI LB$>$0 \\
+\midrule
+extreme & +4.97 pt & 5/5 \\
+mid & +1.64 pt & 23/30 \\
+well\_spec & $-$0.23 pt & 0/13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Start with NLL at $\gamma{\approx}0$; switch via locked hybrid.
+OPC$-$NLL$\ge0.5$ is a loud-misspec flag, not a good hybrid gate.
+Fair mlp64: R* H$-$NLL DiD stays positive; SoftThresh mid-$\gamma$ may absorb (not dial failure).
+
+\section*{5.\ Kuai full catalog ($n{=}20$)}
+\begin{center}
+\small
+\begin{tabular}{llccc}
+\toprule
+ds & contrast & DiD & CI & signs \\
+\midrule
+kuairec & OPC$-$NLL & +1.56 & [+0.92,+2.20] & 19/20 \\
+kuairec & H$-$NLL & +1.30 & [+0.72,+1.88] & 18/20 \\
+kuairand & OPC$-$NLL & +0.17 & [$-$0.28,+0.62] & 11/20 \\
+kuairand & H$-$NLL & +0.61 & [+0.12,+1.11] & 16/20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Anime/myket: hybrid H$-$NLL clears (+0.50 / +0.69); OPC DiD weak/null.
+
+\section*{6.\ Scaling $N^\star(\gamma)$}
+Absolute $V_{\mathrm{OPC}}$ rises with $N$; $D$ flips.
+Linear $\gamma{=}2$ @400k: $D{=}{+}5.55$ [+1.94,+9.16] clear OPC.
+$N^\star$: $\gamma0\in(25\mathrm{k},50\mathrm{k}]$; $\gamma0.5\in(100\mathrm{k},200\mathrm{k}]$; $\gamma2$ none $\le400\mathrm{k}$.
+Capacity $\gamma0.5$: lin$\approx200\mathrm{k}\to$mlp64$\approx100\mathrm{k}\to$mlp256$\approx50\mathrm{k}$.
+Pin $V_{\mathrm{lin,lik}}\approx19.9$ (A3-0). ESS collapse $\not\!\!\!\propto$ sign of $D$.
+
+\section*{7.\ Do not claim / hard don'ts}
+Not: confounding fix; OPC-mlp vs CausE-linear primary; BLOB beaten in level;
+universal $N^\star$; residual realism.
+Don't: mlsize/catalog amp; free-fit asymptotes; SoftAND mid-$\gamma$ as P1 scaling;
+stochastic rewards as deployment primary.
+
+\section*{8.\ Artifacts}
+\texttt{PROTOCOL\_LOCKED.md}, \texttt{REPORT.md}, \texttt{WALKTHROUGH.md},
+\texttt{hybrid\_by\_cell/REPORT.md}, \texttt{NOTE\_scaling\_conclusions.md},
+\texttt{kuai\_full\_p1\_results/report.txt}, \texttt{handoff/AGENT\_CONTINUATION\_BRIEF.md}.
+Full markdown: \texttt{NOTE\_dm\_dr\_then\_nll\_full\_summary.md}.
+
+\vspace{0.8em}
+{\footnotesize If anything conflicts with a LOCKED protocol file, the LOCKED file wins.}
+
+\end{document}
