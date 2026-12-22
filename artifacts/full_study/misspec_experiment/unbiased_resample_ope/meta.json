@@ -1,0 +1,9 @@
+{
+  "sir": "resample rows proportional to raw importance weights",
+  "rejection": "accept row i with probability w_i / max(w)",
+  "draws": 30,
+  "logger_scales": [
+    1.0,
+    0.5
+  ]
+}

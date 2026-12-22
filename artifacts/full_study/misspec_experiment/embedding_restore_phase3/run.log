@@ -1,0 +1,41 @@
+Using device: cuda
+Using device: cuda
+Simulation time for 120000 samples: 0.2959451675415039 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.18s
+w-medium.g-none.v-none biased: G1 0.931 (biased 0.931, O1 1.000) D1 0.4799 D2 DR err 0.0012 D2e DR err 0.0036 D3 PC err 0.0012 kNN∩clean 0.750
+w-medium.g-none.v-none nll: G1 0.955 (biased 0.931, O1 1.000) D1 0.4618 D2 DR err 0.0009 D2e DR err 0.0035 D3 PC err 0.0009 kNN∩clean 0.709
+w-medium.g-none.v-none dm: G1 0.950 (biased 0.931, O1 1.000) D1 0.4753 D2 DR err 0.0012 D2e DR err 0.0036 D3 PC err 0.0012 kNN∩clean 0.692
+w-medium.g-none.v-none dr: G1 0.949 (biased 0.931, O1 1.000) D1 0.4746 D2 DR err 0.0010 D2e DR err 0.0032 D3 PC err 0.0010 kNN∩clean 0.680
+w-medium.g-none.v-none oracle: G1 1.000 (biased 0.931, O1 1.000) D1 0.4669 D2 DR err 0.0011 D2e DR err 0.0036 D3 PC err 0.0011 kNN∩clean 1.000
+Simulation time for 120000 samples: 0.13427519798278809 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.19s
+w-high.g-none.v-none biased: G1 0.857 (biased 0.857, O1 1.000) D1 0.4402 D2 DR err 0.0029 D2e DR err 0.0001 D3 PC err 0.0029 kNN∩clean 0.694
+w-high.g-none.v-none nll: G1 0.954 (biased 0.857, O1 1.000) D1 0.4164 D2 DR err 0.0028 D2e DR err 0.0004 D3 PC err 0.0028 kNN∩clean 0.671
+w-high.g-none.v-none dm: G1 0.912 (biased 0.857, O1 1.000) D1 0.4328 D2 DR err 0.0028 D2e DR err 0.0001 D3 PC err 0.0028 kNN∩clean 0.624
+w-high.g-none.v-none dr: G1 0.926 (biased 0.857, O1 1.000) D1 0.4302 D2 DR err 0.0029 D2e DR err 0.0002 D3 PC err 0.0029 kNN∩clean 0.643
+w-high.g-none.v-none oracle: G1 1.000 (biased 0.857, O1 1.000) D1 0.4217 D2 DR err 0.0027 D2e DR err 0.0003 D3 PC err 0.0027 kNN∩clean 1.000
+Simulation time for 120000 samples: 0.11130499839782715 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.17s
+medium biased: G1 0.750 (biased 0.750, O1 0.894) D1 0.3871 D2 DR err 0.0014 D2e DR err 0.0036 D3 PC err 0.0014 kNN∩clean 0.399
+medium nll: G1 0.777 (biased 0.750, O1 0.894) D1 0.3719 D2 DR err 0.0012 D2e DR err 0.0034 D3 PC err 0.0012 kNN∩clean 0.338
+medium dm: G1 0.823 (biased 0.750, O1 0.894) D1 0.3832 D2 DR err 0.0014 D2e DR err 0.0037 D3 PC err 0.0014 kNN∩clean 0.383
+medium dr: G1 0.808 (biased 0.750, O1 0.894) D1 0.3813 D2 DR err 0.0014 D2e DR err 0.0037 D3 PC err 0.0014 kNN∩clean 0.374
+medium oracle: G1 0.894 (biased 0.750, O1 0.894) D1 0.3815 D2 DR err 0.0014 D2e DR err 0.0036 D3 PC err 0.0014 kNN∩clean 0.404
+
+Wrote artifacts/full_study/misspec_experiment/embedding_restore_phase3/phase3_dmdr.csv
+                  bias   bank       G1  delta_G1   d1_bce  d2_dr_abs_err  d2e_dr_abs_err  d3_pc_abs_err  d3_knn_overlap_clean
+                medium biased 0.750000  0.000000 0.387075       0.001380        0.003630       0.001381              0.399200
+                medium     dm 0.822960  0.072960 0.383220       0.001446        0.003709       0.001448              0.382678
+                medium     dr 0.807707  0.057707 0.381337       0.001416        0.003657       0.001416              0.374469
+                medium    nll 0.777032  0.027032 0.371879       0.001187        0.003392       0.001189              0.338133
+                medium oracle 0.894051  0.144051 0.381464       0.001375        0.003600       0.001377              0.403623
+  w-high.g-none.v-none biased 0.857069  0.000000 0.440180       0.002937        0.000122       0.002937              0.693639
+  w-high.g-none.v-none     dm 0.911807  0.054738 0.432814       0.002845        0.000080       0.002847              0.623762
+  w-high.g-none.v-none     dr 0.926084  0.069015 0.430245       0.002875        0.000192       0.002878              0.643486
+  w-high.g-none.v-none    nll 0.954244  0.097175 0.416379       0.002827        0.000447       0.002830              0.671066
+  w-high.g-none.v-none oracle 1.000000  0.142931 0.421696       0.002672        0.000337       0.002674              1.000000
+w-medium.g-none.v-none biased 0.931066  0.000000 0.479939       0.001177        0.003560       0.001179              0.749965
+w-medium.g-none.v-none     dm 0.949798  0.018732 0.475285       0.001205        0.003586       0.001207              0.691834
+w-medium.g-none.v-none     dr 0.948711  0.017645 0.474623       0.001002        0.003166       0.001005              0.680229
+w-medium.g-none.v-none    nll 0.955381  0.024315 0.461847       0.000940        0.003481       0.000944              0.708569
+w-medium.g-none.v-none oracle 1.000000  0.068934 0.466945       0.001078        0.003552       0.001080              1.000000

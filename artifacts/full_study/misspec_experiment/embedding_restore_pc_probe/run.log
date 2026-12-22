@@ -1,0 +1,64 @@
+Using device: cuda
+Using device: cuda
+
+=== ml seed 100 w-medium.g-none.v-none signal_kept=0.752 ===
+Simulation time for 120000 samples: 0.3073883056640625 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.17s
+w-medium.g-none.v-none biased: G1 0.752 kNN∩ 0.654 D2e 0.0005 D3 0.0006 PC greedy 0.2519 (DR 0.2517, ΔPC-DR +0.0001) offlinePC 0.2520
+w-medium.g-none.v-none nll: G1 0.950 kNN∩ 0.649 D2e 0.0002 D3 0.0010 PC greedy 0.2686 (DR 0.2705, ΔPC-DR -0.0019) offlinePC 0.3183
+w-medium.g-none.v-none dm: G1 0.878 kNN∩ 0.565 D2e 0.0004 D3 0.0002 PC greedy 0.2475 (DR 0.2433, ΔPC-DR +0.0042) offlinePC 0.3148
+w-medium.g-none.v-none oracle: G1 1.000 kNN∩ 1.000 D2e 0.0001 D3 0.0008 PC greedy 0.2916 (DR 0.2926, ΔPC-DR -0.0010) offlinePC 0.3035
+
+=== ml seed 100 w-none.g-medium.v-none signal_kept=0.751 ===
+Simulation time for 120000 samples: 0.1420884132385254 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.16s
+w-none.g-medium.v-none biased: G1 0.751 kNN∩ 0.537 D2e 0.0020 D3 0.0012 PC greedy 0.2374 (DR 0.2411, ΔPC-DR -0.0037) offlinePC 0.2367
+w-none.g-medium.v-none nll: G1 0.752 kNN∩ 0.494 D2e 0.0015 D3 0.0015 PC greedy 0.2263 (DR 0.2212, ΔPC-DR +0.0052) offlinePC 0.3066
+w-none.g-medium.v-none dm: G1 0.801 kNN∩ 0.511 D2e 0.0019 D3 0.0022 PC greedy 0.2318 (DR 0.2293, ΔPC-DR +0.0025) offlinePC 0.3172
+w-none.g-medium.v-none oracle: G1 0.897 kNN∩ 0.517 D2e 0.0020 D3 0.0015 PC greedy 0.2344 (DR 0.2378, ΔPC-DR -0.0033) offlinePC 0.2585
+
+=== ml seed 100 w-none.g-none.v-medium signal_kept=0.751 ===
+Simulation time for 120000 samples: 0.13291096687316895 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.17s
+w-none.g-none.v-medium biased: G1 0.751 kNN∩ 0.214 D2e 0.0006 D3 0.0026 PC greedy 0.2151 (DR 0.2166, ΔPC-DR -0.0016) offlinePC 0.2223
+w-none.g-none.v-medium nll: G1 0.730 kNN∩ 0.182 D2e 0.0003 D3 0.0011 PC greedy 0.1984 (DR 0.2018, ΔPC-DR -0.0034) offlinePC 0.2750
+w-none.g-none.v-medium dm: G1 0.794 kNN∩ 0.212 D2e 0.0005 D3 0.0017 PC greedy 0.2062 (DR 0.2105, ΔPC-DR -0.0043) offlinePC 0.2925
+w-none.g-none.v-medium oracle: G1 0.844 kNN∩ 0.242 D2e 0.0002 D3 0.0003 PC greedy 0.2115 (DR 0.2166, ΔPC-DR -0.0051) offlinePC 0.2299
+
+=== banks ===
+                  bias   bank  signal_kept       G1  knn_overlap_clean  d2e_dr_abs_err  d3_pc_eval_abs_err  pc_greedy  dr_greedy  pc_minus_dr  pc_offline
+w-medium.g-none.v-none biased     0.751913 0.751913           0.653747        0.000522            0.000630   0.251863   0.251731     0.000132    0.252037
+w-medium.g-none.v-none    nll     0.751913 0.950118           0.649200        0.000249            0.001037   0.268584   0.270462    -0.001878    0.318337
+w-medium.g-none.v-none     dm     0.751913 0.877535           0.564676        0.000382            0.000177   0.247453   0.243299     0.004154    0.314819
+w-medium.g-none.v-none oracle     0.751913 1.000000           1.000000        0.000091            0.000763   0.291637   0.292616    -0.000979    0.303451
+w-none.g-medium.v-none biased     0.751436 0.751436           0.536920        0.001979            0.001174   0.237417   0.241117    -0.003700    0.236749
+w-none.g-medium.v-none    nll     0.751436 0.752072           0.494498        0.001477            0.001543   0.226334   0.221171     0.005164    0.306566
+w-none.g-medium.v-none     dm     0.751436 0.800786           0.511198        0.001903            0.002171   0.231826   0.229327     0.002498    0.317218
+w-none.g-medium.v-none oracle     0.751436 0.896591           0.516788        0.002009            0.001536   0.234437   0.237760    -0.003323    0.258483
+w-none.g-none.v-medium biased     0.751192 0.751192           0.214336        0.000614            0.002609   0.215052   0.216629    -0.001577    0.222310
+w-none.g-none.v-medium    nll     0.751192 0.730276           0.181981        0.000272            0.001090   0.198393   0.201763    -0.003370    0.275021
+w-none.g-none.v-medium     dm     0.751192 0.793966           0.212479        0.000538            0.001738   0.206172   0.210489    -0.004317    0.292540
+w-none.g-none.v-medium oracle     0.751192 0.844049           0.242057        0.000204            0.000284   0.211494   0.216575    -0.005081    0.229871
+
+=== selection ===
+                  bias            rule picked best_G1_bank best_pc_greedy_bank  picked_G1  picked_pc_greedy  hit_best_G1  hit_best_pc  gap_G1_to_best  gap_pc_to_best
+w-medium.g-none.v-none      min_d1_bce    nll       oracle              oracle   0.950118          0.268584        False        False        0.049882        0.023053
+w-medium.g-none.v-none     min_d2e_err oracle       oracle              oracle   1.000000          0.291637         True         True        0.000000        0.000000
+w-medium.g-none.v-none      min_d3_err     dm       oracle              oracle   0.877535          0.247453        False        False        0.122465        0.044184
+w-medium.g-none.v-none         max_knn oracle       oracle              oracle   1.000000          0.291637         True         True        0.000000        0.000000
+w-medium.g-none.v-none  max_pc_offline    nll       oracle              oracle   0.950118          0.268584        False        False        0.049882        0.023053
+w-medium.g-none.v-none max_bank_greedy oracle       oracle              oracle   1.000000          0.291637         True         True        0.000000        0.000000
+w-none.g-medium.v-none      min_d1_bce    nll       oracle              biased   0.752072          0.226334        False        False        0.144520        0.011083
+w-none.g-medium.v-none     min_d2e_err    nll       oracle              biased   0.752072          0.226334        False        False        0.144520        0.011083
+w-none.g-medium.v-none      min_d3_err biased       oracle              biased   0.751436          0.237417        False         True        0.145155        0.000000
+w-none.g-medium.v-none         max_knn biased       oracle              biased   0.751436          0.237417        False         True        0.145155        0.000000
+w-none.g-medium.v-none  max_pc_offline     dm       oracle              biased   0.800786          0.231826        False        False        0.095805        0.005591
+w-none.g-medium.v-none max_bank_greedy oracle       oracle              biased   0.896591          0.234437         True        False        0.000000        0.002980
+w-none.g-none.v-medium      min_d1_bce    nll       oracle              biased   0.730276          0.198393        False        False        0.113773        0.016659
+w-none.g-none.v-medium     min_d2e_err oracle       oracle              biased   0.844049          0.211494         True        False        0.000000        0.003558
+w-none.g-none.v-medium      min_d3_err oracle       oracle              biased   0.844049          0.211494         True        False        0.000000        0.003558
+w-none.g-none.v-medium         max_knn oracle       oracle              biased   0.844049          0.211494         True        False        0.000000        0.003558
+w-none.g-none.v-medium  max_pc_offline     dm       oracle              biased   0.793966          0.206172        False        False        0.050083        0.008880
+w-none.g-none.v-medium max_bank_greedy     dm       oracle              biased   0.793966          0.206172        False        False        0.050083        0.008880
+
+Wrote artifacts/full_study/misspec_experiment/embedding_restore_pc_probe/pc_probe.csv

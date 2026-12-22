@@ -1,0 +1,131 @@
+Using device: cuda
+Using device: cuda
+[seed 100] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.3130977153778076 seconds
+[seed 100] g=0 learn=50000 holdout=50000 rounds=100
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.18s
+[seed 100] g=0 train ips_value
+[seed 100] g=0 ips_value epoch 0 used=m1 unresolved=False ess=1.0000 t=1.660
+[seed 100] g=0 ips_value epoch 1 used=m100 unresolved=False ess=0.9984 t=1.660
+[seed 100] g=0 ips_value epoch 2 used=m10 unresolved=False ess=0.4546 t=1.660
+[seed 100] g=0 ips_value epoch 3 used=m10 unresolved=False ess=0.4984 t=1.660
+[seed 100] g=0 ips_value epoch 4 used=m100 unresolved=False ess=0.4738 t=1.660
+[seed 100] g=0 ips_value epoch 5 used=m100 unresolved=False ess=0.3027 t=1.660
+[seed 100] g=0 ips_value epoch 6 used=m100 unresolved=False ess=0.2031 t=1.660
+[seed 100] g=0 ips_value epoch 7 used=m100 unresolved=False ess=0.1671 t=1.660
+[seed 100] g=0 ips_value epoch 8 used=m100 unresolved=False ess=0.1657 t=1.660
+[seed 100] g=0 ips_value epoch 9 used=m100 unresolved=False ess=0.1631 t=1.660
+[seed 100] g=0 ips_value greedy=27.77 1.8s
+[seed 100] g=0 train ips_raw
+[seed 100] g=0 ips_raw epoch 0 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 1 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 2 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 3 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 4 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 5 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 6 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 7 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 8 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw epoch 9 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_raw greedy=26.33 0.5s
+[seed 100] g=0 train ips_m100
+[seed 100] g=0 ips_m100 epoch 0 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 1 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 2 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 3 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 4 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 5 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 6 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 7 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 8 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 epoch 9 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m100 greedy=27.55 0.5s
+[seed 100] g=0 train ips_m10
+[seed 100] g=0 ips_m10 epoch 0 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 1 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 2 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 3 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 4 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 5 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 6 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 7 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 8 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 epoch 9 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m10 greedy=28.93 0.5s
+[seed 100] g=0 train ips_m1
+[seed 100] g=0 ips_m1 epoch 0 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 1 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 2 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 3 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 4 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 5 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 6 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 7 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 8 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 epoch 9 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=0 ips_m1 greedy=30.44 0.6s
+[seed 100] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.141204833984375 seconds
+[seed 100] g=100 learn=50000 holdout=50000 rounds=100
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.22s
+[seed 100] g=100 train ips_value
+[seed 100] g=100 ips_value epoch 0 used=m100 unresolved=False ess=1.0000 t=1.660
+[seed 100] g=100 ips_value epoch 1 used=m100 unresolved=False ess=0.2735 t=1.660
+[seed 100] g=100 ips_value epoch 2 used=m100 unresolved=False ess=0.0180 t=1.660
+[seed 100] g=100 ips_value epoch 3 used=m100 unresolved=True ess=0.0080 t=1.660
+[seed 100] g=100 ips_value epoch 4 used=m100 unresolved=True ess=0.0051 t=1.660
+[seed 100] g=100 ips_value epoch 5 used=m100 unresolved=True ess=0.0072 t=1.660
+[seed 100] g=100 ips_value epoch 6 used=m100 unresolved=True ess=0.0068 t=1.660
+[seed 100] g=100 ips_value epoch 7 used=m100 unresolved=True ess=0.0064 t=1.660
+[seed 100] g=100 ips_value epoch 8 used=m100 unresolved=True ess=0.0049 t=1.660
+[seed 100] g=100 ips_value epoch 9 used=m100 unresolved=True ess=0.0044 t=1.660
+[seed 100] g=100 ips_value greedy=26.26 1.5s
+[seed 100] g=100 train ips_raw
+[seed 100] g=100 ips_raw epoch 0 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 1 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 2 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 3 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 4 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 5 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 6 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 7 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 8 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw epoch 9 used=raw unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_raw greedy=26.97 0.5s
+[seed 100] g=100 train ips_m100
+[seed 100] g=100 ips_m100 epoch 0 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 1 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 2 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 3 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 4 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 5 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 6 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 7 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 8 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 epoch 9 used=m100 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m100 greedy=26.44 0.5s
+[seed 100] g=100 train ips_m10
+[seed 100] g=100 ips_m10 epoch 0 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 1 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 2 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 3 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 4 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 5 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 6 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 7 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 8 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 epoch 9 used=m10 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m10 greedy=21.61 0.7s
+[seed 100] g=100 train ips_m1
+[seed 100] g=100 ips_m1 epoch 0 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 1 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 2 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 3 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 4 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 5 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 6 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 7 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 8 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 epoch 9 used=m1 unresolved=False ess=nan t=nan
+[seed 100] g=100 ips_m1 greedy=6.56 0.6s
+[seed 100] wrote /home/roee/git-repos/OPC/artifacts/ocv_ips_caps_k100/seed_100.csv

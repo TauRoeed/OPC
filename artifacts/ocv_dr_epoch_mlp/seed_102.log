@@ -1,0 +1,79 @@
+Using device: cuda
+Using device: cuda
+[seed 102] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.4820990562438965 seconds
+[seed 102] g=0 learn=50000 holdout=50000
+[seed 102] g=0 reward model 3.9s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.18s
+[seed 102] g=0 m100 greedy=25.87 2.3s
+[seed 102] g=0 m10 greedy=28.06 0.8s
+[seed 102] g=0 m1 greedy=28.87 0.8s
+[seed 102] g=0 epoch 0 kept m1 holdout=0.2546
+[seed 102] g=0 epoch 1 kept m1 holdout=0.2607
+[seed 102] g=0 epoch 2 kept m1 holdout=0.2674
+[seed 102] g=0 epoch 3 kept m1 holdout=0.2713
+[seed 102] g=0 epoch 4 kept m1 holdout=0.2721
+[seed 102] g=0 epoch 5 kept m1 holdout=0.2746
+[seed 102] g=0 epoch 6 kept m1 holdout=0.2739
+[seed 102] g=0 epoch 7 kept m1 holdout=0.2764
+[seed 102] g=0 epoch 8 kept m1 holdout=0.2766
+[seed 102] g=0 epoch 9 kept m1 holdout=0.2809
+[seed 102] g=0 select greedy=28.95 3.0s
+[seed 102] building SoftAND gamma=1
+Simulation time for 100000 samples: 0.19545674324035645 seconds
+[seed 102] g=1 learn=50000 holdout=50000
+[seed 102] g=1 reward model 2.2s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.32s
+[seed 102] g=1 m100 greedy=29.40 1.2s
+[seed 102] g=1 m10 greedy=29.48 1.0s
+[seed 102] g=1 m1 greedy=27.55 1.0s
+[seed 102] g=1 epoch 0 kept m1 holdout=0.2601
+[seed 102] g=1 epoch 1 kept m10 holdout=0.2756
+[seed 102] g=1 epoch 2 kept m100 holdout=0.2907
+[seed 102] g=1 epoch 3 kept m1 holdout=0.2964
+[seed 102] g=1 epoch 4 kept m1 holdout=0.2859
+[seed 102] g=1 epoch 5 kept m10 holdout=0.2863
+[seed 102] g=1 epoch 6 kept m100 holdout=0.2881
+[seed 102] g=1 epoch 7 kept m100 holdout=0.3067
+[seed 102] g=1 epoch 8 kept m1 holdout=0.2851
+[seed 102] g=1 epoch 9 kept m1 holdout=0.2825
+[seed 102] g=1 select greedy=29.43 3.7s
+[seed 102] building SoftAND gamma=10
+Simulation time for 100000 samples: 0.19539308547973633 seconds
+[seed 102] g=10 learn=50000 holdout=50000
+[seed 102] g=10 reward model 1.2s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.24s
+[seed 102] g=10 m100 greedy=28.50 1.0s
+[seed 102] g=10 m10 greedy=26.81 0.8s
+[seed 102] g=10 m1 greedy=22.72 0.8s
+[seed 102] g=10 epoch 0 kept m1 holdout=0.1941
+[seed 102] g=10 epoch 1 kept m10 holdout=0.2379
+[seed 102] g=10 epoch 2 kept m10 holdout=0.2561
+[seed 102] g=10 epoch 3 kept m10 holdout=0.2560
+[seed 102] g=10 epoch 4 kept m100 holdout=0.2591
+[seed 102] g=10 epoch 5 kept m100 holdout=0.2583
+[seed 102] g=10 epoch 6 kept m100 holdout=0.2315
+[seed 102] g=10 epoch 7 kept m100 holdout=0.2504
+[seed 102] g=10 epoch 8 kept m100 holdout=0.2566
+[seed 102] g=10 epoch 9 kept m100 holdout=0.2294
+[seed 102] g=10 select greedy=26.90 3.4s
+[seed 102] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.2806384563446045 seconds
+[seed 102] g=100 learn=50000 holdout=50000
+[seed 102] g=100 reward model 1.8s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.22s
+[seed 102] g=100 m100 greedy=23.33 1.0s
+[seed 102] g=100 m10 greedy=22.13 0.9s
+[seed 102] g=100 m1 greedy=20.52 0.9s
+[seed 102] g=100 epoch 0 kept m1 holdout=0.3060
+[seed 102] g=100 epoch 1 kept m1 holdout=2.5524
+[seed 102] g=100 epoch 2 kept m10 holdout=2.5643
+[seed 102] g=100 epoch 3 kept m100 holdout=2.5738
+[seed 102] g=100 epoch 4 kept m100 holdout=2.6374
+[seed 102] g=100 epoch 5 kept m10 holdout=2.5865
+[seed 102] g=100 epoch 6 kept m10 holdout=2.5715
+[seed 102] g=100 epoch 7 kept m10 holdout=2.5687
+[seed 102] g=100 epoch 8 kept m100 holdout=2.5805
+[seed 102] g=100 epoch 9 kept m10 holdout=2.5833
+[seed 102] g=100 select greedy=21.36 3.2s
+[seed 102] wrote /home/roee/git-repos/OPC/artifacts/ocv_dr_epoch_mlp/seed_102.csv

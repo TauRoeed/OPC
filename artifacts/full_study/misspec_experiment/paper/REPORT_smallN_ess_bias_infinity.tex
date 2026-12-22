@@ -131,9 +131,8 @@ What grows with \(N\) is \(D(2){-}D(0)\).
 ``mild \(\gamma\Rightarrow\) crossover.'' DiD nets out the \(\gamma{=}0\) baseline.}
 
 \take{Report DiD\((N,\gamma)\). Small-\(N\) OPC is bias=high / small \(N\),
-not mild residual misspec.}
-
-% Planned companion: fig_softand_did.png (DiD vs N for γ∈{0.5,2}).
+not mild residual misspec.
+(Figure above: left = raw \(D\); right = DiD vs \(\gamma{=}0\).)}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \phonesection{4. SoftAND \(\gamma{=}2\): re-entrant \(D(N)\)}
@@ -194,38 +193,74 @@ vs solos @ \(0.85\) are \emph{not} matched across bars):
 Structure of the noise + \(N\) + residual \(\gamma\) decide.}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\phonesection{7. Capacity (incomplete)}
+\phonesection{7. Capacity (mlp64 extend \textbf{done})}
 
-SoftAND \(\times\) mlp64/256 with \textbf{bias=high} cocktail
-at \(N\in\{6.25\mathrm{k},25\mathrm{k},100\mathrm{k}\}\)
-(\emph{extend runs in flight} past \(100\mathrm{k}\)):
+SoftAND \(\times\) mlp64/256 with \textbf{bias=high} cocktail.
+mlp64 extend \textbf{complete} through \(400\mathrm{k}\) (\(n{=}10/10\)):
 
 \begin{center}
 \includegraphics[width=\linewidth]{fig_mlp_vs_linear_g2.png}
 \end{center}
 
 {\scriptsize
-\begin{tabular}{@{}l r r@{}}
+\begin{tabular}{@{}l r r r@{}}
 \toprule
-SoftAND \(\gamma{=}2\) @100k & CTR OPC & CTR NLL \\
+SoftAND \(\gamma{=}2\) & \(N\) & CTR OPC & CTR NLL / \(D\) \\
 \midrule
-linear & 18.6 & 19.0 (unclear \(D\)) \\
-mlp64 & 19.5 & \textbf{22.4} clear NLL \\
-mlp256 & 20.3 & \textbf{22.1} clear NLL \\
+linear & 100k & 18.6 & 19.0 (unclear) \\
+mlp64 & 100k & 19.8 & \textbf{22.5} / \({-}2.8\) NLL \\
+mlp64 & 200k & 20.8 & \textbf{24.6} / \({-}3.8\) NLL \\
+mlp64 & 400k & 21.8 & \textbf{26.0} / \({-}4.2\) NLL \\
+mlp256 & 100k & 20.3 & \textbf{22.1} / \({-}1.8\) NLL \\
 \bottomrule
 \end{tabular}}
 
 Existing \(R^\star\) mlp256 ladder through \(400\mathrm{k}\):
 point \(D\) compresses (\({+}2.04\to{+}0.93\)) but stays
 non-negative (CIs wide, \(n{=}5\)).
-% Planned: fig_capacity_panel.png (SoftAND MLP stop@100k + R* mlp256).
 
-\stag{OBSERVED} Extra capacity can flip SoftAND \(\gamma{=}2\) toward NLL by \(100\mathrm{k}\).
-\stag{IN FLIGHT} SoftAND MLP\({\ge}400\mathrm{k}\); solo-axis \(\times\) MLP;
-\texttt{bias=none} clean-feature ladder.
+\begin{center}
+\includegraphics[width=\linewidth]{fig_capacity_panel.png}
+\end{center}
+
+\stag{DONE} mlp64 SoftAND \(\gamma{=}2\) through \(400\mathrm{k}\): NLL lead grows
+(\({-}2.8\to{-}4.2\)).
+\stag{QUEUED} mlp256 beyond \(100\mathrm{k}\); solo-axis \(\times\) MLP.
 
 \why{``OPC forever under strong misspec'' was a linear SoftAND claim.
 Try capacity before switching objective.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{7b. \texttt{bias=none} SoftAND (done) --- kill for attribution}
+
+Clean features (\texttt{bias-configs none}), SoftAND \(\gamma\in\{0,0.5,2\}\),
+same Optuna protocol. \textbf{Opposite} of ``confound causes small-\(N\) OPC'':
+
+{\scriptsize
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\(\gamma\) & \(N\) & \(D\) high & \(D\) none & DiD\(_{\mathrm{h-n}}\) \\
+\midrule
+0 & 6.25k & \({+}1.6\) & \({+}10.3\) OPC & \(\approx{-}8.7\) \\
+0 & 400k & \({-}1.4\) NLL & \({+}0.3\) OPC & \(\approx{-}1.7\) \\
+2 & 6.25k & \({+}1.7\) & \({+}9.0\) OPC & \(\approx{-}7.3\) \\
+2 & 400k & \({+}0.9\) OPC & \({+}3.1\) OPC & \(\approx{-}2.1\) \\
+\bottomrule
+\end{tabular}}
+
+Under bias=none, \(\gamma{=}0\) \emph{never} flips to NLL through \(400\mathrm{k}\)
+(\(D{=}{+}0.31\) clear OPC).
+\textbf{DM done} (\(n{=}10\)) on the same \(\gamma{=}0\) tag tracks OPC
+(\(6.25\mathrm{k}\): DM \(28.2\) vs OPC \(29.1\); \(400\mathrm{k}\): DM \(30.0\) vs OPC \(29.7\))
+--- small-\(N\) OPC edge is mostly \(\hat q\)/direct-method, not residual misspec.
+Oracle \(B(0){\approx}{+}0.16\)\,pt (clean world).
+
+\stag{DONE} SoftAND bias=none \(\gamma\in\{0,0.5,2\}\); DM \(\gamma{=}0\) bias=none.
+\stag{IN FLIGHT} val\(\propto N\); NLL WD; SoftThresh/R\(^\star\)v2;
+oracle-\(\hat q\); matched-\(B\) DiD after oracle ladder; mlp64 last seeds.
+
+\why{Do \emph{not} write ``bias=high explains small-\(N\) OPC.''
+DiD\(_{\mathrm{high-none}}\) is strongly negative.}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \phonesection{8. Mega-\(N\) / free HPO (not ``infinity'')}
@@ -267,13 +302,17 @@ Low-\(\rho\) tertile has \emph{higher} mean \(D\).
   \item SoftAND/ST identifying ladders \(N\) to \(400\mathrm{k}\) (linear, bias=high).
   \item SoftThresh 800k / 1.6M (p2b); free HPO to \(3.2\mathrm{M}\).
   \item P1 SoftAND confirm \(n{=}20\); P2 geometry; P3 fairness; P4 hybrid sentinel.
-  \item SoftAND MLP sanity (bias=high) to \(100\mathrm{k}\) only.
+  \item SoftAND MLP mlp64 through \(400\mathrm{k}\) \textbf{done} (\(n{=}10\); \(D{\to}{-}4.2\)).
+  \item SoftAND \texttt{bias=none} \(\gamma\in\{0,0.5,2\}\) \textbf{done}; DM \(\gamma{=}0\) \textbf{done}.
   \item \(R^\star\) mlp256 capacity ladder to \(400\mathrm{k}\) (existing).
 \end{itemize}
 
-\stag{QUEUED} \texttt{bias=none}; oracle \(V^\star / V^\star_{\mathrm{class}} / V_{\mathrm{KL}}\);
-\(\hat q\) ablations (DM-only, NLL-as-\(\hat q\)); SoftAND MLP+hybrid \(\ge 400\mathrm{k}\);
-matched IPS-BCE / joint NLL+\(\lambda\)DR.
+\stag{GO/NO-GO} SoftAND-null / residual-geometry novelty spine:
+\textbf{NO-GO} (DM\(\approx\)OPC under bias=none; DiD\(_{\mathrm{high-none}}{<}0\)).
+Keep \(R^\star\) DiD + capacity qualification; demote SoftAND geometry claim.
+
+\stag{IN FLIGHT} oracle \(B\) ladder (optional matched-\(B\) kill);
+val\(\propto N\) + SoftThresh/R\(^\star\)v2 wind-down; mlp256 \(\ge 200\mathrm{k}\) paused.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \phonesection{11. Conference-facing claim (lab note)}

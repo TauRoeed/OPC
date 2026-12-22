@@ -1,0 +1,143 @@
+{
+  "protocol": "misspec-DR-v1",
+  "by_kind_bias": {
+    "nc1|high": {
+      "kind": "nc1",
+      "bias": "high",
+      "gamma_star": null,
+      "gammas": [
+        {
+          "gamma": 0.25,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 0.06673625126643017,
+          "min_ddp": -0.13689337039054994,
+          "mean_flip": 0.5661666666666666,
+          "mean_headroom": 13.746723210654595,
+          "mean_logger_drift_pt": 0.037344152141495966,
+          "n": 3
+        },
+        {
+          "gamma": 0.5,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 0.5891659811814435,
+          "min_ddp": 0.46458076259307024,
+          "mean_flip": 0.7753333333333333,
+          "mean_headroom": 14.041632269700765,
+          "mean_logger_drift_pt": 0.16286886487920002,
+          "n": 3
+        },
+        {
+          "gamma": 0.6,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 0.88096997623592,
+          "min_ddp": 0.6156547290765095,
+          "mean_flip": 0.8236666666666667,
+          "mean_headroom": 14.170570520278353,
+          "mean_logger_drift_pt": 0.2404746883186306,
+          "n": 3
+        },
+        {
+          "gamma": 1.0,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 2.1425216180169775,
+          "min_ddp": 1.4500021088248305,
+          "mean_flip": 0.9233333333333333,
+          "mean_headroom": 14.662827252393063,
+          "mean_logger_drift_pt": 0.6861445360311368,
+          "n": 3
+        }
+      ],
+      "pass_G1_G4": false
+    },
+    "rstar|high": {
+      "kind": "rstar",
+      "bias": "high",
+      "gamma_star": null,
+      "gammas": [
+        {
+          "gamma": 0.25,
+          "G1_flip": true,
+          "G2_delta_proj": true,
+          "G3_headroom": true,
+          "G4_logger": false,
+          "G4_ess": true,
+          "G4": false,
+          "mean_ddp": 4.392849016487936,
+          "min_ddp": 3.76234276659382,
+          "mean_flip": 0.9396666666666667,
+          "mean_headroom": 17.687230689409486,
+          "mean_logger_drift_pt": 0.998677742637459,
+          "n": 3
+        },
+        {
+          "gamma": 0.5,
+          "G1_flip": true,
+          "G2_delta_proj": true,
+          "G3_headroom": true,
+          "G4_logger": false,
+          "G4_ess": true,
+          "G4": false,
+          "mean_ddp": 8.985117755226442,
+          "min_ddp": 7.669237767248981,
+          "mean_flip": 0.9811666666666667,
+          "mean_headroom": 21.494342479842825,
+          "mean_logger_drift_pt": 1.9324978594714561,
+          "n": 3
+        },
+        {
+          "gamma": 0.6,
+          "G1_flip": true,
+          "G2_delta_proj": true,
+          "G3_headroom": true,
+          "G4_logger": false,
+          "G4_ess": true,
+          "G4": false,
+          "mean_ddp": 10.34094601104526,
+          "min_ddp": 9.83415759873714,
+          "mean_flip": 0.984,
+          "mean_headroom": 22.88038826678809,
+          "mean_logger_drift_pt": 2.2968261653792594,
+          "n": 3
+        },
+        {
+          "gamma": 1.0,
+          "G1_flip": true,
+          "G2_delta_proj": true,
+          "G3_headroom": true,
+          "G4_logger": false,
+          "G4_ess": true,
+          "G4": false,
+          "mean_ddp": 13.927416393981545,
+          "min_ddp": 11.537453887624228,
+          "mean_flip": 0.9906666666666667,
+          "mean_headroom": 26.30961840221822,
+          "mean_logger_drift_pt": 3.3343584984435064,
+          "n": 3
+        }
+      ],
+      "pass_G1_G4": false
+    }
+  },
+  "recommendation": null,
+  "abort": true
+}

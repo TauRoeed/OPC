@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "nested_train_prefixes": true,
+  "condition_seed": 100,
+  "split_seed": 107,
+  "reward_data": "train",
+  "crossfit_folds": 5,
+  "hashes": {
+    "reg_idx": "a0fc1616bcd30cb2ed24f760d506f9cbe1539b47",
+    "val_idx": "265590c79d5e27048f34beae49e50085394abe30",
+    "train_idx_25000": "08af6d361d7fe17d4a9b8e33847416fd2867935a",
+    "train_idx_100000": "161eb9df93cdf4279585dc2bf41e455851cafa02",
+    "train_idx_400000": "f77021a86ab6d336bfc261c45be95d1d70290f46"
+  },
+  "sizes": {
+    "25000": {
+      "train": 25000,
+      "val": 20000,
+      "reg": 50000
+    },
+    "100000": {
+      "train": 100000,
+      "val": 20000,
+      "reg": 50000
+    },
+    "400000": {
+      "train": 400000,
+      "val": 20000,
+      "reg": 50000
+    }
+  }
+}

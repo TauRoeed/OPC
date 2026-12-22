@@ -1,0 +1,10 @@
+{
+  "D1_dense_mlsize": true,
+  "D2_head650": true,
+  "D3_ml_sanity": true,
+  "adopt": true,
+  "preferred": "dense_mlsize",
+  "passers": {
+    "head650": []
+  }
+}

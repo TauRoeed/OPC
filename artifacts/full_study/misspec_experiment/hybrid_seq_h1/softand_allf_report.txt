@@ -1,0 +1,43 @@
+### SoftAND* all f ###
+gamma=0 mean CTR pt: hybrid_seq_f0.25=18.13, hybrid_seq_f0.5=18.23, hybrid_seq_f0.75=18.22, nll=18.49, nll_dr=16.99, opc=17.34
+  hybrid_seq_f0.25 vs nll: -0.36 CI[-1.06,+0.34] signs 2/10
+  hybrid_seq_f0.25 vs opc: +0.79 CI[+0.48,+1.09] signs 10/10
+  hybrid_seq_f0.25 vs nll_dr: +1.14 CI[-1.40,+3.69] signs 3/10
+  hybrid_seq_f0.25 G_well? True
+  hybrid_seq_f0.5 vs nll: -0.26 CI[-0.77,+0.25] signs 3/10
+  hybrid_seq_f0.5 vs opc: +0.88 CI[+0.29,+1.48] signs 9/10
+  hybrid_seq_f0.5 vs nll_dr: +1.24 CI[-1.28,+3.76] signs 4/10
+  hybrid_seq_f0.5 G_well? True
+  hybrid_seq_f0.75 vs nll: -0.27 CI[-0.89,+0.35] signs 2/10
+  hybrid_seq_f0.75 vs opc: +0.88 CI[+0.06,+1.69] signs 9/10
+  hybrid_seq_f0.75 vs nll_dr: +1.23 CI[-1.37,+3.84] signs 3/10
+  hybrid_seq_f0.75 G_well? True
+
+gamma=0.5 mean CTR pt: hybrid_seq_f0.25=18.82, hybrid_seq_f0.5=18.97, hybrid_seq_f0.75=18.95, nll=18.73, nll_dr=17.13, opc=17.67
+  hybrid_seq_f0.25 vs nll: +0.10 CI[-0.74,+0.93] signs 5/10
+  hybrid_seq_f0.25 vs opc: +1.15 CI[+0.52,+1.78] signs 8/10
+  hybrid_seq_f0.25 vs nll_dr: +1.70 CI[-0.67,+4.06] signs 6/10
+  hybrid_seq_f0.25 G_misspec? False
+  hybrid_seq_f0.5 vs nll: +0.24 CI[-0.39,+0.87] signs 5/10
+  hybrid_seq_f0.5 vs opc: +1.30 CI[+0.62,+1.97] signs 9/10
+  hybrid_seq_f0.5 vs nll_dr: +1.84 CI[-0.45,+4.13] signs 6/10
+  hybrid_seq_f0.5 G_misspec? False
+  hybrid_seq_f0.75 vs nll: +0.22 CI[-0.13,+0.57] signs 6/10
+  hybrid_seq_f0.75 vs opc: +1.28 CI[+0.55,+2.01] signs 9/10
+  hybrid_seq_f0.75 vs nll_dr: +1.82 CI[-0.49,+4.14] signs 8/10
+  hybrid_seq_f0.75 G_misspec? False
+
+gamma=100 mean CTR pt: hybrid_seq_f0.25=21.74, hybrid_seq_f0.5=21.79, hybrid_seq_f0.75=21.58, nll=18.01, nll_dr=18.01, opc=20.63
+  hybrid_seq_f0.25 vs nll: +3.74 CI[+1.85,+5.62] signs 10/10
+  hybrid_seq_f0.25 vs opc: +1.12 CI[-0.05,+2.29] signs 8/10
+  hybrid_seq_f0.25 vs nll_dr: +3.74 CI[+1.85,+5.62] signs 10/10
+  hybrid_seq_f0.25 G_misspec? True
+  hybrid_seq_f0.5 vs nll: +3.78 CI[+1.30,+6.26] signs 9/10
+  hybrid_seq_f0.5 vs opc: +1.17 CI[-0.53,+2.86] signs 5/10
+  hybrid_seq_f0.5 vs nll_dr: +3.78 CI[+1.30,+6.26] signs 9/10
+  hybrid_seq_f0.5 G_misspec? True
+  hybrid_seq_f0.75 vs nll: +3.57 CI[+1.42,+5.72] signs 10/10
+  hybrid_seq_f0.75 vs opc: +0.95 CI[-0.72,+2.62] signs 6/10
+  hybrid_seq_f0.75 vs nll_dr: +3.57 CI[+1.42,+5.72] signs 10/10
+  hybrid_seq_f0.75 G_misspec? True
+

@@ -1,0 +1,59 @@
+Using device: cuda
+Using device: cuda
+[seed 106] building vector-high SoftAND gamma=0
+Simulation time for 100000 samples: 0.4505472183227539 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.18s
+[seed 106] g=0 init greedy=22.62
+[seed 106] g=0 linear_e10 greedy=2.53
+[seed 106] g=0 mlp_e1 greedy=9.99
+[seed 106] g=0 mlp_e3 greedy=3.43
+[seed 106] g=0 mlp_e10 greedy=16.80
+[seed 106] g=0 mlp_wd_e10 greedy=17.46
+[seed 106] g=0 mlp_wd_strong_e10 greedy=20.45
+[seed 106] g=0 mlp_hi_e1 greedy=8.00
+[seed 106] g=0 mlp_hi_e10 greedy=17.42
+[seed 106] g=0 mlp_hi_wd_e10 greedy=20.41
+[seed 106] g=0 ranker=m1
+[seed 106] building vector-high SoftAND gamma=1
+Simulation time for 100000 samples: 0.25966477394104004 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.34s
+[seed 106] g=1 init greedy=19.08
+[seed 106] g=1 linear_e10 greedy=2.40
+[seed 106] g=1 mlp_e1 greedy=10.23
+[seed 106] g=1 mlp_e3 greedy=2.47
+[seed 106] g=1 mlp_e10 greedy=18.31
+[seed 106] g=1 mlp_wd_e10 greedy=17.06
+[seed 106] g=1 mlp_wd_strong_e10 greedy=18.33
+[seed 106] g=1 mlp_hi_e1 greedy=8.17
+[seed 106] g=1 mlp_hi_e10 greedy=19.17
+[seed 106] g=1 mlp_hi_wd_e10 greedy=21.69
+[seed 106] g=1 ranker=m1
+[seed 106] building vector-high SoftAND gamma=10
+Simulation time for 100000 samples: 0.18648576736450195 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.25s
+[seed 106] g=10 init greedy=8.12
+[seed 106] g=10 linear_e10 greedy=5.28
+[seed 106] g=10 mlp_e1 greedy=6.61
+[seed 106] g=10 mlp_e3 greedy=3.60
+[seed 106] g=10 mlp_e10 greedy=19.04
+[seed 106] g=10 mlp_wd_e10 greedy=18.86
+[seed 106] g=10 mlp_wd_strong_e10 greedy=17.03
+[seed 106] g=10 mlp_hi_e1 greedy=10.92
+[seed 106] g=10 mlp_hi_e10 greedy=28.30
+[seed 106] g=10 mlp_hi_wd_e10 greedy=23.30
+[seed 106] g=10 ranker=raw
+[seed 106] building vector-high SoftAND gamma=100
+Simulation time for 100000 samples: 0.19942808151245117 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.20s
+[seed 106] g=100 init greedy=7.21
+[seed 106] g=100 linear_e10 greedy=4.35
+[seed 106] g=100 mlp_e1 greedy=5.83
+[seed 106] g=100 mlp_e3 greedy=5.97
+[seed 106] g=100 mlp_e10 greedy=16.98
+[seed 106] g=100 mlp_wd_e10 greedy=17.22
+[seed 106] g=100 mlp_wd_strong_e10 greedy=15.67
+[seed 106] g=100 mlp_hi_e1 greedy=12.35
+[seed 106] g=100 mlp_hi_e10 greedy=22.79
+[seed 106] g=100 mlp_hi_wd_e10 greedy=22.68
+[seed 106] g=100 ranker=m1
+[seed 106] wrote /home/roee/git-repos/OPC/artifacts/ocv_nll_vector/seed_106.csv

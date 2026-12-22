@@ -1,0 +1,225 @@
+{
+  "dataset": "ml",
+  "bias": {
+    "warp": "low",
+    "group": "low",
+    "vector": "low"
+  },
+  "bias_label": "low",
+  "noise_mode": "representation_bias",
+  "noise_axis": "both",
+  "noise_component": "combined",
+  "noise_level": "low",
+  "seed": 2,
+  "deterministic": true,
+  "cpu_threads": 4,
+  "params": {
+    "bias": "low",
+    "ctr": 0.05,
+    "logging_uniform_mix": 0.0,
+    "centering": 0.0,
+    "logging_spread": 0.5,
+    "best_ctr": 0.3,
+    "group_source": "cluster",
+    "pop_strength": 0.0,
+    "logger_greedy_share": 0.8,
+    "ctr_reference": "logger"
+  },
+  "ctr": 0.05,
+  "world": {
+    "config": {
+      "centering": 0.0,
+      "pop_strength": 0.0,
+      "logging_spread": 0.5,
+      "target_ctr": 0.05,
+      "ctr_reference": "logger",
+      "reference_bias": [
+        "medium",
+        "medium",
+        "medium"
+      ],
+      "best_ctr": 0.3,
+      "group_source": "cluster",
+      "calib_rows": 50000,
+      "temp_users": 300,
+      "ctr_users": 1000,
+      "ctr_samples_per_user": 2048,
+      "strict": true
+    },
+    "taste_dim": 32,
+    "popularity": {
+      "item_bias": false,
+      "pop_strength": 0.0
+    },
+    "eps_table": {
+      "warp": {
+        "none": 0.0,
+        "low": 0.37799814837303664,
+        "medium": 0.44890861937792415,
+        "high": 0.5159461713560758
+      },
+      "group": {
+        "none": 0.0,
+        "low": 0.32592029644313336,
+        "medium": 0.38953357935908717,
+        "high": 0.4524574666916107
+      },
+      "vector": {
+        "none": 0.0,
+        "low": 0.3352751352177973,
+        "medium": 0.40296046985796496,
+        "high": 0.4666906014874511
+      }
+    },
+    "per_type_signal_kept": {
+      "low": 0.9793685001273976,
+      "medium": 0.9600393333275045,
+      "high": 0.9243203057679195
+    },
+    "level_signal_kept": {
+      "none": 1.0,
+      "low": 0.9000000000004676,
+      "medium": 0.7499999999769614,
+      "high": 0.49999999999999395
+    },
+    "logging_temperature": 0.2711705952966255,
+    "clean_logger_effective_items": 1766.4999999999995,
+    "alpha": 0.7824959537476388,
+    "b": -3.5775533799105808,
+    "score_mean": -0.008522196898446122,
+    "score_sd": 1.833922864646257,
+    "scale": 0.4266787708645387,
+    "offset": -3.5739171394128864,
+    "reference_ctr": 0.05000000000000052,
+    "best_item_ctr": 0.3000000000000027,
+    "uniform_ctr": 0.03659609174446601,
+    "groups": {
+      "users": "cluster",
+      "items": "cluster",
+      "n_user_groups": 64,
+      "n_item_groups": 59
+    },
+    "bias": {
+      "warp": "low",
+      "group": "low",
+      "vector": "low"
+    },
+    "bias_label": "low",
+    "eps": {
+      "warp": 0.37799814837303664,
+      "group": 0.32592029644313336,
+      "vector": 0.3352751352177973
+    },
+    "signal_kept": 0.9000000000004676,
+    "pop_strength": 0.0,
+    "logger_pop_strength": 0.0,
+    "logging_ctr": 0.18655686314468756,
+    "logging_uniform_mix": 0.0,
+    "spread_temperature": 1.642957581636585,
+    "logger_greedy_share": 0.8,
+    "logger_sharpness": 6.058760094690215,
+    "logger_greedy_ctr": 0.23328596353530884,
+    "spread_logger_ctr": 0.05942505699249754,
+    "logger_softmax_ctr": 0.18662877082824708,
+    "logger_share_achieved": 0.8,
+    "logger_effective_items": 100.1737304335509,
+    "vector_rms": {
+      "users": {
+        "clean": 0.2662164568901062,
+        "biased": 0.2662164689437068
+      },
+      "items": {
+        "clean": 0.3360140919685364,
+        "biased": 0.33601409483859657
+      }
+    },
+    "cosine_to_clean": {
+      "users": 0.6835161735858415,
+      "items": 0.6310293511088991
+    }
+  },
+  "bpr": {
+    "status": "missing",
+    "meta_file": null,
+    "message": "no ml_bpr_meta.json: these embeddings predate BPR v2; regenerate with python -m BPR.generate_artifacts --dataset ml --root <data root> --emb-dir BPR/embeddings"
+  },
+  "snr": {
+    "action": {
+      "snr_db": 2.103296534559988,
+      "cosine_retention": 0.6310293508520369,
+      "rmse": 0.2637501215587891
+    },
+    "context": {
+      "snr_db": 2.0151920905563903,
+      "cosine_retention": 0.6835161737649681,
+      "rmse": 0.21109372042510166
+    },
+    "snr_db_mean": 2.059244312558189,
+    "cosine_mean": 0.6572727623085025
+  },
+  "train_sizes": [
+    1000000,
+    5000000,
+    10000000,
+    25000000,
+    50000000
+  ],
+  "n_trials": 15,
+  "batch_size": null,
+  "val_size_fixed": 100000,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [],
+  "slim": true,
+  "policy_loss_types": [
+    "sndr"
+  ],
+  "search_use_log_trick": true,
+  "opc_use_log_trick_fixed": true,
+  "opc_gradient": "log-trick",
+  "no_prop_use_log_trick_fixed": false,
+  "study_methods": [
+    "opc",
+    "no_propensity"
+  ],
+  "opc_policy_loss_types": [
+    "sndr"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "train_weights": "shrink:100",
+  "select_weights": "clip:1",
+  "train_weight_mode": "shrink",
+  "train_weight_param": 100.0,
+  "select_weight_mode": "clip",
+  "select_weight_param": 1.0,
+  "log_select_weights": [],
+  "policy_transform": "linear",
+  "learn_logit_scale": false,
+  "reward_data": "external",
+  "crossfit_folds": 0,
+  "post_temper": false,
+  "sn_scope": "batch",
+  "sampler": "tpe",
+  "paired_arms": false,
+  "stage": "development",
+  "dr_score_clip_m": 1.0,
+  "shared_regression_size": 0,
+  "require_cuda": true,
+  "shared_train_val_splits": true,
+  "combined_reg_train_val_sim": true,
+  "random_logged_partition": true,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 8192,
+  "logging_uniform_mix": 0.0,
+  "optuna_selection": "ci_low",
+  "reward_model": "logging_score",
+  "reward_features": null,
+  "q_error": 0.0,
+  "q_bad_value": null,
+  "rand_ctr": {}
+}

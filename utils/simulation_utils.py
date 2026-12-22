@@ -113,6 +113,24 @@ class SyntheticBanditEnv:
         dots = (self.emb_x[users] @ self.emb_a[a0:a1].T).astype(np.float64)
         return expit(float(self.scale) * dots + float(self.offset))
 
+    def logit_block(self, users: np.ndarray, a0: int, a1: int) -> np.ndarray:
+        dots = (self.emb_x[users] @ self.emb_a[a0:a1].T).astype(np.float64)
+        return float(self.scale) * dots + float(self.offset)
+
+    def q_block_torch(self, user_idx, device=None):
+        """q(u, ·) for user indices as a float32 torch tensor (misspec residual envs override)."""
+        import torch
+
+        device = device or (user_idx.device if hasattr(user_idx, "device") else "cpu")
+        users = np.asarray(user_idx.detach().cpu().numpy() if hasattr(user_idx, "detach") else user_idx, dtype=np.int64)
+        n_actions = int(self.emb_a.shape[0])
+        out = np.empty((len(users), n_actions), dtype=np.float32)
+        step = 8192
+        for a0 in range(0, n_actions, step):
+            a1 = min(a0 + step, n_actions)
+            out[:, a0:a1] = self.reward_prob_block(users, a0, a1).astype(np.float32)
+        return torch.as_tensor(out, dtype=torch.float32, device=device)
+
 
 def env_reward_block(env, users: np.ndarray, a0: int, a1: int) -> np.ndarray:
     """(len(users), a1 - a0) true reward probs; matmul fast path when the env has one."""
@@ -364,9 +382,12 @@ def _exact_value_torch(
     torch.set_float32_matmul_precision("highest")
     try:
         prior = torch.as_tensor(_normalized_prior(dataset), device=device)
+        use_env_q = q_cache is None and hasattr(env, "q_block_torch") and (
+            getattr(env, "residual_active", False) or type(env).__name__ == "ResidualBanditEnv"
+        )
         if q_cache is not None:
             q_all = t(q_cache)
-        else:
+        elif not use_env_q:
             env_x, env_a_t = t(env.emb_x), t(env.emb_a).T.contiguous()
             env_scale, env_offset = float(env.scale), float(env.offset)
         if user_emb is not None:
@@ -379,14 +400,27 @@ def _exact_value_torch(
             # In-place ops keep ~2 blocks live (same arithmetic as the out-of-place form).
             if q_cache is not None:
                 q = q_all[u0:u1]
+            elif use_env_q:
+                idx = torch.arange(u0, u1, device=device)
+                q = env.q_block_torch(idx, device=device)
             else:
                 q = (env_x[u0:u1] @ env_a_t).mul_(env_scale).add_(env_offset).sigmoid_()
             if user_emb is None:
                 v = q.sum(dim=1, dtype=torch.float64) / float(n_actions)
             else:
-                probs = torch.softmax((pol_x[u0:u1] @ pol_a_t).div_(pt), dim=1)
+                logits = (pol_x[u0:u1] @ pol_a_t).div_(pt)
+                cand = dataset.get("candidate_idx")
+                if cand is not None:
+                    # softmax only over C(u): set non-candidates to -inf
+                    c = torch.as_tensor(np.asarray(cand[u0:u1], dtype=np.int64), device=device)
+                    mask = torch.ones_like(logits, dtype=torch.bool)
+                    row_i = torch.arange(u1 - u0, device=device)[:, None]
+                    mask[row_i, c] = False
+                    logits = logits.masked_fill(mask, float("-inf"))
+                    del mask, c, row_i
+                probs = torch.softmax(logits, dim=1)
                 v = probs.mul_(q).sum(dim=1, dtype=torch.float64)
-                del probs
+                del probs, logits
             del q
             total += (v * prior[u0:u1]).sum()
         return float(total)
@@ -403,14 +437,22 @@ def calc_greedy_reward(dataset: dict, user_emb: np.ndarray, item_emb: np.ndarray
     The softmax temperature does not move the argmax, so this is the value of recommending each
     user the policy's top item. Scores in float32 (on the GPU with TF32 off, like
     ``_exact_value_torch``), sums in float64; ties go to the first item.
+
+    When ``dataset['candidate_idx']`` is set ``(n_users, K)``, the argmax is restricted to that
+    per-user candidate set (utils/candidate_sets.py).
     """
     env = dataset["env"]
     n_users = int(dataset["n_users"])
     n_actions = int(dataset["n_actions"])
     prior = _normalized_prior(dataset)
     q_cache = dataset.get("q_x_a")
+    cand = dataset.get("candidate_idx")
+    if cand is not None:
+        cand = np.asarray(cand, dtype=np.int64)
+        if cand.shape[0] != n_users:
+            raise ValueError(f"candidate_idx rows {cand.shape[0]} != n_users {n_users}")
     device = _exact_reward_device(dataset)
-    if device is not None:
+    if device is not None and cand is None:
         rows = max(1, min(n_users, EXACT_REWARD_GPU_BLOCK_CELLS // max(n_actions, 1)))
         t = lambda a: torch.as_tensor(np.asarray(a, dtype=np.float32), device=device)
         prev = torch.get_float32_matmul_precision()
@@ -427,11 +469,17 @@ def calc_greedy_reward(dataset: dict, user_emb: np.ndarray, item_emb: np.ndarray
             pol_x = pol_a_t = None
             torch.cuda.empty_cache()
     else:
+        from utils.candidate_sets import masked_row_argmax
+
         ux, ia = np.asarray(user_emb, dtype=np.float32), np.asarray(item_emb, dtype=np.float32)
         best = np.empty(n_users, dtype=np.int64)
         for u0 in range(0, n_users, int(chunk_size)):
             u1 = min(u0 + int(chunk_size), n_users)
-            best[u0:u1] = (ux[u0:u1] @ ia.T).argmax(axis=1)
+            logits = ux[u0:u1] @ ia.T
+            if cand is None:
+                best[u0:u1] = logits.argmax(axis=1)
+            else:
+                best[u0:u1] = masked_row_argmax(logits, cand[u0:u1])
     users = np.arange(n_users, dtype=np.int64)
     q = (np.asarray(q_cache)[users, best] if q_cache is not None else env.reward_prob(users, best)).astype(np.float64)
     return float(np.dot(prior, q))
@@ -532,12 +580,17 @@ def generate_dataset(params, seed=12345, emb_a=None, emb_x=None, metadata_a=None
         strict=bool(params.get("strict", defaults.strict)),
     )
     logger_pop = params.get("logger_pop_strength")
+    bkt = params.get("bias_kept_target")
     return build_world(
         emb_x, emb_a, params.get("bias", "medium"), seed=int(seed), config=config,
         metadata_x=metadata_x, metadata_a=metadata_a,
         logging_uniform_mix=float(params.get("logging_uniform_mix", 0.0)),
         item_bias=item_bias, logger_pop_strength=None if logger_pop is None else float(logger_pop),
         logger_greedy_share=params.get("logger_greedy_share", DEFAULT_LOGGER_GREEDY_SHARE),
+        residual_gamma=float(params.get("residual_gamma", 0.0)),
+        residual_kind=str(params.get("residual_kind", "none")),
+        residual_spec=params.get("residual_spec"),
+        bias_kept_target=None if bkt is None else float(bkt),
     )
 
 

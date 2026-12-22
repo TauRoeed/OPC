@@ -1,0 +1,92 @@
+{
+  "dataset": "ml",
+  "noise_mode": "kmeans_templates",
+  "noise_axis": "context",
+  "noise_level": "brutal",
+  "seed": 2,
+  "params": {
+    "n_users": 6038,
+    "n_actions": 3533,
+    "emb_dim": 32,
+    "n_clusters": 59,
+    "eps1": 0.5,
+    "eps2": 0.0,
+    "eps_meta": 0.0,
+    "sigma1": 1.0,
+    "sigma2": 1.0,
+    "sigma_meta": 1.0,
+    "noise_mode": "kmeans_templates",
+    "noise_axis": "context",
+    "ctr": 0.05,
+    "policy_temperature": 1.0,
+    "logging_uniform_mix": 0.0
+  },
+  "ctr": 0.05,
+  "eps1": 0.5,
+  "eps2": 0.0,
+  "eps_meta": 0.0,
+  "snr": {
+    "action": {
+      "snr_db": -10.41866161347345,
+      "cosine_retention": 0.19381218988851037,
+      "rmse": 1.115040330413409,
+      "signal_frac": 0.5
+    },
+    "context": {
+      "snr_db": -10.645139481839847,
+      "cosine_retention": 0.045640912689797565,
+      "rmse": 0.9067590375102842,
+      "signal_frac": 0.5
+    },
+    "eps1": 0.5,
+    "eps2": 0.0,
+    "eps_meta": 0.0,
+    "snr_db_mean": -10.531900547656647,
+    "cosine_mean": 0.11972655128915397
+  },
+  "train_sizes": [
+    5000,
+    25000,
+    50000,
+    100000
+  ],
+  "n_trials": 20,
+  "batch_size": 2048,
+  "val_size_fixed": 50000,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [],
+  "slim": true,
+  "policy_loss_types": [
+    "kl_crm"
+  ],
+  "search_use_log_trick": true,
+  "opc_use_log_trick_fixed": true,
+  "no_prop_use_log_trick_fixed": false,
+  "study_methods": [
+    "opc",
+    "no_propensity"
+  ],
+  "opc_policy_loss_types": [
+    "kl_crm"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "shared_regression_size": 50000,
+  "require_cuda": true,
+  "shared_train_val_splits": true,
+  "combined_reg_train_val_sim": true,
+  "random_logged_partition": true,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 5000,
+  "logging_uniform_mix": 0.0,
+  "optuna_selection": "ci_low",
+  "reward_model": "regression",
+  "q_error": 0.0,
+  "q_bad_value": null,
+  "rand_ctr": {}
+}

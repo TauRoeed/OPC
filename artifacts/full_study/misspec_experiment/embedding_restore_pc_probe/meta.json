@@ -1,0 +1,25 @@
+{
+  "protocol": "PC/OPE resilience + offline bank selection",
+  "bias_kept_target": 0.75,
+  "n_train": 100000,
+  "n_ope": 20000,
+  "pc_epochs": 10,
+  "pc_k": 16,
+  "banks": [
+    "biased",
+    "nll",
+    "dm",
+    "oracle"
+  ],
+  "bias_configs": [
+    "w-medium.g-none.v-none",
+    "w-none.g-medium.v-none",
+    "w-none.g-none.v-medium"
+  ],
+  "seeds": [
+    100
+  ],
+  "datasets": [
+    "ml"
+  ]
+}

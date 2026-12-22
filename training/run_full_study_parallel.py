@@ -375,6 +375,12 @@ def main():
         "(I + D) x + b + MLP(x), also starting at the logger.",
     )
     parser.add_argument(
+        "--mlp-hidden",
+        type=int,
+        default=64,
+        help="Hidden width of the MLP in --policy-transform mlp or linear+mlp (default 64). Ignored for linear.",
+    )
+    parser.add_argument(
         "--log-select-weights",
         nargs="*",
         type=weight_spec_label,
@@ -501,6 +507,13 @@ def main():
         type=int,
         default=50_000,
         help="Reg slice in each reg+train+val sim; fit once on first setup, reuse.",
+    )
+    parser.add_argument(
+        "--nested-train-prefixes",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Scaling-laws splits: one logged pool per seed (reg+N_max+val); fixed reg/val; "
+        "train@N = nested prefixes of one shuffle. Default off keeps independent sims per N.",
     )
     parser.add_argument(
         "--qhat-user-chunk",

@@ -1,0 +1,128 @@
+Phase 1 results (BPR v2 embeddings)
+n=100k, seeds 100–102. Logger = world logger_greedy_ctr.
+Gain = selected greedy - logger (CTR points).
+Restored (trial) = gain / (best-of-20-trials - logger): share of what the search found.
+Restored (class) = gain / (class_oracle - logger) only if class gap > 0.5 CTR pt;
+  class oracles from phase1_v2emb_class_oracles (same embeddings/worlds).
+± is sample std across the three seeds.
+
+==============================================================================
+SLICE S1 linear   primary arms: OPC, CausE-C, BLOB
+==============================================================================
+
+--- Greedy gain over logger (CTR points) ---
+dataset  bias                      OPC        CausE-C        CausE-T           BLOB
+anime    warp-high             4.1±0.2      -4.7±13.6      -4.7±13.6        4.8±0.2
+anime    group-high            1.2±0.5      -7.6±13.8      -7.7±13.7        1.2±0.7
+anime    vector-high           0.6±0.1      -6.9±12.9      -6.9±12.9        0.9±0.2
+ml       warp-high             4.6±0.3        6.5±0.5        6.5±0.5        5.2±0.7
+ml       group-high            2.5±0.5        2.8±0.3        2.8±0.3        2.4±0.3
+ml       vector-high           2.1±0.3        2.1±0.1        1.9±0.1        2.0±0.2
+
+--- % restored of best-of-20 trial ceiling ---
+dataset  bias                      OPC        CausE-C        CausE-T           BLOB
+anime    warp-high            97.6±1.5      34.5±92.6      2.7±137.7       99.4±1.0
+anime    group-high           93.9±4.5          100.0           91.0      100.0±0.0
+anime    vector-high         73.0±10.0       94.7±7.4       94.3±8.1      92.4±11.0
+ml       warp-high            98.5±1.3       99.0±0.9       99.6±0.6       99.0±1.1
+ml       group-high           95.5±3.0       98.9±1.2       99.9±0.3       98.8±1.2
+ml       vector-high          97.3±3.2      100.0±0.0       94.6±9.3       88.7±5.7
+
+--- % restored of class-oracle gap (n/a if gap ≤ 0.5 pt) ---
+dataset  bias                      OPC        CausE-C        CausE-T           BLOB
+anime    warp-high            47.2±6.0    -52.2±160.7    -52.3±160.7       56.2±7.7
+anime    group-high           35.7±9.0   -278.2±506.0   -279.4±504.8      33.8±13.2
+anime    vector-high          28.2±3.2   -321.0±601.9   -321.5±601.4       42.5±5.3
+ml       warp-high            56.6±0.8       79.6±1.9       80.0±1.5       62.8±5.5
+ml       group-high           45.3±6.8       50.4±3.1       50.5±3.3       43.1±4.2
+ml       vector-high          42.0±2.1       40.3±1.2       37.7±5.0       39.4±0.9
+
+--- Who did best where (highest greedy gain) ---
+  anime  warp-high       BLOB×2 CausE-C×1  |  s100:CausE-C (+6.06pt), s101:BLOB (+4.58pt), s102:BLOB (+4.87pt)
+  anime  group-high      CausE-C×1 BLOB×1 OPC×1  |  s100:CausE-C (+1.56pt), s101:BLOB (+1.91pt), s102:OPC (+0.69pt)
+  anime  vector-high     BLOB×3  |  s100:BLOB (+0.69pt), s101:BLOB (+1.16pt), s102:BLOB (+0.97pt)
+  ml     warp-high       CausE-C×3  |  s100:CausE-C (+6.82pt), s101:CausE-C (+5.90pt), s102:CausE-C (+6.83pt)
+  ml     group-high      CausE-C×3  |  s100:CausE-C (+3.03pt), s101:CausE-C (+2.49pt), s102:CausE-C (+2.86pt)
+  ml     vector-high     OPC×3  |  s100:OPC (+2.43pt), s101:OPC (+2.03pt), s102:OPC (+1.96pt)
+
+--- Seed variance (std of gain_pts across seeds; primary arms) ---
+  OPC         per-cell std: median 0.28 pt (range 0.12–0.51); pooled std across worlds 1.51 pt
+  CausE-C     per-cell std: median 6.71 pt (range 0.14–13.75); pooled std across worlds 9.69 pt
+  BLOB        per-cell std: median 0.28 pt (range 0.21–0.73); pooled std across worlds 1.74 pt
+
+--- Paired OPC − CausE-C (gain pts; + ⇒ OPC better) ---
+  anime  warp-high       8.7±13.7   [-1.94, +3.89, +24.19]
+  anime  group-high      8.8±13.3   [-0.33, +2.69, +24.12]
+  anime  vector-high     7.5±12.8   [+0.04, +0.09, +22.32]
+  ml     warp-high       -1.9±0.2   [-2.03, -1.61, -2.02]
+  ml     group-high      -0.3±0.2   [-0.28, -0.51, -0.03]
+  ml     vector-high     0.1±0.1   [+0.21, +0.05, +0.01]
+
+==============================================================================
+SLICE S2 free   primary arms: OPC, CausE-C
+==============================================================================
+
+--- Greedy gain over logger (CTR points) ---
+dataset  bias                      OPC        CausE-C        CausE-T
+anime    combined-high         1.8±0.2        3.3±1.2        0.4±0.5
+ml       combined-high         3.0±0.3        6.6±0.7        3.3±1.9
+
+--- % restored of best-of-20 trial ceiling ---
+dataset  bias                      OPC        CausE-C        CausE-T
+anime    combined-high        98.6±2.3      75.4±26.8      20.9±24.9
+ml       combined-high        96.8±2.8       98.9±1.1      65.8±16.3
+
+--- % restored of class-oracle gap (n/a if gap ≤ 0.5 pt) ---
+dataset  bias                      OPC        CausE-C        CausE-T
+anime    combined-high        16.2±1.9      29.8±10.0        3.7±4.4
+ml       combined-high        22.6±2.9       50.1±6.7      25.6±16.6
+
+--- Who did best where (highest greedy gain) ---
+  anime  combined-high   CausE-C×3  |  s100:CausE-C (+4.64pt), s101:CausE-C (+2.51pt), s102:CausE-C (+2.76pt)
+  ml     combined-high   CausE-C×3  |  s100:CausE-C (+5.92pt), s101:CausE-C (+7.22pt), s102:CausE-C (+6.69pt)
+
+--- Seed variance (std of gain_pts across seeds; primary arms) ---
+  OPC         per-cell std: median 0.27 pt (range 0.20–0.34); pooled std across worlds 0.70 pt
+  CausE-C     per-cell std: median 0.91 pt (range 0.66–1.17); pooled std across worlds 2.00 pt
+
+--- Paired OPC − CausE-C (gain pts; + ⇒ OPC better) ---
+  anime  combined-high   -1.5±1.1   [-2.69, -0.65, -1.19]
+  ml     combined-high   -3.6±0.3   [-3.25, -3.87, -3.76]
+
+==============================================================================
+SLICE S3 mlp64   primary arms: OPC, CausE-C
+==============================================================================
+
+--- Greedy gain over logger (CTR points) ---
+dataset  bias                      OPC        CausE-C        CausE-T
+anime    combined-high         6.2±0.4        6.4±0.2        6.2±0.3
+ml       combined-high         7.0±0.5        8.0±1.0        7.7±0.6
+
+--- % restored of best-of-20 trial ceiling ---
+dataset  bias                      OPC        CausE-C        CausE-T
+anime    combined-high        98.4±0.5      100.0±0.0      100.0±0.0
+ml       combined-high        97.2±2.2       98.3±1.6       99.1±1.1
+
+--- % restored of class-oracle gap (n/a if gap ≤ 0.5 pt) ---
+dataset  bias                      OPC        CausE-C        CausE-T
+anime    combined-high        55.7±2.1       58.2±2.1       56.2±1.8
+ml       combined-high        52.7±3.0       60.1±5.4       58.4±3.1
+
+--- Who did best where (highest greedy gain) ---
+  anime  combined-high   CausE-C×3  |  s100:CausE-C (+6.27pt), s101:CausE-C (+6.39pt), s102:CausE-C (+6.60pt)
+  ml     combined-high   CausE-C×3  |  s100:CausE-C (+7.61pt), s101:CausE-C (+9.08pt), s102:CausE-C (+7.21pt)
+
+--- Seed variance (std of gain_pts across seeds; primary arms) ---
+  OPC         per-cell std: median 0.43 pt (range 0.37–0.48); pooled std across worlds 0.59 pt
+  CausE-C     per-cell std: median 0.58 pt (range 0.17–0.99); pooled std across worlds 1.06 pt
+
+--- Paired OPC − CausE-C (gain pts; + ⇒ OPC better) ---
+  anime  combined-high   -0.3±0.3   [-0.01, -0.66, -0.14]
+  ml     combined-high   -1.0±0.5   [-0.79, -1.58, -0.63]
+
+==============================================================================
+OVERVIEW
+==============================================================================
+S1 linear: CausE-C wins 8/18, BLOB wins 6/18, OPC wins 4/18
+S2 free: CausE-C wins 6/6
+S3 mlp64: CausE-C wins 6/6

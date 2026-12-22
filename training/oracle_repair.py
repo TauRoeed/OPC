@@ -54,8 +54,18 @@ DEFAULT_BATCH_USERS = 2048
 
 def true_q_rows(dataset: dict, users: torch.Tensor, clean_items: torch.Tensor) -> torch.Tensor:
     """q(u, a) for the given users and every item, float32 on the items' device: the simulator's click model
-    sigmoid(scale * x_u . a + offset) on the clean vectors (``SyntheticBanditEnv.reward_prob_block``)."""
+    on the clean vectors (``env.reward_prob_block`` / residual-aware ``env.q_block_torch``).
+
+    Prefers ``dataset['q_x_a']`` when present (filled by ``ensure_exact_env_q_cache``) so residual worlds
+    do not recompute phi on the CPU every oracle step.
+    """
+    cache = dataset.get("q_x_a")
+    if cache is not None:
+        idx = users.detach().cpu().numpy() if users.device.type != "cpu" else users.numpy()
+        return torch.as_tensor(np.asarray(cache)[idx], dtype=torch.float32, device=clean_items.device)
     env = dataset["env"]
+    if getattr(env, "residual_active", False) or type(env).__name__ == "ResidualBanditEnv":
+        return env.q_block_torch(users, device=clean_items.device)
     x = torch.as_tensor(np.asarray(env.emb_x)[users.cpu().numpy()], dtype=torch.float32, device=clean_items.device)
     return torch.sigmoid(float(env.scale) * (x @ clean_items.T) + float(env.offset))
 
@@ -129,14 +139,24 @@ def exact_values(dataset: dict, model: CFModel) -> dict:
 
 def logger_values(dataset: dict) -> dict:
     """The logger's own exact values (its biased vectors at its temperature) and the ceiling (each user's truly
-    best item: the greedy value of the clean ranking)."""
+    best item: the greedy value of the clean ranking).
+
+    With ``candidate_idx``, greedy/softmax/ceiling are restricted to each user's candidate set.
+    """
     x, a = dataset["our_x"], dataset["our_a"]
     env, prior = dataset["env"], _normalized_prior(dataset)
     ceiling = 0.0
     items = np.asarray(env.emb_a)
+    cand = dataset.get("candidate_idx")
     for u0 in range(0, int(dataset["n_users"]), 4096):
         users = np.arange(u0, min(u0 + 4096, int(dataset["n_users"])))
-        ceiling += float(np.dot(prior[users], env.reward_prob_block(users, 0, items.shape[0]).max(axis=1)))
+        q = env.reward_prob_block(users, 0, items.shape[0])
+        if cand is None:
+            ceiling += float(np.dot(prior[users], q.max(axis=1)))
+        else:
+            from utils.candidate_sets import masked_row_argmax
+            best = masked_row_argmax(q, np.asarray(cand[users], dtype=np.int64))
+            ceiling += float(np.dot(prior[users], q[np.arange(len(users)), best]))
     return {"value": float(np.asarray(_policy_reward_from_embeddings(dataset, x, a)).reshape(-1)[0]),
             "greedy": float(_policy_greedy_reward_from_embeddings(dataset, x, a)), "ceiling": ceiling}
 

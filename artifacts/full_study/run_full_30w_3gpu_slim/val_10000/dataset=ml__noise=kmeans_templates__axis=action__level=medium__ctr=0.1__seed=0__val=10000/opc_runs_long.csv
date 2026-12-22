@@ -1,0 +1,9 @@
+dataset,method,train_size,run,is_winning_run,policy_rewards,ipw,reg_dm,conv_dm,conv_dr,conv_sndr,ipw_var,reg_dm_var,conv_dm_var,conv_dr_var,conv_sndr_var,action_diff_to_real,action_delta,context_diff_to_real,context_delta,val_size,selection_val_score,policy_loss,ctr,initial_reward,policy_rewards_pct_vs_initial,policy_rewards_pct_vs_ctr,ipw_pct_err_vs_truth,reg_dm_pct_err_vs_truth,conv_dm_pct_err_vs_truth,conv_dr_pct_err_vs_truth,conv_sndr_pct_err_vs_truth,weights_gini,weights_ess,weights_max_wi,weights_min_wi,actual_reward_selected
+ml,opc,5000,0,True,,,,,,,,,,,,,,,,10000.0,0.08832160865108991,kl,0.1,0.09628560587502755,,,,,,,,0.0,5000.0,1.0,1.0,0.09628560587502755
+ml,opc,25000,0,True,,,,,,,,,,,,,,,,10000.0,0.09163778014828164,kl,0.1,0.09628560587502755,,,,,,,,0.0,25000.0,1.0,1.0,0.09628560587502755
+ml,opc,100000,0,True,,,,,,,,,,,,,,,,10000.0,0.09360872259700323,kl,0.1,0.09628560587502755,,,,,,,,0.0,100000.0,1.0,1.0,0.09628560587502755
+ml,opc,50000,0,True,,,,,,,,,,,,,,,,10000.0,0.09490019980375432,kl,0.1,0.09628560587502755,,,,,,,,0.0,50000.0,1.0,1.0,0.09628560587502755
+ml,opc,5000,0,True,,,,,,,,,,,,,,,,10000.0,0.0880098126683341,kl,0.1,0.09628560587502755,,,,,,,,0.0,5000.0,1.0,1.0,0.09628560587502755
+ml,opc,25000,0,True,,,,,,,,,,,,,,,,10000.0,0.08903333992934208,kl,0.1,0.09628560587502755,,,,,,,,0.0,25000.0,1.0,1.0,0.09628560587502755
+ml,opc,50000,0,True,,,,,,,,,,,,,,,,10000.0,0.09167180996195314,kl,0.1,0.09628560587502755,,,,,,,,0.0,50000.0,1.0,1.0,0.09628560587502755
+ml,opc,100000,0,True,,,,,,,,,,,,,,,,10000.0,0.09368502154136772,kl,0.1,0.09628560587502755,,,,,,,,0.0,100000.0,1.0,1.0,0.09628560587502755

@@ -1,0 +1,18 @@
+{
+  "args": {
+    "seed": 300,
+    "gammas": [
+      0.0,
+      2.0
+    ],
+    "n_train": [
+      2000
+    ],
+    "n_val": 2000,
+    "epochs": 40,
+    "lr": 0.002,
+    "batch_size": 1024,
+    "quick": true,
+    "device": "cpu"
+  }
+}

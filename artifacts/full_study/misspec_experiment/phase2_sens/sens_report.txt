@@ -1,0 +1,9 @@
+Phase-2 sensitivities (seeds 300-304)
+Primary DiD (same seeds): +1.32 pt  signs 5/5
+Harmonic DiD:             +1.84 pt  CI [+0.42, +3.25]  signs 5/5
+
+Levels at γ* (greedy CTR %):
+  primary OPC +18.39   NLL +17.93
+  harmonic OPC +19.72  NLL +17.93
+  oracle OPC +nan   vs NLL +nan
+  IPS OPC +17.45      vs NLL -0.48

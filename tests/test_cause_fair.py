@@ -111,6 +111,49 @@ def test_capacity_matched_trials_trained_together_equal_separate_runs():
         assert not torch.equal(s.treatment_map.delta, torch.zeros_like(s.treatment_map.delta))  # it trained
 
 
+def _mlp_model(x, a, seed, hidden=4):
+    state = torch.random.get_rng_state()
+    torch.manual_seed(seed)
+    model = CausELinModel(x, a, transform="linear+mlp", hidden=hidden)
+    torch.random.set_rng_state(state)
+    return model
+
+
+def test_linear_plus_mlp_starts_at_the_source_and_penalizes_the_mlp():
+    x, a = _source()
+    m = _mlp_model(x, a, 0)
+    with torch.no_grad():
+        assert torch.allclose(m.user_map(m.X), m.X)
+        assert torch.allclose(m.control_map(m.A), m.A)
+        assert torch.allclose(m.treatment_map(m.A), m.A)
+    assert float(m.l2().detach()) > 0.0  # the MLP's first layer is not zero; L2 still pulls toward the identity
+
+
+def test_linear_plus_mlp_trials_trained_together_equal_separate_runs():
+    x, a = _source()
+    layout = CausELayout("prod", len(a))
+    users, actions, treated, labels = _data(len(x), len(a))
+    rows = layout.train_rows(actions, treated)
+    configs = [(0.5, 0.0, 1.0), (0.2, 1e-4, 0.1), (0.05, 0.0, 10.0)]
+    singles = []
+    for i, (lr, l2, cf) in enumerate(configs):
+        m = _mlp_model(x, a, 10 + i)
+        fit_cause(m, users, rows, labels, epochs=2, batch_size=64, lr=lr, l2_pen=l2, cf_pen=cf, seed=7)
+        singles.append(m)
+    batch = [_mlp_model(x, a, 10 + i) for i in range(len(configs))]
+    info = fit_cause_batch(batch, users, rows, labels, epochs=2, batch_size=64, lrs=[c[0] for c in configs],
+                           l2_pens=[c[1] for c in configs], cf_pens=[c[2] for c in configs], order_seed=7)
+    assert info["finite"].all()
+    fresh = _mlp_model(x, a, 10)
+    moved = False
+    for s, b in zip(singles, batch):
+        for ps, pb in zip(s.parameters(), b.parameters()):
+            torch.testing.assert_close(pb, ps, rtol=1e-5, atol=1e-6)
+        for ps, pf in zip(s.parameters(), fresh.parameters()):
+            moved = moved or not torch.allclose(ps, pf)
+    assert moved
+
+
 @pytest.fixture(scope="module")
 def fair_runs(tmp_path_factory):
     from test_reproducibility import _toy_embeddings

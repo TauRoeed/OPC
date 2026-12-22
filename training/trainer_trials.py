@@ -119,6 +119,7 @@ from utils.simulation_utils import (
 
 from models.models import (
     LinearCFModel,
+    BlobClassCFModel,
     CFModel,
     MLPRewardModel,
     POLICY_TRANSFORMS,
@@ -130,6 +131,8 @@ from models.models import (
 
 from training.training_utils import (
     train,
+    train_hybrid_seq,
+    train_hybrid_seq_adapt,
 )
 
 from models.custom_losses import (
@@ -139,6 +142,7 @@ from models.custom_losses import (
     IPWPolicyLoss,
     KLCRMPolicyLoss,
     KLPolicyLoss,
+    LoggedNLLPolicyLoss,
     NaiveRewardPolicyLoss,
     SNDRPolicyLoss,
     uses_importance_weighting,
@@ -148,7 +152,7 @@ from training.metrics_utils import (
     enrich_trial_pct_fields,
 )
 
-VALID_POLICY_LOSSES = ("kl_crm", "kl", "ipw", "sndr", "dr", "crm", "naive", "dm")
+VALID_POLICY_LOSSES = ("kl_crm", "kl", "ipw", "sndr", "dr", "crm", "naive", "dm", "nll")
 # Scale of the correction in the sndr / kl losses: per minibatch ('batch', the form used through
 # 63a3cc1, whose objective depends on the Optuna-searched batch size), the full-data mean weight
 # ('global', refreshed every epoch, no gradient through it), or 'exact' (sndr with the direct gradient
@@ -205,7 +209,7 @@ POST_TEMPER_GRID = (0.25, 0.5, 0.71, 1.0, 1.41, 2.0, 2.83, 4.0, 5.66, 8.0, 16.0)
 # run_full_study.STUDY_TRAIN_WEIGHTS (harmonic:0.1, since f5cade9 (2026-09-27)); selection keeps clip:10 everywhere.
 DEFAULT_TRAIN_WEIGHTS = "shrink:100"
 DEFAULT_SELECT_WEIGHTS = "clip:10"
-VALID_OPTUNA_SELECTION = ("ci_low", "r_hat", "actual_reward")
+VALID_OPTUNA_SELECTION = ("ci_low", "r_hat", "actual_reward", "val_nll")
 VALID_REWARD_MODELS = ("regression", "logging_score", "oracle")
 
 
@@ -216,8 +220,12 @@ def _optuna_selection_value(
     se: float,
     n: int,
     actual_reward: float,
+    val_nll: float | None = None,
 ) -> float:
-    """Scalar Optuna maximizes. Default ``ci_low`` is DR/naive mean − t·SE."""
+    """Scalar Optuna maximizes. Default ``ci_low`` is DR/naive mean − t·SE.
+
+    ``val_nll`` selection maximizes ``-val_nll`` (lower validation NLL wins).
+    """
     name = str(selection_metric).lower()
     if name not in VALID_OPTUNA_SELECTION:
         raise ValueError(
@@ -227,6 +235,10 @@ def _optuna_selection_value(
         return float(r_hat)
     if name == "actual_reward":
         return float(actual_reward)
+    if name == "val_nll":
+        if val_nll is None or not np.isfinite(float(val_nll)):
+            raise ValueError("optuna_selection='val_nll' needs a finite val_nll")
+        return -float(val_nll)
     tcrit = float(student_t.ppf(0.975, max(n, 2) - 1))
     return float(r_hat) - tcrit * float(se)
 
@@ -482,6 +494,8 @@ def _policy_loss_from_name(
         )
     if name == "dm":
         return DMPolicyLoss(use_log_trick=use_log_trick, propensity_mode=propensity_mode)
+    if name == "nll":
+        return LoggedNLLPolicyLoss(use_log_trick=use_log_trick, propensity_mode=propensity_mode)
     if name == "dr":
         return DRPolicyLoss(use_log_trick=use_log_trick, propensity_mode=propensity_mode, weights=train_weights)
     if name == "sndr":
@@ -652,7 +666,12 @@ class LazyRegressionSplitCache:
     Logged train/val splits built on first access per key.
 
     Shared by OPC and no-propensity in the same process so each simulation runs
-  once per (train_size, run) without pre-allocating every split up front.
+    once per (train_size, run) without pre-allocating every split up front.
+
+    With ``nested_train_prefixes=True`` (scaling laws): one pool per condition of
+    size ``reg + N_max + val``; fixed reg and val partitions; train@N = prefix of
+    a single shuffled train slice. Simulation RNG does **not** fold ``train_size``.
+    Legacy mode (default) keeps independent sims per N via ``_split_seed_for_condition``.
     """
 
     def __init__(
@@ -666,6 +685,7 @@ class LazyRegressionSplitCache:
         val_max=None,
         condition_seed: int = 0,
         regression_size: int = 50_000,
+        nested_train_prefixes: bool = False,
     ):
         self._dataset = dataset
         self._our_x_orig = dataset["our_x"]
@@ -677,7 +697,9 @@ class LazyRegressionSplitCache:
         self._val_max = val_max
         self._condition_seed = int(condition_seed)
         self._regression_size = int(regression_size)
+        self._nested = bool(nested_train_prefixes)
         self._built: dict = {}
+        self._nested_pool: dict | None = None
 
     def _all_keys(self):
         keys = {(0, 0)}
@@ -700,8 +722,123 @@ class LazyRegressionSplitCache:
             self._built[k] = self._build_one(k)
         return self._built[k]
 
+    def _nested_val_size(self) -> int:
+        n_ref = max(self._train_sizes) if self._train_sizes else 10_000
+        return resolve_validation_size(
+            n_ref,
+            val_size=self._val_size,
+            val_frac=self._val_frac,
+            val_min=self._val_min,
+            val_max=self._val_max,
+        )
+
+    def _ensure_nested_pool(self) -> dict:
+        if self._nested_pool is not None:
+            return self._nested_pool
+        if not self._train_sizes:
+            raise ValueError("nested_train_prefixes requires non-empty train_sizes")
+        n_max = int(max(self._train_sizes))
+        v = self._nested_val_size()
+        reg_size = int(self._regression_size)
+        # Seed independent of train_size (legacy folds train_size*1009 into the sim RNG).
+        split_seed = _split_seed_for_condition(self._condition_seed, 0, LOGGED_RUN_IDX)
+        total = reg_size + n_max + v
+        n_actions = int(self._dataset["n_actions"])
+        simulation_data = _simulate_from_embedding_policy(
+            self._dataset,
+            self._our_x_orig,
+            self._our_a_orig,
+            total,
+            random_state=int(split_seed),
+        )
+        reg_idx, train_pool_idx, val_idx = _random_partition_indices(
+            total,
+            (reg_size, n_max, v),
+            _partition_seed(split_seed),
+        )
+        self._nested_pool = {
+            "simulation_data": simulation_data,
+            "reg_idx": reg_idx,
+            "train_pool_idx": train_pool_idx,
+            "val_idx": val_idx,
+            "val_size": v,
+            "regression_size": reg_size,
+            "split_seed": int(split_seed),
+            "n_max": n_max,
+            "n_actions": n_actions,
+        }
+        return self._nested_pool
+
+    def _build_nested_bundle(self, train_size: int) -> dict:
+        pool = self._ensure_nested_pool()
+        n = int(train_size)
+        if n > int(pool["n_max"]):
+            raise ValueError(f"nested train_size {n} exceeds N_max={pool['n_max']}")
+        if n < 1:
+            raise ValueError(f"nested train_size must be >= 1, got {n}")
+        sim = pool["simulation_data"]
+        n_actions = int(pool["n_actions"])
+        train_idx = pool["train_pool_idx"][:n]
+        reg_data = get_train_data(
+            n_actions, int(pool["regression_size"]), sim, pool["reg_idx"], self._our_x_orig
+        )
+        train_data = get_train_data(
+            n_actions, n, sim, train_idx, self._our_x_orig
+        )
+        val_data = get_train_data(
+            n_actions, int(pool["val_size"]), sim, pool["val_idx"], self._our_x_orig
+        )
+        return {
+            "reg_data": reg_data,
+            "train_data": train_data,
+            "val_data": val_data,
+            "val_size": int(pool["val_size"]),
+            "regression_size": int(pool["regression_size"]),
+            "split_seed": int(pool["split_seed"]),
+            "random_partition": True,
+            "nested_train_prefixes": True,
+            "reg_idx": pool["reg_idx"],
+            "train_idx": train_idx,
+            "val_idx": pool["val_idx"],
+        }
+
+    def _build_nested_baseline(self) -> dict:
+        """Logging-policy baseline on the nested pool's fixed val (+ train prefix of size val)."""
+        pool = self._ensure_nested_pool()
+        v = int(pool["val_size"])
+        n_max = int(pool["n_max"])
+        n_actions = int(pool["n_actions"])
+        sim = pool["simulation_data"]
+        train_n = min(v, n_max)
+        train_idx = pool["train_pool_idx"][:train_n]
+        train_data = get_train_data(
+            n_actions, train_n, sim, train_idx, self._our_x_orig
+        )
+        val_data = get_train_data(
+            n_actions, v, sim, pool["val_idx"], self._our_x_orig
+        )
+        return {
+            "reg_data": None,
+            "train_data": train_data,
+            "val_data": val_data,
+            "val_size": v,
+            "split_seed": int(pool["split_seed"]),
+            "random_partition": True,
+            "nested_train_prefixes": True,
+            "train_idx": train_idx,
+            "val_idx": pool["val_idx"],
+        }
+
     def _build_one(self, key):
         train_size, run = key
+        if self._nested:
+            if key == (0, 0):
+                return self._build_nested_baseline()
+            if int(run) != int(LOGGED_RUN_IDX):
+                raise ValueError(
+                    f"nested_train_prefixes only supports run={LOGGED_RUN_IDX}, got {run}"
+                )
+            return self._build_nested_bundle(int(train_size))
         if key == (0, 0):
             base_train = min(self._train_sizes) if self._train_sizes else 10_000
             v_baseline = resolve_validation_size(
@@ -748,6 +885,7 @@ def build_regression_split_cache(
     val_max=None,
     condition_seed: int = 0,
     regression_size: int = 50_000,
+    nested_train_prefixes: bool = False,
 ):
     """
     Eagerly pre-draw all logged splits (high memory). Prefer ``LazyRegressionSplitCache``.
@@ -761,6 +899,7 @@ def build_regression_split_cache(
         val_max=val_max,
         condition_seed=condition_seed,
         regression_size=regression_size,
+        nested_train_prefixes=nested_train_prefixes,
     )
     return {k: lazy[k] for k in lazy.keys()}
 
@@ -793,6 +932,11 @@ class AnalyticRewardModel:
 
     @classmethod
     def from_env(cls, env, action_context: np.ndarray, *, kind: str) -> "AnalyticRewardModel":
+        if _env_residual_active(env):
+            raise NotImplementedError(
+                "AnalyticRewardModel.from_env does not support a nonzero residual gamma; "
+                "use EnvQRewardModel.from_env (reward_model=oracle/logging_score) or regression"
+            )
         return cls(action_context, scale=float(env.scale), offset=float(env.offset), kind=kind)
 
     def _link(self, dots: np.ndarray) -> np.ndarray:
@@ -817,6 +961,57 @@ class AnalyticRewardModel:
         a = self.action_context[int(action_start) : int(action_end)]
         q = self._link(context @ a.T)
         return q[:, :, None]
+
+    def predict(self, context: np.ndarray) -> np.ndarray:
+        return self.predict_user_action_block(context, 0, self.n_actions)
+
+
+def _env_residual_active(env) -> bool:
+    return bool(getattr(env, "residual_active", False) or (
+        getattr(env, "gamma", 0.0) not in (0, 0.0) and type(env).__name__ == "ResidualBanditEnv"
+    ))
+
+
+class EnvQRewardModel:
+    """q from ``env.reward_prob_block`` / ``reward_prob`` — correct under a residual truth.
+
+    ``user_context`` rows must be exact copies of the embedding table passed at construction
+    (clean ``emb_x`` for oracle, biased ``our_x`` is not used here: the env's q is on clean ids).
+    Lazy q_hat looks up the user index by row identity, then calls the env.
+    """
+
+    def __init__(self, env, user_emb: np.ndarray, *, kind: str = "oracle"):
+        self.env = env
+        self.user_emb = np.asarray(user_emb, dtype=np.float32)
+        self.n_actions = int(np.asarray(env.emb_a).shape[0])
+        self.len_list = 1
+        self.kind = str(kind)
+        self._row_to_user = {self.user_emb[i].tobytes(): i for i in range(len(self.user_emb))}
+
+    @classmethod
+    def from_env(cls, env, *, kind: str = "oracle") -> "EnvQRewardModel":
+        return cls(env, np.asarray(env.emb_x, dtype=np.float32), kind=kind)
+
+    def _users_from_context(self, context: np.ndarray) -> np.ndarray:
+        context = np.asarray(context, dtype=np.float32)
+        try:
+            return np.asarray([self._row_to_user[context[i].tobytes()] for i in range(len(context))],
+                              dtype=np.int64)
+        except KeyError as e:
+            raise ValueError("context rows must match the env user embeddings used to build EnvQRewardModel") from e
+
+    def predict_pairs(self, context: np.ndarray, action: np.ndarray, pos: int = 0) -> np.ndarray:
+        _ = pos
+        users = self._users_from_context(context)
+        action = np.asarray(action, dtype=np.int64).reshape(-1)
+        if users.shape[0] != action.shape[0]:
+            raise ValueError("context and action must have same length")
+        return np.asarray(self.env.reward_prob(users, action), dtype=np.float32)
+
+    def predict_user_action_block(self, context: np.ndarray, action_start: int, action_end: int) -> np.ndarray:
+        users = self._users_from_context(context)
+        q = self.env.reward_prob_block(users, int(action_start), int(action_end))
+        return np.asarray(q, dtype=np.float32)[:, :, None]
 
     def predict(self, context: np.ndarray) -> np.ndarray:
         return self.predict_user_action_block(context, 0, self.n_actions)
@@ -890,14 +1085,23 @@ def fit_shared_regression_bundle(
         )
     else:  # oracle
         env = dataset["env"]
-        model = AnalyticRewardModel.from_env(env, np.asarray(env.emb_a, dtype=np.float32), kind="oracle")
-        user_context = np.asarray(env.emb_x, dtype=np.float32)
+        if _env_residual_active(env):
+            model = EnvQRewardModel.from_env(env, kind="oracle")
+            user_context = np.asarray(env.emb_x, dtype=np.float32)
+            print(
+                f"[RewardModel=oracle] residual env q* via reward_prob_block "
+                f"(gamma={getattr(env, 'gamma', 0):g}, sim-only)",
+                flush=True,
+            )
+        else:
+            model = AnalyticRewardModel.from_env(env, np.asarray(env.emb_a, dtype=np.float32), kind="oracle")
+            user_context = np.asarray(env.emb_x, dtype=np.float32)
+            print(
+                f"[RewardModel=oracle] env click model on clean vectors "
+                f"(scale={env.scale:.4g}, offset={env.offset:.4g}, sim-only)",
+                flush=True,
+            )
         sample_size = 0
-        print(
-            f"[RewardModel=oracle] env click model on clean vectors "
-            f"(scale={env.scale:.4g}, offset={env.offset:.4g}, sim-only)",
-            flush=True,
-        )
 
     eps = float(np.clip(q_error, 0.0, 1.0))
     if eps > 0.0:
@@ -1599,6 +1803,15 @@ def _device_qhat_block_fn(model, user_context, device):
             return None
         eps = float(model.eps)
         return lambda u, a0, a1: torch.clamp((1.0 - eps) * good(u, a0, a1) + eps * bad(u, a0, a1), 0.0, 1.0)
+    if isinstance(model, EnvQRewardModel):
+        env = model.env
+
+        def _env_block(u, a0, a1):
+            users = np.asarray(u, dtype=np.int64).reshape(-1)
+            q = env.reward_prob_block(users, int(a0), int(a1))
+            return torch.as_tensor(np.asarray(q, dtype=np.float32), device=device)
+
+        return _env_block
     if isinstance(model, AnalyticRewardModel):
         X = torch.tensor(np.asarray(user_context, dtype=np.float32), device=device)  # a copy: inputs may be read-only
         A = torch.tensor(np.asarray(model.action_context, dtype=np.float32), device=device)
@@ -2330,6 +2543,7 @@ def _policy_reward_from_embeddings(
         user_emb=user_emb,
         item_emb=item_emb,
         emb_dim=int(dataset["emb_dim"]),
+        candidate_idx=dataset.get("candidate_idx"),
         temperature=_policy_temperature(dataset),
         user_chunk=user_chunk,
         action_chunk=action_chunk,
@@ -3013,8 +3227,10 @@ def regression_trainer_trial(
     select_weights=None,
     log_select_weights=(),
     policy_transform: str = "linear",
+    transform_hidden: int = 64,
     select_estimator: str = "dr",
     learn_logit_scale: bool = False,
+    learn_click_bias: bool = False,
     temper_only: bool = False,
     size_regression_bundles: dict | None = None,
     size_crossfit: dict | None = None,
@@ -3024,9 +3240,18 @@ def regression_trainer_trial(
     seed_label: str | None = None,
     search_space: dict | None = None,
     policy_dir: str | None = None,
+    hybrid_nll_frac: float | None = None,
+    hybrid_adapt: dict | None = None,
 ):
     """
     OPC / no-propensity trainer with Optuna over CF hyperparameters.
+
+    ``hybrid_nll_frac``: if set in ``[0, 1]``, train logged NLL for that fraction of epochs, freeze
+    click bias, then continue with the first entry of ``policy_loss_types`` (typically ``dr``).
+    Forces ``learn_click_bias=True``. Selection is unchanged (usually DR-LB).
+
+    ``hybrid_adapt``: if set (e.g. ``{patience: 2, f_min: 0.25, f_max: 0.75}``), ignore fixed
+    ``hybrid_nll_frac`` and switch NLL→DR when val NLL plateaus (see ``train_hybrid_seq_adapt``).
 
     ``policy_dir``: also save each size's selected policy vectors there (training/policy_diagnostics.py).
 
@@ -3050,7 +3275,8 @@ def regression_trainer_trial(
 
     ``policy_transform``: how the policy corrects the biased vectors (``models.models.POLICY_TRANSFORMS``):
     ``linear`` (default; (I + D) x + b per side, starting at the identity), ``mlp`` (x + MLP(LN(x)),
-    the older transform) or ``linear+mlp``.
+    the older transform), ``linear+mlp``, or ``blob`` (BLOB score class: free M and per-item κ on
+    frozen logger vectors, ``BlobClassCFModel`` — not a per-side transform).
 
     ``select_estimator``: ``dr`` (default: the DR score with ``select_weights``) or ``dm`` (the
     reward model's value alone, all weights 0: the DM-only baseline's selection; needs
@@ -3113,6 +3339,27 @@ def regression_trainer_trial(
             f"reward_model must be one of {VALID_REWARD_MODELS}, got {reward_model!r}"
         )
     policy_loss_types = tuple(str(x).lower() for x in policy_loss_types)
+    if hybrid_adapt is not None and hybrid_nll_frac is not None:
+        raise ValueError("pass only one of hybrid_adapt / hybrid_nll_frac")
+    if hybrid_adapt is not None:
+        learn_click_bias = True
+        if temper_only:
+            raise ValueError("hybrid_adapt is incompatible with temper_only")
+        if any(n == "nll" for n in policy_loss_types):
+            raise ValueError(
+                "hybrid_adapt expects policy_loss_types for the DR phase (e.g. ('dr',)), not 'nll'"
+            )
+    if hybrid_nll_frac is not None:
+        hf = float(hybrid_nll_frac)
+        if not (0.0 <= hf <= 1.0) or hf != hf:
+            raise ValueError(f"hybrid_nll_frac must be in [0, 1], got {hybrid_nll_frac}")
+        learn_click_bias = True
+        if temper_only:
+            raise ValueError("hybrid_nll_frac is incompatible with temper_only")
+        if any(n == "nll" for n in policy_loss_types):
+            raise ValueError(
+                "hybrid_nll_frac expects policy_loss_types for the DR phase (e.g. ('dr',)), not 'nll'"
+            )
     for name in policy_loss_types:
         if name not in VALID_POLICY_LOSSES:
             raise ValueError(f"Unknown policy loss '{name}'")
@@ -3403,19 +3650,55 @@ def regression_trainer_trial(
             trial_scores_all = shared_scores_all_t
 
             # Initialize CF model
-            trial_model = CFModel(
-                n_users,
-                n_actions,
-                emb_dim,
-                initial_user_embeddings=T(cf_x_orig),
-                initial_actions_embeddings=T(cf_a_orig),
-                user_transform=None if temper_only else make_policy_transform(policy_transform, emb_dim),
-                action_transform=None if temper_only else make_policy_transform(policy_transform, emb_dim),
-                temperature=_policy_temperature(dataset),
-                logit_scale=logit_scale,
-                learn_logit_scale=bool(learn_logit_scale) and not temper_only,
-                **cf_popularity,
-            ).to(device)
+            click_b0 = 0.0
+            if bool(learn_click_bias) and not temper_only:
+                rate = float(np.clip(np.mean(train_data["r"]), 1e-4, 1.0 - 1e-4))
+                click_b0 = float(np.log(rate / (1.0 - rate)))
+            pt = str(policy_transform).lower()
+            if temper_only:
+                # fixed scale from the search (not a learned Parameter); no transforms
+                trial_model = CFModel(
+                    n_users, n_actions, emb_dim,
+                    initial_user_embeddings=T(cf_x_orig),
+                    initial_actions_embeddings=T(cf_a_orig),
+                    user_transform=None, action_transform=None,
+                    temperature=_policy_temperature(dataset),
+                    logit_scale=logit_scale,
+                    learn_logit_scale=False,
+                    learn_click_bias=False, click_bias=0.0,
+                    **cf_popularity,
+                ).to(device)
+            elif pt == "blob":
+                if cf_popularity:
+                    raise ValueError(
+                        "policy_transform=blob uses per-item κ; item_popularity is not supported"
+                    )
+                trial_model = BlobClassCFModel(
+                    n_users, n_actions, emb_dim,
+                    initial_user_embeddings=T(cf_x_orig),
+                    initial_actions_embeddings=T(cf_a_orig),
+                    temperature=_policy_temperature(dataset),
+                    logit_scale=logit_scale,
+                    learn_logit_scale=bool(learn_logit_scale),
+                    learn_click_bias=bool(learn_click_bias),
+                    click_bias=click_b0,
+                ).to(device)
+            else:
+                trial_model = CFModel(
+                    n_users, n_actions, emb_dim,
+                    initial_user_embeddings=T(cf_x_orig),
+                    initial_actions_embeddings=T(cf_a_orig),
+                    user_transform=make_policy_transform(
+                        policy_transform, emb_dim, hidden=transform_hidden),
+                    action_transform=make_policy_transform(
+                        policy_transform, emb_dim, hidden=transform_hidden),
+                    temperature=_policy_temperature(dataset),
+                    logit_scale=logit_scale,
+                    learn_logit_scale=bool(learn_logit_scale),
+                    learn_click_bias=bool(learn_click_bias),
+                    click_bias=click_b0,
+                    **cf_popularity,
+                ).to(device)
 
             final_train_loader = DataLoader(
                 cf_dataset,
@@ -3441,17 +3724,76 @@ def regression_trainer_trial(
             )
             if not temper_only:
                 try:
-                    train(
-                        trial_model,
-                        final_train_loader,
-                        train_scores_t,
-                        criterion=criterion,
-                        num_epochs=epochs,
-                        lr=lr,
-                        lr_decay=lr_decay,
-                        device=str(device),
-                        weight_decay=weight_decay,
-                    )
+                    if hybrid_adapt is not None or hybrid_nll_frac is not None:
+                        criterion_nll = _policy_loss_from_name(
+                            "nll",
+                            use_log_trick=trial_use_log_trick,
+                            propensity_mode=propensity_mode,
+                            train_weights=train_spec,
+                            sn_scope=sn_scope,
+                        )
+                        if hybrid_adapt is not None:
+                            u_val = torch.as_tensor(np.asarray(val_data["x_idx"], dtype=np.int64), device=device)
+                            a_val = torch.as_tensor(np.asarray(val_data["a"], dtype=np.int64), device=device)
+                            y_val = torch.as_tensor(np.asarray(val_data["r"], dtype=np.float32), device=device)
+
+                            @torch.no_grad()
+                            def _val_nll_fn(_model=trial_model, _u=u_val, _a=a_val, _y=y_val):
+                                was = _model.training
+                                _model.eval()
+                                try:
+                                    z_all = _model.click_logits(_u)
+                                    z = z_all[torch.arange(len(_a), device=_u.device), _a]
+                                    return float(torch.nn.functional.binary_cross_entropy_with_logits(z, _y).item())
+                                finally:
+                                    _model.train(was)
+
+                            ha = dict(hybrid_adapt)
+                            _, realized_f = train_hybrid_seq_adapt(
+                                trial_model,
+                                final_train_loader,
+                                train_scores_t,
+                                criterion_nll=criterion_nll,
+                                criterion_dr=criterion,
+                                val_nll_fn=_val_nll_fn,
+                                num_epochs=epochs,
+                                patience=int(ha.get("patience", 2)),
+                                f_min=float(ha.get("f_min", 0.25)),
+                                f_max=float(ha.get("f_max", 0.75)),
+                                lr=lr,
+                                lr_decay=lr_decay,
+                                device=str(device),
+                                weight_decay=weight_decay,
+                            )
+                            trial.set_user_attr("hybrid_nll_frac", float(realized_f))
+                            trial.set_user_attr("hybrid_adapt", True)
+                        else:
+                            train_hybrid_seq(
+                                trial_model,
+                                final_train_loader,
+                                train_scores_t,
+                                criterion_nll=criterion_nll,
+                                criterion_dr=criterion,
+                                num_epochs=epochs,
+                                nll_frac=float(hybrid_nll_frac),
+                                lr=lr,
+                                lr_decay=lr_decay,
+                                device=str(device),
+                                weight_decay=weight_decay,
+                            )
+                            trial.set_user_attr("hybrid_nll_frac", float(hybrid_nll_frac))
+                    else:
+                        train(
+                            trial_model,
+                            final_train_loader,
+                            train_scores_t,
+                            criterion=criterion,
+                            num_epochs=epochs,
+                            lr=lr,
+                            lr_decay=lr_decay,
+                            device=str(device),
+                            weight_decay=weight_decay,
+                        )
                 except RuntimeError as e:  # a non-finite gradient (clip_grad_norm_ refuses it before the step):
                     if "non-finite" not in str(e):  # the trial keeps its last finite parameters, flagged
                         raise
@@ -3466,7 +3808,7 @@ def regression_trainer_trial(
                 trial_x.detach().cpu().numpy(),
                 trial_a.detach().cpu().numpy(),
             )
-            if post_temper and not temper_only:  # choose the sharpness on validation, after training
+            if post_temper and not temper_only and optuna_selection != "val_nll":
                 trial_x, post_scale = _post_temper(val_data, trial_x, trial_a, trial_scores_all, dataset,
                                                    propensity_mode=propensity_mode, weights=score_weights,
                                                    selection="r_hat" if optuna_selection == "r_hat" else "ci_low")
@@ -3481,6 +3823,16 @@ def regression_trainer_trial(
             )
             # the greedy (exploitation) part's true value, for reference: comparisons without sharpening
             trial.set_user_attr("actual_reward_greedy", _policy_greedy_reward_from_embeddings(dataset, trial_x, trial_a))
+            val_nll = float("nan")
+            if optuna_selection == "val_nll" or "nll" in policy_loss_types:
+                with torch.no_grad():
+                    u = torch.as_tensor(np.asarray(val_data["x_idx"], dtype=np.int64), device=device)
+                    a = torch.as_tensor(np.asarray(val_data["a"], dtype=np.int64), device=device)
+                    y = torch.as_tensor(np.asarray(val_data["r"], dtype=np.float32), device=device)
+                    z_all = trial_model.click_logits(u)
+                    z = z_all[torch.arange(len(a), device=device), a]
+                    val_nll = float(torch.nn.functional.binary_cross_entropy_with_logits(z, y).item())
+                trial.set_user_attr("val_nll", val_nll)
             val_diag = {}
             dr_vec, ess_val, ess_raw = _split_dr_vec_and_ess(
                 val_data,
@@ -3513,6 +3865,7 @@ def regression_trainer_trial(
                 se=err,
                 n=n,
                 actual_reward=float(r),
+                val_nll=None if not np.isfinite(val_nll) else val_nll,
             )
 
             trial.set_user_attr("all_values", [r_hat, err, value])
@@ -3746,6 +4099,7 @@ def no_propensity_trainer_trial(
     seed: int = 0,
     select_weights=None,
     policy_transform: str = "linear",
+    transform_hidden: int = 64,
     learn_logit_scale: bool = False,
     size_regression_bundles: dict | None = None,
     log_select_weights=(),
@@ -3793,6 +4147,7 @@ def no_propensity_trainer_trial(
         seed=seed,
         select_weights=select_weights,  # post-hoc estimates only; no-prop has no weights
         policy_transform=policy_transform,
+        transform_hidden=transform_hidden,
         learn_logit_scale=learn_logit_scale,
         size_regression_bundles=size_regression_bundles,
         log_select_weights=log_select_weights,  # DR re-selection scores, logged only (the 2 x 2 design)

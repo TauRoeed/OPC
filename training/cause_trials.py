@@ -73,11 +73,14 @@ CAUSE_DEFAULTS = {"rhos": list(CAUSE_RHOS), "variants": list(CAUSE_VARIANTS), "d
                   "optimizer": "momentum_decay", "tie": "one_way", "batch_size": 512, "n_trials": None, "device": "auto",
                   "family": "native", "lr_range": list(CAUSE_LR_RANGE), "epochs": list(CAUSE_EPOCHS),
                   "l2": list(CAUSE_L2), "cf": list(CAUSE_CF_PEN), "ties": None, "bias_inits": None, "temper": False,
-                  "temper_trials": "selected"}
+                  "temper_trials": "selected",
+                  # Phase-2b sequential DR fine-tune (training/ref_dr_finetune.py); off by default
+                  "dr_finetune": False, "dr_finetune_frac": 0.5, "dr_finetune_lr_scale": 1.0}
 
 
-def cause_method_label(prediction: str, rho: float, family: str = "native") -> str:
-    return f"{FAMILY_LABEL[family]}_{prediction}_r{int(round(float(rho) * 1000)):03d}"
+def cause_method_label(prediction: str, rho: float, family: str = "native", *, dr_finetune: bool = False) -> str:
+    base = f"{FAMILY_LABEL[family]}_{prediction}_r{int(round(float(rho) * 1000)):03d}"
+    return f"{base}_drft" if dr_finetune else base
 
 
 def add_cause_arguments(parser) -> None:
@@ -116,6 +119,13 @@ def add_cause_arguments(parser) -> None:
                    help="With --cause-temper: search the scale for each prediction's selected trial only (default; the "
                         "selection does not depend on it) or for every trial (the tuning stage's diagnostics). Every "
                         "trial gets the DR estimate of its greedy policy either way.")
+    g.add_argument("--cause-dr-finetune", action="store_true",
+                   help="After native CausE fit, fine-tune ranking vectors with raw DR and select by val DR-LB "
+                        "(labels get _drft; see PROTOCOL_DRAFT_cause_blob_drft.md).")
+    g.add_argument("--cause-dr-finetune-frac", type=float, default=0.5,
+                   help="Fine-tune epochs = max(1, round(frac * native epochs)) (default 0.5).")
+    g.add_argument("--cause-dr-finetune-lr-scale", type=float, default=1.0,
+                   help="Multiply the trial's native lr for the DR fine-tune Adam (default 1).")
 
 
 def cause_options_from_args(args) -> dict:
@@ -126,7 +136,22 @@ def cause_options_from_args(args) -> dict:
             "epochs": [int(x) for x in args.cause_epochs], "l2": [float(x) for x in args.cause_l2],
             "cf": [float(x) for x in args.cause_cf], "ties": None if args.cause_ties is None else list(args.cause_ties),
             "bias_inits": None if args.cause_bias_inits is None else list(args.cause_bias_inits),
-            "temper": bool(args.cause_temper), "temper_trials": str(args.cause_temper_trials)}
+            "temper": bool(args.cause_temper), "temper_trials": str(args.cause_temper_trials),
+            "dr_finetune": bool(getattr(args, "cause_dr_finetune", False)),
+            "dr_finetune_frac": float(getattr(args, "cause_dr_finetune_frac", 0.5)),
+            "dr_finetune_lr_scale": float(getattr(args, "cause_dr_finetune_lr_scale", 1.0)),
+            **_cause_transform_options(args)}
+
+
+def _cause_transform_options(args) -> dict:
+    """The study's policy class, used by CausE-cap so it trains the same maps as OPC. Omitted for the linear
+    default, so older linear runs keep their config hash."""
+    if str(getattr(args, "cause_family", "native")) != "cap":
+        return {}
+    kind = str(getattr(args, "policy_transform", "linear")).lower()
+    if kind == "linear":
+        return {}
+    return {"transform": kind, "hidden": int(getattr(args, "mlp_hidden", 64))}
 
 
 def _exact_values(dataset: dict, model: CausEModel, rows: np.ndarray) -> tuple[float, float]:
@@ -149,7 +174,7 @@ def click_offset(model) -> np.ndarray:
 def _diagnostics(model, layout: CausELayout, source: tuple | None = None) -> dict:
     """alpha and representation diagnostics; for warm starts also how far the vectors moved from the source."""
     if isinstance(model, CausELinModel):
-        norm = lambda m: float(torch.cat([m.delta.reshape(-1), m.bias]).norm())
+        norm = lambda m: float(torch.cat([p.detach().reshape(-1) for p in m.parameters()]).norm())
         a = model.A
         gap = (model.treatment_map(a) - model.control_map(a)).abs().sum(dim=1).mean()
         return {"alpha": float(model.alpha), "map_norm_user": norm(model.user_map),
@@ -273,6 +298,12 @@ def cause_trainer_trial(
     family = str(opts["family"])
     if family not in CAUSE_FAMILIES:
         raise ValueError(f"family must be one of {CAUSE_FAMILIES}, got {family!r}")
+    dr_finetune = bool(opts.get("dr_finetune"))
+    ft_frac = float(opts.get("dr_finetune_frac", 0.5))
+    ft_lr_scale = float(opts.get("dr_finetune_lr_scale", 1.0))
+    if dr_finetune:
+        # q_hat + DR-LB required for fine-tune selection
+        opts = {**opts, "temper": True}
     n_trials = int(opts["n_trials"] or n_trials)
     ties = list(opts["ties"]) if opts.get("ties") else None
     searched_tie = ties is not None and len(ties) > 1
@@ -335,7 +366,13 @@ def cause_trainer_trial(
                 def evaluate(model, rec):
                     """Validation metrics and exact true values of every prediction of a trained trial; with
                     tempering, the DR estimate of its greedy policy, and the scale search for every trial
-                    (``temper_trials='all'``) or, after the search, for the selected trial only."""
+                    (``temper_trials='all'``) or, after the search, for the selected trial only.
+
+                    With ``dr_finetune``, ranking vectors of each prediction are raw-DR fine-tuned on CausE's
+                    own N rows before metrics / DR-LB selection (labels ``*_drft``)."""
+                    from training.ref_dr_finetune import dr_finetune_vectors, split_ft_epochs
+
+                    ft_data = _merged_rows(budget) if dr_finetune else None
                     for p in preds:
                         extra = {}
                         if rec["finite"]:
@@ -343,17 +380,39 @@ def cause_trainer_trial(
                             m = prediction_metrics(z, val_labels)
                             m["nll"] = m["nll"] if np.isfinite(m["nll"]) else DIVERGED_NLL
                             v_soft, v_greedy = _exact_values(dataset, model, pred_rows[p])
+                            ux, ia = model.policy_vectors(pred_rows[p])
+                            offset = click_offset(model)
+                            if dr_finetune and lookup is not None and m["nll"] < DIVERGED_NLL:
+                                rec[f"{p}_value_greedy_pre_ft"] = float(v_greedy)
+                                rec[f"{p}_value_pre_ft"] = float(v_soft)
+                                ft_epochs = split_ft_epochs(int(rec["epochs"]), ft_frac)
+                                ux, ia, ft_info = dr_finetune_vectors(
+                                    ux, ia, train_data=ft_data, scores_all=lookup,
+                                    epochs=ft_epochs, lr=float(rec["lr"]) * ft_lr_scale,
+                                    device=device, batch_size=int(opts["batch_size"]),
+                                )
+                                rec[f"{p}_ft_epochs"] = int(ft_info["ft_epochs"])
+                                rec[f"{p}_ft_finite"] = bool(ft_info["ft_finite"])
+                                pol = SimpleNamespace(user_emb=ux, item_emb=ia, temperature=1.0, action_chunk=8192)
+                                v_soft = float(calc_reward(dataset, pol))
+                                v_greedy = float(calc_greedy_reward(dataset, ux, ia))
+                                # click NLL of the pre-FT CausE head is kept for diagnostics; selection uses DR-LB
                             if lookup is not None:
-                                ux, ia = model.policy_vectors(pred_rows[p])
-                                if temper_all:
+                                if temper_all and not dr_finetune:
                                     extra = _tempered(dataset, val, ux, ia, lookup)
                                 else:
                                     g_hat, g_low = _greedy_dr(val, ux, ia, lookup)
                                     extra = {k: np.nan for k in TEMPER_FIELDS} | {"val_dr_greedy": g_hat,
                                                                                   "val_dr_greedy_low": g_low}
-                                    key = (float(m["nll"]), int(rec["trial"]))
-                                    if m["nll"] < DIVERGED_NLL and (p not in selected_vectors or key < selected_vectors[p][0]):
-                                        selected_vectors[p] = (key, (ux, ia), click_offset(model))
+                                    if dr_finetune:
+                                        # maximize DR-LB: store negated low as sort key
+                                        key = (-float(g_low), int(rec["trial"]))
+                                        ok = bool(np.isfinite(g_low))
+                                    else:
+                                        key = (float(m["nll"]), int(rec["trial"]))
+                                        ok = m["nll"] < DIVERGED_NLL
+                                    if ok and (p not in selected_vectors or key < selected_vectors[p][0]):
+                                        selected_vectors[p] = (key, (ux, ia), offset)
                         else:
                             m = {"nll": DIVERGED_NLL, "mse": np.nan, "auc": np.nan}
                             v_soft = v_greedy = np.nan
@@ -369,7 +428,15 @@ def cause_trainer_trial(
                 def new_model(number, bias_init="zero"):
                     trial_seed = derive_seed(seed, *labels_seed, "trial", number)
                     if family == "cap":
-                        model = CausELinModel(*source)
+                        kind = str(opts.get("transform", "linear"))
+                        hidden = int(opts.get("hidden", 64))
+                        # the MLP's first layer is random; seed it per trial and restore the RNG
+                        if kind != "linear":
+                            cpu_state = torch.random.get_rng_state()
+                            torch.manual_seed(derive_seed(trial_seed, "map"))
+                        model = CausELinModel(*source, transform=kind, hidden=hidden)
+                        if kind != "linear":
+                            torch.random.set_rng_state(cpu_state)
                     else:
                         gen = torch.Generator().manual_seed(derive_seed(trial_seed, "init"))
                         model = CausEModel.for_layout(layout, n_users, int(opts["dim"]), generator=gen)
@@ -458,10 +525,17 @@ def cause_trainer_trial(
                       f"{time.time() - t_study:.0f}s; finite {int(trials_df['finite'].sum())}; best {preds[0]} val NLL "
                       f"{trials_df[f'{preds[0]}_val_nll'].min():.4f}", flush=True)
                 for p in preds:
-                    label = cause_method_label(p, rho, family)
-                    finite = trials_df[trials_df[f"{p}_val_nll"] < DIVERGED_NLL]
-                    best = finite.loc[finite[f"{p}_val_nll"].idxmin()] if len(finite) else trials_df.iloc[0]
-                    if lookup is not None and not temper_all and len(finite):
+                    label = cause_method_label(p, rho, family, dr_finetune=dr_finetune)
+                    if dr_finetune:
+                        finite = trials_df[trials_df[f"{p}_val_dr_greedy_low"].notna()]
+                        best = (finite.loc[finite[f"{p}_val_dr_greedy_low"].idxmax()]
+                                if len(finite) else trials_df.iloc[0])
+                        sel_metric, sel_score = "val_dr_greedy_low", float(best[f"{p}_val_dr_greedy_low"])
+                    else:
+                        finite = trials_df[trials_df[f"{p}_val_nll"] < DIVERGED_NLL]
+                        best = finite.loc[finite[f"{p}_val_nll"].idxmin()] if len(finite) else trials_df.iloc[0]
+                        sel_metric, sel_score = "val_nll", float(best[f"{p}_val_nll"])
+                    if lookup is not None and not temper_all and len(finite) and p in selected_vectors:
                         assert int(best["trial"]) == selected_vectors[p][0][1], "tempered a different trial"
                     oracle = trials_df.loc[trials_df[f"{p}_value_greedy"].idxmax()] if trials_df[f"{p}_value_greedy"].notna().any() else best
                     v_soft, v_greedy = float(best[f"{p}_value"]), float(best[f"{p}_value_greedy"])
@@ -470,7 +544,7 @@ def cause_trainer_trial(
                         "policy_rewards": v_soft, "policy_rewards_greedy": v_greedy,
                         "initial_reward": v_logger, "logger_greedy": v_logger_greedy, "uniform_value": v_uniform,
                         "gain_over_logger": v_soft - v_logger, "gain_over_logger_greedy": v_greedy - v_logger_greedy,
-                        "selection_val_score": float(best[f"{p}_val_nll"]), "selection_metric": "val_nll",
+                        "selection_val_score": sel_score, "selection_metric": sel_metric,
                         "val_nll": float(best[f"{p}_val_nll"]), "val_mse": float(best[f"{p}_val_mse"]),
                         "val_auc": float(best[f"{p}_val_auc"]), "val_size": int(len(val_labels)),
                         "selected_trial": int(best["trial"]), "lr": float(best["lr"]), "epochs": int(best["epochs"]),
@@ -482,6 +556,8 @@ def cause_trainer_trial(
                         "cause_train_device": str(torch.device(device).type),
                         "cause_tie": str(best.get("tie", default_tie)), "cause_batch_size": int(opts["batch_size"]),
                         "cause_sampler": str(sampler), "stage": str(stage),
+                        "cause_dr_finetune": bool(dr_finetune),
+                        "cause_dr_finetune_frac": float(ft_frac) if dr_finetune else np.nan,
                         **{k: v for k, v in meta.items() if k != "rho"},
                         "opc_collection_reward_sum": warm_reward_sum,
                         "exploration_cost_expected": rho * n * (v_logger - v_uniform),
@@ -490,6 +566,9 @@ def cause_trainer_trial(
                     if family != "native":
                         row["cause_family"] = family
                         row["cause_bias_init"] = str(best.get("bias_init", default_init))
+                    if family == "cap" and str(opts.get("transform", "linear")) != "linear":
+                        row["cause_transform"] = str(opts["transform"])
+                        row["cause_hidden"] = int(opts.get("hidden", 64))
                     if lookup is not None:
                         row.update({"policy_rewards_tempered": float(best[f"{p}_value_tempered"]),
                                     "temper_scale": float(best[f"{p}_temper_scale"]),

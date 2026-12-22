@@ -1,0 +1,303 @@
+Using device: cuda
+Using device: cuda
+[seed 100] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.9154565334320068 seconds
+[seed 100] g=0 q C=10 5.0s
+[seed 100] g=0 q C=1 4.8s
+[seed 100] g=0 q C=0.1 5.1s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.21s
+[seed 100] g=0 train dr_value
+[seed 100] g=0 dr_value epoch 0 used=dr:m1 grad=m1 unresolved=False ess=1.0000
+[seed 100] g=0 dr_value epoch 1 used=dr:m1 grad=m1 unresolved=False ess=0.4317
+[seed 100] g=0 dr_value epoch 2 used=dr:m1 grad=m1 unresolved=False ess=0.4233
+[seed 100] g=0 dr_value epoch 3 used=dr:m10 grad=m1 unresolved=False ess=0.3645
+[seed 100] g=0 dr_value epoch 4 used=dr:raw grad=m1 unresolved=False ess=0.3573
+[seed 100] g=0 dr_value epoch 5 used=dr:raw grad=m1 unresolved=False ess=0.2618
+[seed 100] g=0 dr_value epoch 6 used=dr:m100 grad=m1 unresolved=False ess=0.1557
+[seed 100] g=0 dr_value epoch 7 used=dr:m100 grad=m1 unresolved=False ess=0.1410
+[seed 100] g=0 dr_value epoch 8 used=dr:m100 grad=m1 unresolved=False ess=0.1238
+[seed 100] g=0 dr_value epoch 9 used=dr:m100 grad=m1 unresolved=False ess=0.1145
+[seed 100] g=0 dr_value greedy=28.46 16.5s
+[seed 100] g=0 train ips_value
+[seed 100] g=0 ips_value epoch 0 used=ips:m1 grad=raw unresolved=False ess=1.0000
+[seed 100] g=0 ips_value epoch 1 used=ips:raw grad=raw unresolved=False ess=0.9992
+[seed 100] g=0 ips_value epoch 2 used=ips:m100 grad=m100 unresolved=False ess=0.2141
+[seed 100] g=0 ips_value epoch 3 used=ips:m100 grad=m100 unresolved=False ess=0.2004
+[seed 100] g=0 ips_value epoch 4 used=ips:raw grad=m100 unresolved=False ess=0.1737
+[seed 100] g=0 ips_value epoch 5 used=ips:raw grad=m100 unresolved=False ess=0.0901
+[seed 100] g=0 ips_value epoch 6 used=ips:m100 grad=m100 unresolved=False ess=0.0745
+[seed 100] g=0 ips_value epoch 7 used=ips:raw grad=m100 unresolved=False ess=0.0871
+[seed 100] g=0 ips_value epoch 8 used=ips:raw grad=m100 unresolved=False ess=0.0500
+[seed 100] g=0 ips_value epoch 9 used=ips:raw grad=m100 unresolved=False ess=0.0432
+[seed 100] g=0 ips_value greedy=27.43 15.4s
+[seed 100] g=0 train wide_value
+[seed 100] g=0 wide_value epoch 0 used=dm:c1 grad=- unresolved=False ess=1.0000
+[seed 100] g=0 wide_value epoch 1 used=dm:c0.1 grad=- unresolved=False ess=0.3950
+[seed 100] g=0 wide_value epoch 2 used=dm:c0.1 grad=- unresolved=False ess=0.3726
+[seed 100] g=0 wide_value epoch 3 used=dm:c10 grad=- unresolved=False ess=0.3453
+[seed 100] g=0 wide_value epoch 4 used=dm:c1 grad=- unresolved=False ess=0.3207
+[seed 100] g=0 wide_value epoch 5 used=dm:c1 grad=- unresolved=False ess=0.2993
+[seed 100] g=0 wide_value epoch 6 used=dm:c0.1 grad=- unresolved=False ess=0.2884
+[seed 100] g=0 wide_value epoch 7 used=dm:c0.1 grad=- unresolved=False ess=0.2774
+[seed 100] g=0 wide_value epoch 8 used=dm:c10 grad=- unresolved=False ess=0.2676
+[seed 100] g=0 wide_value epoch 9 used=dm:c0.1 grad=- unresolved=False ess=0.2602
+[seed 100] g=0 wide_value greedy=30.00 3.4s
+[seed 100] g=0 train dr_raw
+[seed 100] g=0 dr_raw epoch 0 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 1 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 2 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 3 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 4 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 5 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 6 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 7 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 8 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw epoch 9 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_raw greedy=27.21 1.5s
+[seed 100] g=0 train dr_m100
+[seed 100] g=0 dr_m100 epoch 0 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 1 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 2 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 3 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 4 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 5 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 6 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 7 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 8 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 epoch 9 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m100 greedy=27.66 1.3s
+[seed 100] g=0 train dr_m10
+[seed 100] g=0 dr_m10 epoch 0 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 1 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 2 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 3 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 4 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 5 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 6 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 7 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 8 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 epoch 9 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m10 greedy=29.05 1.2s
+[seed 100] g=0 train dr_m1
+[seed 100] g=0 dr_m1 epoch 0 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 1 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 2 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 3 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 4 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 5 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 6 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 7 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 8 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 epoch 9 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dr_m1 greedy=29.76 1.1s
+[seed 100] g=0 train ips_raw
+[seed 100] g=0 ips_raw epoch 0 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 1 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 2 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 3 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 4 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 5 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 6 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 7 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 8 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw epoch 9 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_raw greedy=26.81 1.2s
+[seed 100] g=0 train ips_m100
+[seed 100] g=0 ips_m100 epoch 0 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 1 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 2 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 3 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 4 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 5 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 6 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 7 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 8 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 epoch 9 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m100 greedy=27.75 1.4s
+[seed 100] g=0 train ips_m10
+[seed 100] g=0 ips_m10 epoch 0 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 1 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 2 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 3 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 4 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 5 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 6 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 7 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 8 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 epoch 9 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m10 greedy=29.25 1.2s
+[seed 100] g=0 train ips_m1
+[seed 100] g=0 ips_m1 epoch 0 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 1 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 2 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 3 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 4 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 5 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 6 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 7 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 8 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 epoch 9 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=0 ips_m1 greedy=30.44 1.2s
+[seed 100] g=0 train dm_c1
+[seed 100] g=0 dm_c1 epoch 0 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 1 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 2 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 3 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 4 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 5 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 6 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 7 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 8 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 epoch 9 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=0 dm_c1 greedy=29.99 1.2s
+[seed 100] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.1645650863647461 seconds
+[seed 100] g=100 q C=10 1.8s
+[seed 100] g=100 q C=1 2.8s
+[seed 100] g=100 q C=0.1 2.8s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.23s
+[seed 100] g=100 train dr_value
+[seed 100] g=100 dr_value epoch 0 used=dr:raw grad=raw unresolved=False ess=1.0000
+[seed 100] g=100 dr_value epoch 1 used=dr:raw grad=m1 unresolved=False ess=0.0237
+[seed 100] g=100 dr_value epoch 2 used=dr:raw grad=m1 unresolved=True ess=0.0052
+[seed 100] g=100 dr_value epoch 3 used=dr:raw grad=m1 unresolved=True ess=0.0013
+[seed 100] g=100 dr_value epoch 4 used=dr:raw grad=m1 unresolved=True ess=0.0012
+[seed 100] g=100 dr_value epoch 5 used=dr:raw grad=m1 unresolved=True ess=0.0006
+[seed 100] g=100 dr_value epoch 6 used=dr:raw grad=m1 unresolved=True ess=0.0004
+[seed 100] g=100 dr_value epoch 7 used=dr:raw grad=m1 unresolved=True ess=0.0007
+[seed 100] g=100 dr_value epoch 8 used=dr:raw grad=m1 unresolved=True ess=0.0004
+[seed 100] g=100 dr_value epoch 9 used=dr:raw grad=m1 unresolved=True ess=0.0004
+[seed 100] g=100 dr_value greedy=27.85 16.6s
+[seed 100] g=100 train ips_value
+[seed 100] g=100 ips_value epoch 0 used=ips:raw grad=raw unresolved=False ess=1.0000
+[seed 100] g=100 ips_value epoch 1 used=ips:raw grad=m100 unresolved=False ess=0.0362
+[seed 100] g=100 ips_value epoch 2 used=ips:raw grad=m1 unresolved=True ess=0.0058
+[seed 100] g=100 ips_value epoch 3 used=ips:raw grad=m1 unresolved=True ess=0.0030
+[seed 100] g=100 ips_value epoch 4 used=ips:raw grad=m1 unresolved=True ess=0.0014
+[seed 100] g=100 ips_value epoch 5 used=ips:raw grad=m1 unresolved=True ess=0.0012
+[seed 100] g=100 ips_value epoch 6 used=ips:raw grad=m1 unresolved=True ess=0.0009
+[seed 100] g=100 ips_value epoch 7 used=ips:raw grad=m1 unresolved=True ess=0.0007
+[seed 100] g=100 ips_value epoch 8 used=ips:raw grad=m1 unresolved=True ess=0.0005
+[seed 100] g=100 ips_value epoch 9 used=ips:raw grad=m1 unresolved=True ess=0.0006
+[seed 100] g=100 ips_value greedy=28.59 16.2s
+[seed 100] g=100 train wide_value
+[seed 100] g=100 wide_value epoch 0 used=dm:c10 grad=- unresolved=False ess=1.0000
+[seed 100] g=100 wide_value epoch 1 used=dm:c10 grad=- unresolved=True ess=0.0005
+[seed 100] g=100 wide_value epoch 2 used=dm:c10 grad=- unresolved=True ess=0.0001
+[seed 100] g=100 wide_value epoch 3 used=dm:c10 grad=- unresolved=True ess=0.0000
+[seed 100] g=100 wide_value epoch 4 used=dm:c10 grad=- unresolved=True ess=0.0000
+[seed 100] g=100 wide_value epoch 5 used=dm:c10 grad=- unresolved=True ess=0.0000
+[seed 100] g=100 wide_value epoch 6 used=dm:c10 grad=- unresolved=True ess=0.0000
+[seed 100] g=100 wide_value epoch 7 used=dm:c10 grad=- unresolved=True ess=0.0000
+[seed 100] g=100 wide_value epoch 8 used=dm:c10 grad=- unresolved=True ess=0.0000
+[seed 100] g=100 wide_value epoch 9 used=dm:c10 grad=- unresolved=True ess=0.0000
+[seed 100] g=100 wide_value greedy=16.04 3.7s
+[seed 100] g=100 train dr_raw
+[seed 100] g=100 dr_raw epoch 0 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 1 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 2 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 3 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 4 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 5 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 6 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 7 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 8 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw epoch 9 used=dr:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_raw greedy=28.74 1.7s
+[seed 100] g=100 train dr_m100
+[seed 100] g=100 dr_m100 epoch 0 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 1 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 2 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 3 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 4 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 5 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 6 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 7 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 8 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 epoch 9 used=dr:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m100 greedy=27.82 1.5s
+[seed 100] g=100 train dr_m10
+[seed 100] g=100 dr_m10 epoch 0 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 1 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 2 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 3 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 4 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 5 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 6 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 7 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 8 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 epoch 9 used=dr:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m10 greedy=19.21 1.5s
+[seed 100] g=100 train dr_m1
+[seed 100] g=100 dr_m1 epoch 0 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 1 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 2 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 3 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 4 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 5 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 6 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 7 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 8 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 epoch 9 used=dr:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dr_m1 greedy=16.25 1.3s
+[seed 100] g=100 train ips_raw
+[seed 100] g=100 ips_raw epoch 0 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 1 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 2 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 3 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 4 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 5 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 6 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 7 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 8 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw epoch 9 used=ips:raw grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_raw greedy=28.05 1.2s
+[seed 100] g=100 train ips_m100
+[seed 100] g=100 ips_m100 epoch 0 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 1 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 2 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 3 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 4 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 5 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 6 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 7 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 8 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 epoch 9 used=ips:m100 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m100 greedy=28.18 1.2s
+[seed 100] g=100 train ips_m10
+[seed 100] g=100 ips_m10 epoch 0 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 1 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 2 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 3 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 4 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 5 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 6 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 7 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 8 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 epoch 9 used=ips:m10 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m10 greedy=23.70 1.3s
+[seed 100] g=100 train ips_m1
+[seed 100] g=100 ips_m1 epoch 0 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 1 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 2 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 3 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 4 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 5 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 6 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 7 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 8 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 epoch 9 used=ips:m1 grad=- unresolved=False ess=nan
+[seed 100] g=100 ips_m1 greedy=6.42 1.2s
+[seed 100] g=100 train dm_c1
+[seed 100] g=100 dm_c1 epoch 0 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 1 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 2 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 3 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 4 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 5 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 6 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 7 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 8 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 epoch 9 used=dm:c1 grad=- unresolved=False ess=nan
+[seed 100] g=100 dm_c1 greedy=16.11 1.2s
+[seed 100] wrote /home/roee/git-repos/OPC/artifacts/ocv_clip/seed_100.csv

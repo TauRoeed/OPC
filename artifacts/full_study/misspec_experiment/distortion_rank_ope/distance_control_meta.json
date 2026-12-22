@@ -1,0 +1,12 @@
+{
+  "question": "Is the fixed-policy OPE error from policy-distribution distance or from vector bias?",
+  "target_policy": "softmax of clean scores at 1.5 times the undistorted logging temperature",
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "n_train": 100000,
+  "n_ope": 20000,
+  "gamma": 0.0
+}

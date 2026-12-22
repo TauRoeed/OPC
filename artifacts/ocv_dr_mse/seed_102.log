@@ -1,0 +1,17 @@
+Using device: cuda
+Using device: cuda
+[seed 102] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.4098813533782959 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.19s
+[seed 102] g=0 m100 greedy=26.88 score=0.255 via raw
+[seed 102] g=0 m10 greedy=28.40 score=0.265 via m100
+[seed 102] g=0 m1 greedy=29.07 score=0.275 via m100
+[seed 102] g=0 nll_mlp greedy=13.76 score=0.040 via raw
+[seed 102] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.32277822494506836 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.22s
+[seed 102] g=100 m100 greedy=26.16 score=0.230 via raw
+[seed 102] g=100 m10 greedy=20.99 score=1.961 via raw
+[seed 102] g=100 m1 greedy=19.73 score=2.526 via raw
+[seed 102] g=100 nll_mlp greedy=20.38 score=0.076 via raw
+[seed 102] wrote /home/roee/git-repos/OPC/artifacts/ocv_dr_mse/seed_102.csv

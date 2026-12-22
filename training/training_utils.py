@@ -111,6 +111,165 @@ def train(
     return optimizer
 
 
+def freeze_click_bias(model) -> None:
+    """Stop gradients into ``model.click_bias`` (NLL→DR hybrid: freeze after NLL phase)."""
+    bias = getattr(model, "click_bias", None)
+    if bias is not None and hasattr(bias, "requires_grad_"):
+        bias.requires_grad_(False)
+
+
+def split_hybrid_epochs(num_epochs: int, nll_frac: float) -> tuple[int, int]:
+    """Split ``num_epochs`` into (nll_epochs, dr_epochs) for sequential hybrid training.
+
+    ``nll_frac`` in [0, 1]: fraction of epochs spent on logged NLL before switching to DR.
+    """
+    e = int(num_epochs)
+    if e < 0:
+        raise ValueError(f"num_epochs must be >= 0, got {num_epochs}")
+    f = float(nll_frac)
+    if not (0.0 <= f <= 1.0) or f != f:  # NaN check
+        raise ValueError(f"nll_frac must be in [0, 1], got {nll_frac}")
+    epochs_a = int(round(f * e))
+    epochs_a = min(max(epochs_a, 0), e)
+    return epochs_a, e - epochs_a
+
+
+def train_hybrid_seq(
+    model,
+    train_loader,
+    scores_all,
+    criterion_nll,
+    criterion_dr,
+    num_epochs=1,
+    nll_frac: float = 0.5,
+    lr=1e-4,
+    lr_decay=1.0,
+    device="cpu",
+    log_gpu=False,
+    check_nan: bool = CHECK_POLICY_NAN,
+    weight_decay: float = 0.0,
+):
+    """NLL for ``round(nll_frac * epochs)``, freeze click bias, then raw/DR for the rest (one Adam)."""
+    epochs_a, epochs_b = split_hybrid_epochs(num_epochs, nll_frac)
+    optimizer = None
+    if epochs_a > 0:
+        optimizer = train(
+            model, train_loader, scores_all, criterion_nll,
+            num_epochs=epochs_a, lr=lr, lr_decay=lr_decay, device=device,
+            log_gpu=log_gpu, optimizer=None, check_nan=check_nan, weight_decay=weight_decay,
+        )
+        freeze_click_bias(model)
+    if epochs_b > 0:
+        # Continue Adam state when phase A ran; fresh Adam if f=0 (pure DR with click-bias init).
+        if optimizer is None:
+            optimizer = train(
+                model, train_loader, scores_all, criterion_dr,
+                num_epochs=epochs_b, lr=lr, lr_decay=lr_decay, device=device,
+                log_gpu=log_gpu, optimizer=None, check_nan=check_nan, weight_decay=weight_decay,
+            )
+        else:
+            # Decay already applied inside phase A; keep current lr and continue decaying per epoch.
+            cur_lr = float(optimizer.param_groups[0]["lr"])
+            optimizer = train(
+                model, train_loader, scores_all, criterion_dr,
+                num_epochs=epochs_b, lr=cur_lr, lr_decay=lr_decay, device=device,
+                log_gpu=log_gpu, optimizer=optimizer, check_nan=check_nan, weight_decay=weight_decay,
+            )
+            freeze_click_bias(model)  # no-op if already frozen; keeps f=0 path consistent if bias exists
+    elif epochs_a > 0:
+        freeze_click_bias(model)
+    return optimizer
+
+
+def train_hybrid_seq_adapt(
+    model,
+    train_loader,
+    scores_all,
+    criterion_nll,
+    criterion_dr,
+    val_nll_fn,
+    num_epochs=1,
+    *,
+    patience: int = 2,
+    f_min: float = 0.25,
+    f_max: float = 0.75,
+    lr=1e-4,
+    lr_decay=1.0,
+    device="cpu",
+    log_gpu=False,
+    check_nan: bool = CHECK_POLICY_NAN,
+    weight_decay: float = 0.0,
+) -> tuple[object, float]:
+    """NLL→DR with a val-NLL plateau switch (data-driven ``f``).
+
+    Train NLL epoch-by-epoch. After at least ``round(f_min·E)`` NLL epochs, switch when
+    validation NLL has not improved for ``patience`` epochs (or at ``round(f_max·E)``).
+    Then freeze click bias and finish with DR on the remaining epochs (same Adam).
+
+    Returns ``(optimizer, realized_nll_frac)`` with ``realized_nll_frac = epochs_nll / E``.
+    """
+    e = int(num_epochs)
+    if e < 0:
+        raise ValueError(f"num_epochs must be >= 0, got {num_epochs}")
+    if not callable(val_nll_fn):
+        raise TypeError("val_nll_fn must be callable")
+    pat = int(patience)
+    if pat < 1:
+        raise ValueError(f"patience must be >= 1, got {patience}")
+    for name, f in (("f_min", f_min), ("f_max", f_max)):
+        fv = float(f)
+        if not (0.0 <= fv <= 1.0) or fv != fv:
+            raise ValueError(f"{name} must be in [0, 1], got {f}")
+    if float(f_min) > float(f_max):
+        raise ValueError(f"f_min ({f_min}) > f_max ({f_max})")
+
+    if e == 0:
+        return None, 0.0
+
+    min_a = int(round(float(f_min) * e))
+    max_a = int(round(float(f_max) * e))
+    min_a = min(max(min_a, 0), e)
+    max_a = min(max(max_a, min_a), e)
+
+    # Match ``train(..., num_epochs=E)``: epoch 0 at ``lr``, then ×lr_decay before each later epoch.
+    # Decay only when another NLL epoch will run, so DR resumes at lr·d^(A-1) like fixed hybrid.
+    optimizer = None
+    cur_lr = float(lr)
+    best_val = float("inf")
+    stall = 0
+    epochs_a = 0
+    for _ in range(max_a):
+        optimizer = train(
+            model, train_loader, scores_all, criterion_nll,
+            num_epochs=1, lr=cur_lr, lr_decay=1.0, device=device,
+            log_gpu=log_gpu, optimizer=optimizer, check_nan=check_nan, weight_decay=weight_decay,
+        )
+        epochs_a += 1
+        v = float(val_nll_fn())
+        if not (v == v):  # NaN
+            stall += 1
+        elif v + 1e-12 < best_val:
+            best_val = v
+            stall = 0
+        else:
+            stall += 1
+        if epochs_a >= min_a and stall >= pat:
+            break
+        cur_lr *= float(lr_decay)
+        _set_optimizer_lr(optimizer, cur_lr)
+
+    freeze_click_bias(model)
+    epochs_b = e - epochs_a
+    if epochs_b > 0:
+        optimizer = train(
+            model, train_loader, scores_all, criterion_dr,
+            num_epochs=epochs_b, lr=cur_lr, lr_decay=lr_decay, device=device,
+            log_gpu=log_gpu, optimizer=optimizer, check_nan=check_nan, weight_decay=weight_decay,
+        )
+    realized = float(epochs_a) / float(e)
+    return optimizer, realized
+
+
 @torch.no_grad()
 def full_data_mean_weight(model, dataset, criterion, device, *, cells: int = 32 * 1024 * 1024) -> float:
     """Mean transformed importance weight over all training rows under the model's current policy.
@@ -174,7 +333,8 @@ def full_data_sn_constants(model, dataset, scores_all, criterion, device, *, cel
         model.train(was_training)
 
 
-def minibatch_loss(criterion, pscore, scores, policy, rewards, actions, nominal_batch_size=None):
+def minibatch_loss(criterion, pscore, scores, policy, rewards, actions, nominal_batch_size=None,
+                   click_logits=None):
     """One minibatch's training loss.
 
     A per-example additive loss (``criterion.per_example_additive``: a mean of per-row terms) is
@@ -184,7 +344,10 @@ def minibatch_loss(criterion, pscore, scores, policy, rewards, actions, nominal_
     the full-data gradient. Without it, the final batch's mean would count as much as a full batch's
     and upweight its rows by nominal / rows. Full batches are unchanged. A loss defined per minibatch
     (legacy SNDR, the CRM variance penalty) keeps one equal-weight mean per batch."""
-    loss = criterion(pscore, scores, policy, rewards, actions)
+    if getattr(criterion, "needs_click_logits", False):
+        loss = criterion(pscore, scores, policy, rewards, actions, click_logits=click_logits)
+    else:
+        loss = criterion(pscore, scores, policy, rewards, actions)
     rows = int(actions.shape[0])
     if nominal_batch_size and rows != int(nominal_batch_size) and getattr(criterion, "per_example_additive", False):
         loss = loss * (rows / float(nominal_batch_size))
@@ -232,9 +395,13 @@ def run_train_loop(
                 )
         else:
             scores = None
+        click_logits = None
+        if getattr(criterion, "needs_click_logits", False):
+            click_logits = model.click_logits(user_idx)
 
         optimizer.zero_grad(set_to_none=True)
-        loss = minibatch_loss(criterion, pscore, scores, policy, rewards, action_idx, nominal_batch_size)
+        loss = minibatch_loss(criterion, pscore, scores, policy, rewards, action_idx, nominal_batch_size,
+                              click_logits=click_logits)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(
             model.parameters(), max_norm=1.0, error_if_nonfinite=True

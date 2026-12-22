@@ -1,0 +1,412 @@
+{
+  "generated_at": "2026-12-01T13:04 Asia/Jerusalem",
+  "host": "tzag",
+  "counts_by_kind": {
+    "other": 50,
+    "nlres_other": 26,
+    "capacity_confirm": 30,
+    "hybrid_grid": 192,
+    "phase1_confirm": 69,
+    "scaling": 12
+  },
+  "scaling_tags": [
+    {
+      "tag": "scale_a3a_g0",
+      "path": "artifacts/full_study/run_scale_a3a_g0",
+      "kind": "scaling",
+      "dirs": 1,
+      "done": 0
+    },
+    {
+      "tag": "scale_a4_rstar_g2",
+      "path": "artifacts/full_study/run_scale_a4_rstar_g2",
+      "kind": "scaling",
+      "dirs": 3,
+      "done": 3
+    },
+    {
+      "tag": "scale_cap_rstar_g0.5_mlp256",
+      "path": "artifacts/full_study/run_scale_cap_rstar_g0.5_mlp256",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_cap_rstar_g0.5_mlp64",
+      "path": "artifacts/full_study/run_scale_cap_rstar_g0.5_mlp64",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_cap_rstar_g0_mlp256",
+      "path": "artifacts/full_study/run_scale_cap_rstar_g0_mlp256",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_cap_rstar_g2_mlp256",
+      "path": "artifacts/full_study/run_scale_cap_rstar_g2_mlp256",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_p1_rstar_g0",
+      "path": "artifacts/full_study/run_scale_p1_rstar_g0",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_p1_rstar_g0.5",
+      "path": "artifacts/full_study/run_scale_p1_rstar_g0.5",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_p1_rstar_g2",
+      "path": "artifacts/full_study/run_scale_p1_rstar_g2",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_p1_wellspec",
+      "path": "artifacts/full_study/run_scale_p1_wellspec",
+      "kind": "scaling",
+      "dirs": 5,
+      "done": 5
+    },
+    {
+      "tag": "scale_p2_rstar_g2",
+      "path": "artifacts/full_study/run_scale_p2_rstar_g2",
+      "kind": "scaling",
+      "dirs": 4,
+      "done": 3
+    },
+    {
+      "tag": "scale_p2_st15_g2",
+      "path": "artifacts/full_study/run_scale_p2_st15_g2",
+      "kind": "scaling",
+      "dirs": 4,
+      "done": 3
+    }
+  ],
+  "capacity_confirm_tags": [
+    {
+      "tag": "nlres_cap_rstar_g0.5_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g0.5_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g0.5_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g0.5_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g0_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g0_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g0_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g0_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g10_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g10_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g10_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g10_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g1_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g1_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g1_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g1_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g2_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g2_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_rstar_g2_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_rstar_g2_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g0.5_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g0.5_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g0.5_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g0.5_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g0_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g0_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g0_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g0_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g10_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g10_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g10_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g10_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g1_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g1_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g1_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g1_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g2_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g2_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_softand_g2_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_softand_g2_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g0.5_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g0.5_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g0.5_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g0.5_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g0_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g0_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g0_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g0_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g10_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g10_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g10_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g10_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g1_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g1_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g1_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g1_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g2_mlp256",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g2_mlp256",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    },
+    {
+      "tag": "nlres_cap_st15_g2_mlp64",
+      "path": "artifacts/full_study/run_nlres_cap_st15_g2_mlp64",
+      "kind": "capacity_confirm",
+      "dirs": 40,
+      "done": 40
+    }
+  ],
+  "hybrid_incomplete_lt40": [
+    {
+      "tag": "nlres_grid_anime_softand_g0.5",
+      "path": "artifacts/full_study/run_nlres_grid_anime_softand_g0.5",
+      "kind": "hybrid_grid",
+      "dirs": 24,
+      "done": 22
+    },
+    {
+      "tag": "nlres_grid_anime_softthresh_g4",
+      "path": "artifacts/full_study/run_nlres_grid_anime_softthresh_g4",
+      "kind": "hybrid_grid",
+      "dirs": 17,
+      "done": 15
+    },
+    {
+      "tag": "nlres_grid_kuairand_full_softthresh_g2",
+      "path": "artifacts/full_study/run_nlres_grid_kuairand_full_softthresh_g2",
+      "kind": "hybrid_grid",
+      "dirs": 40,
+      "done": 36
+    },
+    {
+      "tag": "nlres_grid_kuairand_full_softthresh_g4",
+      "path": "artifacts/full_study/run_nlres_grid_kuairand_full_softthresh_g4",
+      "kind": "hybrid_grid",
+      "dirs": 39,
+      "done": 35
+    },
+    {
+      "tag": "nlres_grid_kuairand_ml_rstar_g100",
+      "path": "artifacts/full_study/run_nlres_grid_kuairand_ml_rstar_g100",
+      "kind": "hybrid_grid",
+      "dirs": 40,
+      "done": 39
+    },
+    {
+      "tag": "nlres_grid_kuairand_ml_rstar_g4",
+      "path": "artifacts/full_study/run_nlres_grid_kuairand_ml_rstar_g4",
+      "kind": "hybrid_grid",
+      "dirs": 40,
+      "done": 38
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softand_g0.25",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softand_g0.25",
+      "kind": "hybrid_grid",
+      "dirs": 36,
+      "done": 34
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softand_g0.5",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softand_g0.5",
+      "kind": "hybrid_grid",
+      "dirs": 36,
+      "done": 34
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softand_g0.75",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softand_g0.75",
+      "kind": "hybrid_grid",
+      "dirs": 33,
+      "done": 31
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softand_g1",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softand_g1",
+      "kind": "hybrid_grid",
+      "dirs": 15,
+      "done": 12
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softand_g2",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softand_g2",
+      "kind": "hybrid_grid",
+      "dirs": 13,
+      "done": 11
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softand_g4",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softand_g4",
+      "kind": "hybrid_grid",
+      "dirs": 12,
+      "done": 9
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softthresh_g0",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softthresh_g0",
+      "kind": "hybrid_grid",
+      "dirs": 40,
+      "done": 17
+    },
+    {
+      "tag": "nlres_grid_kuairec_full_softthresh_g0.25",
+      "path": "artifacts/full_study/run_nlres_grid_kuairec_full_softthresh_g0.25",
+      "kind": "hybrid_grid",
+      "dirs": 39,
+      "done": 35
+    }
+  ],
+  "hybrid_complete_40": 178,
+  "hybrid_total_tags": 192
+}

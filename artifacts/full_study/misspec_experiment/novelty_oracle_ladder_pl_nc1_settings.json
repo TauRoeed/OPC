@@ -1,0 +1,35 @@
+{
+  "seeds": [
+    300,
+    301,
+    302
+  ],
+  "bias": "none",
+  "steps": 5000,
+  "kinds": [
+    "pl",
+    "nc1"
+  ],
+  "families": [
+    [
+      "pl",
+      "m=4,proj_tag=default,norm=v2",
+      [
+        0.0,
+        0.5,
+        1.0,
+        2.0
+      ]
+    ],
+    [
+      "nc1",
+      "m=4,proj_tag=default,norm=v2,nc1_amp=0.5",
+      [
+        0.0,
+        0.5,
+        1.0,
+        2.0
+      ]
+    ]
+  ]
+}

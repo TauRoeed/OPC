@@ -1,0 +1,32 @@
+Using device: cuda
+Using device: cuda
+[seed 1] building ml
+Simulation time for 15000 samples: 0.3707449436187744 seconds
+[seed 1] ml log 0.4s ctr=0.128 catalog=3533
+[seed 1] ml reward model 0.6s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.18s
+[seed 1] ml train dr k=1 logger
+[seed 1] ml dr k=1 logger greedy=0.2527 softmax=0.2306 0.3s
+[seed 1] ml train pc k=16 logger
+[seed 1] ml pc k=16 logger greedy=0.2510 softmax=0.2333 0.2s
+[seed 1] ml train pc k=16 shuffle
+[seed 1] ml pc k=16 shuffle greedy=0.2552 softmax=0.2341 0.3s
+[seed 1] ml train clpi k=1 none
+[seed 1] ml clpi k=1 none greedy=0.2834 softmax=0.1188 0.2s
+[seed 1] ml train pc k=64 logger
+[seed 1] ml pc k=64 logger greedy=0.2484 softmax=0.2359 0.2s
+[seed 1] building kuairec
+Simulation time for 15000 samples: 0.04359769821166992 seconds
+[seed 1] kuairec log 0.0s ctr=0.131 catalog=10611
+[seed 1] kuairec reward model 0.8s
+[seed 1] kuairec train dr k=1 logger
+[seed 1] kuairec dr k=1 logger greedy=0.2661 softmax=0.2444 0.2s
+[seed 1] kuairec train pc k=16 logger
+[seed 1] kuairec pc k=16 logger greedy=0.2673 softmax=0.2449 0.2s
+[seed 1] kuairec train pc k=16 shuffle
+[seed 1] kuairec pc k=16 shuffle greedy=0.2657 softmax=0.2439 0.2s
+[seed 1] kuairec train clpi k=1 none
+[seed 1] kuairec clpi k=1 none greedy=0.2795 softmax=0.1190 0.2s
+[seed 1] kuairec train pc k=16 privileged
+[seed 1] kuairec pc k=16 privileged greedy=0.2673 softmax=0.2449 0.2s
+[seed 1] wrote /home/roee/git-repos/OPC/artifacts/policy_convolution/seed_1.csv

@@ -1,0 +1,222 @@
+{
+  "protocol": "misspec-DR-v1",
+  "by_kind_bias": {
+    "nc1|high": {
+      "kind": "nc1",
+      "bias": "high",
+      "gamma_star": null,
+      "gammas": [
+        {
+          "gamma": 0.25,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 0.06031584105092384,
+          "min_ddp": 0.02386330150824012,
+          "mean_flip": 0.24583333333333335,
+          "mean_headroom": 15.430999147708441,
+          "mean_logger_drift_pt": 0.01637033641638021,
+          "n": 3
+        },
+        {
+          "gamma": 0.5,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 0.19352377726490033,
+          "min_ddp": 0.1671091628186412,
+          "mean_flip": 0.4331666666666667,
+          "mean_headroom": 15.503220503840646,
+          "mean_logger_drift_pt": 0.04978175000641081,
+          "n": 3
+        },
+        {
+          "gamma": 0.6,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 0.25521024974717726,
+          "min_ddp": 0.2050902823051608,
+          "mean_flip": 0.49099999999999994,
+          "mean_headroom": 15.494747128329545,
+          "mean_logger_drift_pt": 0.06787797423893072,
+          "n": 3
+        },
+        {
+          "gamma": 1.0,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 0.6452304522412833,
+          "min_ddp": 0.4438029408554698,
+          "mean_flip": 0.6761666666666667,
+          "mean_headroom": 15.558051151537086,
+          "mean_logger_drift_pt": 0.1666596679576369,
+          "n": 3
+        }
+      ],
+      "pass_G1_G4": false,
+      "G5_at_rstar_gamma": {
+        "gamma": 0.5,
+        "pass": true,
+        "mean_ddp": 0.19352377726490042,
+        "max_abs_ddp": 0.24473740243218037
+      }
+    },
+    "rstar|high": {
+      "kind": "rstar",
+      "bias": "high",
+      "gamma_star": 0.5,
+      "gammas": [
+        {
+          "gamma": 0.25,
+          "G1_flip": true,
+          "G2_delta_proj": false,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 1.5436129317311371,
+          "min_ddp": 1.42516635916631,
+          "mean_flip": 0.7000000000000001,
+          "mean_headroom": 16.687276138652745,
+          "mean_logger_drift_pt": 0.27114808289975767,
+          "n": 3
+        },
+        {
+          "gamma": 0.5,
+          "G1_flip": true,
+          "G2_delta_proj": true,
+          "G3_headroom": true,
+          "G4_logger": true,
+          "G4_ess": true,
+          "G4": true,
+          "mean_ddp": 4.406941186997983,
+          "min_ddp": 4.018650140182079,
+          "mean_flip": 0.8896666666666667,
+          "mean_headroom": 19.36570678549675,
+          "mean_logger_drift_pt": 0.7559168021945141,
+          "n": 3
+        },
+        {
+          "gamma": 0.6,
+          "G1_flip": true,
+          "G2_delta_proj": true,
+          "G3_headroom": true,
+          "G4_logger": false,
+          "G4_ess": true,
+          "G4": false,
+          "mean_ddp": 5.2845295621878074,
+          "min_ddp": 4.715043457404939,
+          "mean_flip": 0.9156666666666666,
+          "mean_headroom": 20.16196393170132,
+          "mean_logger_drift_pt": 0.9780694117078109,
+          "n": 3
+        },
+        {
+          "gamma": 1.0,
+          "G1_flip": true,
+          "G2_delta_proj": true,
+          "G3_headroom": true,
+          "G4_logger": false,
+          "G4_ess": true,
+          "G4": false,
+          "mean_ddp": 8.523960029706851,
+          "min_ddp": 7.853838671337869,
+          "mean_flip": 0.9623333333333334,
+          "mean_headroom": 22.94686758681065,
+          "mean_logger_drift_pt": 1.8280392796299438,
+          "n": 3
+        }
+      ],
+      "pass_G1_G4": true,
+      "G5_nc1": true,
+      "G5_nc1_mean_ddp": 0.19352377726490042,
+      "pass_gates": true
+    }
+  },
+  "recommendation": {
+    "kind": "rstar",
+    "bias": "high",
+    "gamma_star": 0.5,
+    "gammas": [
+      {
+        "gamma": 0.25,
+        "G1_flip": true,
+        "G2_delta_proj": false,
+        "G3_headroom": true,
+        "G4_logger": true,
+        "G4_ess": true,
+        "G4": true,
+        "mean_ddp": 1.5436129317311371,
+        "min_ddp": 1.42516635916631,
+        "mean_flip": 0.7000000000000001,
+        "mean_headroom": 16.687276138652745,
+        "mean_logger_drift_pt": 0.27114808289975767,
+        "n": 3
+      },
+      {
+        "gamma": 0.5,
+        "G1_flip": true,
+        "G2_delta_proj": true,
+        "G3_headroom": true,
+        "G4_logger": true,
+        "G4_ess": true,
+        "G4": true,
+        "mean_ddp": 4.406941186997983,
+        "min_ddp": 4.018650140182079,
+        "mean_flip": 0.8896666666666667,
+        "mean_headroom": 19.36570678549675,
+        "mean_logger_drift_pt": 0.7559168021945141,
+        "n": 3
+      },
+      {
+        "gamma": 0.6,
+        "G1_flip": true,
+        "G2_delta_proj": true,
+        "G3_headroom": true,
+        "G4_logger": false,
+        "G4_ess": true,
+        "G4": false,
+        "mean_ddp": 5.2845295621878074,
+        "min_ddp": 4.715043457404939,
+        "mean_flip": 0.9156666666666666,
+        "mean_headroom": 20.16196393170132,
+        "mean_logger_drift_pt": 0.9780694117078109,
+        "n": 3
+      },
+      {
+        "gamma": 1.0,
+        "G1_flip": true,
+        "G2_delta_proj": true,
+        "G3_headroom": true,
+        "G4_logger": false,
+        "G4_ess": true,
+        "G4": false,
+        "mean_ddp": 8.523960029706851,
+        "min_ddp": 7.853838671337869,
+        "mean_flip": 0.9623333333333334,
+        "mean_headroom": 22.94686758681065,
+        "mean_logger_drift_pt": 1.8280392796299438,
+        "n": 3
+      }
+    ],
+    "pass_G1_G4": true,
+    "G5_nc1": true,
+    "G5_nc1_mean_ddp": 0.19352377726490042,
+    "pass_gates": true
+  },
+  "abort": false
+}

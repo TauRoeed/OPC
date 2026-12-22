@@ -59,11 +59,27 @@ from training.cause_trials import add_cause_arguments, cause_options_from_args
 VALID_STUDY_METHODS = ("opc", "no_propensity")  # the default arms
 # Opt-in baselines (--methods): dm = policy trained and selected on q_hat alone (no propensities);
 # tempered_logger = no training, the logger's logits x s with s chosen by the DR selection score.
-BASELINE_METHODS = ("dm", "tempered_logger")
+BASELINE_METHODS = ("dm", "tempered_logger", "nll", "nll_dr")
+# NLL→DR sequential hybrid (PROTOCOL_DRAFT_hybrid.md): frac of epochs on NLL, then raw DR; select DR-LB.
+# ``hybrid_seq_adapt``: val-NLL plateau switch with f∈[0.25,0.75], patience=2 (data-driven f).
+HYBRID_SEQ_METHODS = ("hybrid_seq_f0.25", "hybrid_seq_f0.5", "hybrid_seq_f0.75", "hybrid_seq_adapt")
+HYBRID_ADAPT_DEFAULTS = {"patience": 2, "f_min": 0.25, "f_max": 0.75}
 # Opt-in prior-work baselines: cause = native CausE on the fixed-budget warm/uniform data
 # (training/cause_trials.py; one summary method per prediction and rho, cause_<prediction>_r<rho per mille>).
 PRIOR_WORK_METHODS = ("cause", "blob")
-ALL_STUDY_METHODS = VALID_STUDY_METHODS + BASELINE_METHODS + PRIOR_WORK_METHODS
+ALL_STUDY_METHODS = VALID_STUDY_METHODS + BASELINE_METHODS + HYBRID_SEQ_METHODS + PRIOR_WORK_METHODS
+
+
+def hybrid_seq_frac(method: str) -> float | None:
+    """Parse ``hybrid_seq_f0.5`` → 0.5; non-hybrid / adapt → None."""
+    name = str(method)
+    if not name.startswith("hybrid_seq_f"):
+        return None
+    return float(name[len("hybrid_seq_f") :])
+
+
+def hybrid_seq_is_adapt(method: str) -> bool:
+    return str(method) == "hybrid_seq_adapt"
 # Where the regression reward model's data come from: 'external' = a separate reg slice
 # (--shared-regression-size, the same at every train size); 'train' = each train size's own
 # training rows, so every arm uses only the n logged rows it is given.
@@ -91,7 +107,10 @@ DEFAULT_REWARD_DATA = "train"
 DEFAULT_CROSSFIT_FOLDS = 5
 DEFAULT_VAL_SIZE = 20_000
 METHODS_HELP = ("Which arms to run (default: opc no_propensity). Opt-in baselines: dm (policy trained and selected on "
-                "q_hat alone) and tempered_logger (the logger's logits x s, s chosen by the DR selection score); "
+                "q_hat alone), tempered_logger (the logger's logits x s, s chosen by the DR selection score), "
+                "nll (logged logistic NLL, select by val NLL), nll_dr (NLL train, DR-LB select), "
+                "hybrid_seq_f0.25|f0.5|f0.75 (NLL for that epoch fraction then raw DR, select DR-LB), "
+                "hybrid_seq_adapt (val-NLL plateau switch, f clipped to [0.25,0.75]); "
                 "prior-work baselines cause and blob. Arms run into an existing run tag add their rows next to the "
                 "folder's other arms.")
 SKIP_COMPLETED_HELP = ("Run only the work a condition folder does not hold yet (default: on): a requested arm is done when "
@@ -440,12 +459,14 @@ def _run_condition(
     select_weights: str | None = None,
     log_select_weights=(),
     policy_transform: str = "linear",
+    transform_hidden: int = 64,
     deterministic: bool = True,
     cpu_threads: int = DEFAULT_CPU_THREADS,
     learn_logit_scale: bool = False,
     return_extra: bool = False,
     reward_data: str = "external",
     crossfit_folds: int = 0,
+    nested_train_prefixes: bool = False,
     post_temper: bool = False,
     sn_scope: str = "batch",
     sampler: str = "tpe",
@@ -553,6 +574,7 @@ def _run_condition(
         val_max=val_max,
         condition_seed=int(seed),
         regression_size=reg_size,
+        nested_train_prefixes=bool(nested_train_prefixes),
     )
     first_train = int(min(train_sizes)) if len(train_sizes) > 0 else 10_000
     first_split = split_cache[(first_train, 0)]
@@ -638,6 +660,7 @@ def _run_condition(
             select_weights=select_weights,
             log_select_weights=tuple(log_select_weights or ()),
             policy_transform=policy_transform,
+            transform_hidden=int(transform_hidden),
             learn_logit_scale=bool(learn_logit_scale),
             size_regression_bundles=size_bundles,
             size_crossfit=size_crossfit,
@@ -689,6 +712,7 @@ def _run_condition(
             seed=int(seed),
             select_weights=select_weights,
             policy_transform=policy_transform,
+            transform_hidden=int(transform_hidden),
             learn_logit_scale=bool(learn_logit_scale),
             size_regression_bundles=size_bundles,
             log_select_weights=tuple(log_select_weights or ()),
@@ -710,12 +734,43 @@ def _run_condition(
     extra = {}
     extra_log_paths = {}
     # (the loop variable is not `label`: that name holds the bias label written to run_meta.json below)
-    for method in (m for m in BASELINE_METHODS if m in methods):
+    baseline_and_hybrid = tuple(m for m in (BASELINE_METHODS + HYBRID_SEQ_METHODS) if m in methods)
+    for method in baseline_and_hybrid:
         extra_log_paths[method] = arm_log_paths(run_dir, method)
         reset_arm_logs(extra_log_paths[method], method, train_sizes)
-        arm = {"dm": dict(policy_loss_types=("dm",), select_estimator="dm", learn_logit_scale=bool(learn_logit_scale),
-                          post_temper=bool(post_temper)),
-               "tempered_logger": dict(policy_loss_types=("sndr",), temper_only=True)}[method]
+        h_frac = hybrid_seq_frac(method)
+        h_adapt = hybrid_seq_is_adapt(method)
+        if h_adapt:
+            arm = dict(
+                policy_loss_types=("dr",),
+                learn_logit_scale=True,
+                learn_click_bias=True,
+                post_temper=False,
+                optuna_selection="ci_low",
+                select_estimator="dr",
+                hybrid_adapt=dict(HYBRID_ADAPT_DEFAULTS),
+            )
+        elif h_frac is not None:
+            arm = dict(
+                policy_loss_types=("dr",),
+                learn_logit_scale=True,
+                learn_click_bias=True,
+                post_temper=False,
+                optuna_selection="ci_low",
+                select_estimator="dr",
+                hybrid_nll_frac=float(h_frac),
+            )
+        else:
+            arm = {
+                "dm": dict(policy_loss_types=("dm",), select_estimator="dm", learn_logit_scale=bool(learn_logit_scale),
+                           post_temper=bool(post_temper), optuna_selection=optuna_selection),
+                "tempered_logger": dict(policy_loss_types=("sndr",), temper_only=True, optuna_selection=optuna_selection),
+                # matched-capacity logged NLL (same GlobalLinearCorrection class as OPC-lin)
+                "nll": dict(policy_loss_types=("nll",), learn_logit_scale=True, learn_click_bias=True,
+                            post_temper=False, optuna_selection="val_nll"),
+                "nll_dr": dict(policy_loss_types=("nll",), learn_logit_scale=True, learn_click_bias=True,
+                               post_temper=False, optuna_selection="ci_low", select_estimator="dr"),
+            }[method]
         extra[method] = regression_trainer_trial(
             train_sizes=train_sizes,
             dataset=dataset,
@@ -742,7 +797,6 @@ def _run_condition(
             qhat_action_chunk=qhat_action_chunk,
             require_cuda=require_cuda,
             optuna_batch_sizes=optuna_batch_sizes,
-            optuna_selection=optuna_selection,
             reward_model=str(reward_model),
             dr_score_clip_m=dr_score_clip_m,
             seed=int(seed),
@@ -750,10 +804,12 @@ def _run_condition(
             select_weights=select_weights,
             log_select_weights=tuple(log_select_weights or ()),
             policy_transform=policy_transform,
+            transform_hidden=int(transform_hidden),
             size_regression_bundles=size_bundles,
             size_crossfit=size_crossfit,
             sampler=str(sampler),
-            seed_label=shared_seed_label if method == "dm" else None,  # the tempered logger searches its own space
+            # share Optuna draws with OPC for paired DR vs NLL / DM / hybrid contrasts
+            seed_label=shared_seed_label if method in ("dm", "nll", "nll_dr") or h_frac is not None or h_adapt else None,
             search_space=search_space,
             policy_dir=str(run_dir) if save_policies else None,
             **arm,
@@ -842,6 +898,7 @@ def _run_condition(
         **_weight_spec_fields("select", select_label),
         "log_select_weights": [weight_spec_label(w) for w in (log_select_weights or ())],
         "policy_transform": str(policy_transform),
+        "transform_hidden": int(transform_hidden),
         "learn_logit_scale": bool(learn_logit_scale),
         "reward_data": reward_data,
         "crossfit_folds": crossfit_folds,
@@ -860,6 +917,7 @@ def _run_condition(
         "shared_train_val_splits": True,
         "combined_reg_train_val_sim": True,
         "random_logged_partition": True,
+        "nested_train_prefixes": bool(nested_train_prefixes),
         "qhat_user_chunk": int(qhat_user_chunk),
         "qhat_action_chunk": int(qhat_action_chunk),
         "logging_uniform_mix": float(params.get("logging_uniform_mix", 0.0)),
@@ -910,7 +968,7 @@ def _finalize_summary_df(opc_df, noprop_df, meta: dict, *, extra: dict | None = 
         summary_df["logger_sharpness"] = float(world.get("logger_sharpness", 1.0))
         summary_df["logger_greedy_ctr"] = world.get("logger_greedy_ctr")
     summary_df["reward_features"] = meta.get("reward_features")  # None unless reward_model=regression
-    for k in ("train_weights", "select_weights", "policy_transform", "learn_logit_scale"):
+    for k in ("train_weights", "select_weights", "policy_transform", "transform_hidden", "learn_logit_scale"):
         summary_df[k] = meta.get(k)
     for role in ("train", "select"):
         fields = _weight_spec_fields(role, meta[f"{role}_weights"]) if meta.get(f"{role}_weights") else {}
@@ -957,6 +1015,7 @@ def condition_configs(args, out_dir: Path, *, methods, bias_configs, world_optio
         "study_methods": list(methods),
         "search_use_log_trick": bool(search_use_log_trick),
         "shared_regression_size": int(args.shared_regression_size),
+        "nested_train_prefixes": bool(getattr(args, "nested_train_prefixes", False)),
         "qhat_user_chunk": int(args.qhat_user_chunk),
         "qhat_action_chunk": int(args.qhat_action_chunk),
         "require_cuda": bool(args.require_cuda),
@@ -968,6 +1027,7 @@ def condition_configs(args, out_dir: Path, *, methods, bias_configs, world_optio
         "select_weights": args.select_weights,
         "log_select_weights": list(args.log_select_weights),
         "policy_transform": args.policy_transform,
+        "transform_hidden": int(args.mlp_hidden),
         "learn_logit_scale": bool(args.learn_logit_scale),
         "reward_data": args.reward_data,
         "crossfit_folds": int(args.crossfit_folds),
@@ -1066,10 +1126,12 @@ def _condition_kwargs(cfg: dict) -> dict:
         select_weights=cfg.get("select_weights"),
         log_select_weights=cfg.get("log_select_weights") or (),
         policy_transform=str(cfg.get("policy_transform", "linear")),
+        transform_hidden=int(cfg.get("transform_hidden", 64)),
         world_options=cfg.get("world_options"),
         learn_logit_scale=bool(cfg.get("learn_logit_scale", False)),
         reward_data=str(cfg.get("reward_data", "external")),
         crossfit_folds=int(cfg.get("crossfit_folds", 0) or 0),
+        nested_train_prefixes=bool(cfg.get("nested_train_prefixes", False)),
         post_temper=bool(cfg.get("post_temper", False)),
         sn_scope=str(cfg.get("sn_scope", "batch")),
         sampler=str(cfg.get("sampler", "tpe")),
@@ -1164,6 +1226,7 @@ def study_manifest(args, *, runner: str, run_tag: str, methods, bias_configs, wo
         "no_prop_policy_loss_types": list(_no_prop_policy_loss_types(policy_loss_types)),
         "no_log_trick": bool(args.no_log_trick),
         "shared_regression_size": int(args.shared_regression_size),
+        "nested_train_prefixes": bool(getattr(args, "nested_train_prefixes", False)),
         "qhat_user_chunk": int(args.qhat_user_chunk),
         "qhat_action_chunk": int(args.qhat_action_chunk),
         "require_cuda": bool(args.require_cuda),
@@ -1175,6 +1238,7 @@ def study_manifest(args, *, runner: str, run_tag: str, methods, bias_configs, wo
         "select_weights": args.select_weights,
         "log_select_weights": list(args.log_select_weights),
         "policy_transform": args.policy_transform,
+        "transform_hidden": int(args.mlp_hidden),
         "learn_logit_scale": bool(args.learn_logit_scale),
         "reward_data": args.reward_data,
         "crossfit_folds": int(args.crossfit_folds),
@@ -1272,6 +1336,12 @@ def main():
         help="How the learned policy corrects the biased vectors: linear = (I + D) x + b per side, "
         "starting at the logger (default); mlp = x + MLP(LN(x)) (the older transform); linear+mlp = "
         "(I + D) x + b + MLP(x), also starting at the logger.",
+    )
+    parser.add_argument(
+        "--mlp-hidden",
+        type=int,
+        default=64,
+        help="Hidden width of the MLP in --policy-transform mlp or linear+mlp (default 64). Ignored for linear.",
     )
     parser.add_argument(
         "--log-select-weights",
@@ -1457,6 +1527,13 @@ def main():
         default=50_000,
         help="Reg slice size in each combined sim (reg+train+val). Reward model fits once "
         "on the first setup's reg slice; reused for OPC and no-prop.",
+    )
+    parser.add_argument(
+        "--nested-train-prefixes",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Scaling-laws splits: one logged pool per seed (reg+N_max+val); fixed reg/val; "
+        "train@N = nested prefixes of one shuffle. Default off keeps independent sims per N.",
     )
     parser.add_argument(
         "--qhat-user-chunk",

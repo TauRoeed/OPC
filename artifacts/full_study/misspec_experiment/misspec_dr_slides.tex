@@ -1,0 +1,899 @@
+% Misspec-DR-v1 Beamer deck — FINAL
+% Dual-model review notes: REVIEW_NOTES.md (Claude Opus 5.5 + GPT-5.6 Sol)
+% Compile: pdflatex misspec_dr_slides.tex && pdflatex misspec_dr_slides.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tabularx}
+
+\title{Misspecification: DR vs structural NLL}
+\subtitle{Final deck --- setup first, define before use}
+\author{OPC project}
+\date{2026}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\Rc}{X^{\mathrm{c}}}
+\newcommand{\Ac}{Y^{\mathrm{c}}}  % clean item matrix (Y, not A: avoids size collision)
+
+\begin{document}
+
+%======================================================================
+\begin{frame}
+  \titlepage
+  \vspace{-0.6em}
+  \footnotesize
+  A controlled simulator study: when the true click model leaves a bilinear
+  class, does propensity-aware policy optimization (DR) pull ahead of matched
+  logged likelihood (NLL), relative to a no-misspec baseline?
+\end{frame}
+
+\begin{frame}{How to read this deck}
+  \begin{enumerate}
+    \item \textbf{Part A --- Objects.} Catalog, embeddings, clicks, logger, value.
+    \item \textbf{Part B --- Experiment setup.} Build a one-parameter family of
+          worlds (intensity dial). Longest part: every symbol defined before use.
+    \item \textbf{Part C --- Train \& measure.} Restricted score classes, two
+          oracles, DR vs NLL, difference-in-differences.
+    \item \textbf{Part D --- Locked run.} Gates and confirmatory numbers.
+  \end{enumerate}
+\end{frame}
+
+%######################################################################
+\section{Part A --- Objects}
+%######################################################################
+
+\begin{frame}{Catalog}
+  Finite recommendation catalog:
+  \begin{itemize}
+    \item users $\mathcal{U}$, with count $n_U=|\mathcal{U}|$;
+    \item items $\mathcal{A}$, with count $n_A=|\mathcal{A}|$;
+    \item embedding dimension $d$ (locked $d{=}32$).
+  \end{itemize}
+  A \textbf{policy} $\pi$ assigns, to each user $u$, a distribution
+  $\pi(\cdot\mid u)$ over items.
+  The success metric is click-through rate (CTR) under that policy.
+\end{frame}
+
+\begin{frame}{Two embedding tables}
+  From a BPR factorization of organic data we get \textbf{clean} matrices
+  \[
+    \Rc\in\R^{n_U\times d},
+    \qquad
+    \Ac\in\R^{n_A\times d},
+  \]
+  with rows $\bm{x}^{\mathrm{c}}_u$ (user) and $\bm{y}^{\mathrm{c}}_a$ (item).
+
+  \vspace{0.4em}
+  Optional \textbf{representation bias} then produces the matrices that the
+  logger and all learners actually see:
+  \[
+    X\in\R^{n_U\times d},
+    \qquad
+    Y\in\R^{n_A\times d},
+  \]
+  with rows $\bm{x}_u$ and $\bm{y}_a$.
+
+  \textbf{Rule:} truth uses clean vectors; learning uses biased vectors.
+  That mismatch is held fixed across the intensity dial below---it is
+  \emph{not} the residual we introduce.
+\end{frame}
+
+\begin{frame}{Click probabilities (baseline world)}
+  True click probability
+  \[
+    q^\star(u,a)\;=\;\sigma\bigl(\ell^\star(u,a)\bigr),\qquad
+    \sigma(z)=\frac{1}{1+e^{-z}}.
+  \]
+  In the \textbf{baseline} world (no residual yet), the true logit is bilinear
+  in the clean vectors:
+  \[
+    \ell^\star_0(u,a)
+      \;=\;
+    \alpha\,\tilde z_1(u,a)
+      \;+\;
+    b_0.
+  \]
+  Here $\tilde z_1$ is the clean score
+  $z_1(u,a)=\langle\bm{x}^{\mathrm{c}}_u,\bm{y}^{\mathrm{c}}_a\rangle$
+  standardized over catalog pairs, $\alpha>0$ sets the slope, and $b_0$ sets
+  the level. (How $\alpha$ and $b_0$ are chosen: Part~B.)
+\end{frame}
+
+\begin{frame}{Logging policy and logged data}
+  User traffic weights: a prior $\mu$ on $\mathcal{U}$ (normalized).
+  The logger scores with \textbf{biased} vectors and temperature $T_{\log}>0$:
+  \[
+    \pi_0(a\mid u)
+      \;=\;
+    \frac{\exp\!\bigl(\langle\bm{x}_u,\bm{y}_a\rangle / T_{\log}\bigr)}
+         {\sum_{a'\in\mathcal{A}}
+            \exp\!\bigl(\langle\bm{x}_u,\bm{y}_{a'}\rangle / T_{\log}\bigr)}.
+  \]
+  One logged row is $(u,a,r,p)$ with
+  $u\sim\mu$, $a\sim\pi_0(\cdot\mid u)$,
+  $r\sim\mathrm{Bernoulli}(q^\star(u,a))$,
+  and $p=\pi_0(a\mid u)$ stored exactly.
+
+  Learners never see $q^\star$ or clean vectors---only $(u,a,r,p)$ and $(X,Y)$.
+\end{frame}
+
+\begin{frame}{Policy value and scores}
+  Value of a policy:
+  \[
+    V(\pi)
+      \;=\;
+    \sum_{u}\mu(u)\sum_{a}\pi(a\mid u)\, q^\star(u,a).
+  \]
+  A \textbf{score} is any map $f:\mathcal{U}\times\mathcal{A}\to\R$.
+  Its greedy policy picks $\arg\max_a f(u,a)$; we write $V_{\mathrm{gr}}(f)$
+  for that CTR.
+
+  Primary study numbers are exact $V_{\mathrm{gr}}$ on the simulator
+  (not doubly-robust estimates of value).
+\end{frame}
+
+%######################################################################
+\section{Part B --- Experiment setup}
+%######################################################################
+
+\begin{frame}{What changes with the intensity dial?}
+  We want a one-parameter family of worlds, later written with dial
+  $\gamma\ge 0$, such that:
+  \begin{enumerate}
+    \item observed features $(X,Y)$ and the logger recipe stay fixed;
+    \item only the true click field $q^\star$ changes with $\gamma$;
+    \item at $\gamma{=}0$, truth is bilinear in \emph{clean} features;
+    \item as $\gamma$ grows, truth becomes hard for likelihood fits that are
+          bilinear (or affine-bilinear) in the \emph{biased} features learners see;
+    \item a feature-free noise control of comparable strength must \emph{not}
+          open the same value-vs-likelihood gap (else we added only variance).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Who sees what}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Actor & Sees \\
+    \midrule
+    Truth / residual construction &
+      clean $\Rc,\Ac$; residual field; $q^\star$ \\
+    Logger &
+      biased $X,Y$; temperature $T_{\log}$ \\
+    Learners &
+      biased $X,Y$; logged $(u,a,r,p)$ only \\
+    Class oracles (Phase~0a) &
+      biased $X,Y$; exact $q^\star$ (no sampling noise) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.5em}
+  \textbf{Locked feature cell ``combined-high'':}
+  all three bias types (warp, group, vector) at level \texttt{high},
+  calibrated so biased vectors keep roughly half the clean ranking signal.
+\end{frame}
+
+\begin{frame}{Representation bias $\neq$ residual}
+  \begin{itemize}
+    \item \textbf{Bias} changes which features the logger and learners see.
+          It is present at every intensity, including the baseline.
+    \item \textbf{Residual} changes the true conditional click probabilities
+          while those observed features stay fixed.
+  \end{itemize}
+  Because bias already makes learners' features imperfect at baseline,
+  absolute DR$-$NLL at high intensity is not the right estimand.
+  We will use a \textbf{difference-in-differences}: how much that gap
+  \emph{widens} when we turn the residual on (Part~C).
+\end{frame}
+
+\begin{frame}{Preview: two oracles and a gap}
+  Inside a restricted score class $\mathcal{F}$ on biased features, define
+  (formally in Part~C):
+  \begin{itemize}
+    \item \textbf{value oracle:} $f$ maximizing $V(\pi_f)$;
+    \item \textbf{likelihood oracle:} $f$ maximizing expected logged Bernoulli
+          likelihood of $q^\star$ under $\pi_0$.
+  \end{itemize}
+  Their greedy-CTR gap
+  \[
+    \Delta_{\mathrm{proj}}
+      \;=\;
+    V_{\mathrm{gr}}(f^{\mathrm{val}})
+      \;-\;
+    V_{\mathrm{gr}}(f^{\mathrm{lik}})
+  \]
+  is the population signal that misspecification opens a wedge between
+  ``fit clicks under the logger'' and ``rank for value.''
+
+  Setup goal: make $\Delta_{\mathrm{proj}}$ grow with the intensity dial,
+  with noise controls staying near flat.
+\end{frame}
+
+\begin{frame}{Baseline calibration ($\gamma{=}0$)}
+  Per seed, calibrate the clean bilinear world:
+  \begin{enumerate}
+    \item Choose slope $\alpha$ so that average best-item CTR
+          $\E_u[\max_a q^\star(u,a)]$ equals a target (locked $0.30$).
+    \item Equivalently write
+          $\ell^\star_0=\alpha\,\tilde z_1+b_0$ with
+          $\tilde z_1$ unit-sd over catalog pairs
+          (so $s_{\mathrm{env}}=\alpha/\mathrm{sd}(z_1)$ in code).
+    \item Choose offset $b_0$ so mean $q^\star$ on a fixed
+          \textbf{reference sample} of pairs equals $0.05$.
+  \end{enumerate}
+  The reference sample is \emph{not} the study logger's traffic; it is a
+  frozen calibration set used only to pin the CTR level.
+\end{frame}
+
+\begin{frame}{Design requirements for the residual field $\phi$}
+  We will add a field $\phi(u,a)$ and dial it with intensity $\gamma$:
+  intended logit form
+  \[
+    \ell^\star_\gamma(u,a)
+      \;=\;
+    \alpha\bigl(\tilde z_1(u,a)+\gamma\,\phi(u,a)\bigr)+b'(\gamma).
+  \]
+  Requirements on $\phi$ (construction map on the next slides):
+  \begin{enumerate}
+    \item \textbf{Feature-dependent} --- a policy that sees features can exploit it.
+    \item \textbf{Hard for linear-in-features scores} --- low correlation with
+          bilinear / affine-bilinear fits on the clean (and, ideally, biased) features.
+    \item \textbf{Not absorbable by intercepts} --- remove user/item means.
+    \item \textbf{Unit catalog-pair scale} --- so $\gamma$ is a relative sd dial
+          (residual logit sd $\approx\gamma\alpha$ when $\mathrm{sd}(\phi)=1$).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Why not feature-free noise?}
+  Pure noise (even low-rank noise independent of embeddings) can hurt
+  likelihood fits, but no feature-based policy class can systematically
+  exploit it---so DR should not open a recoverable value gap.
+
+  That idea becomes the \textbf{NC1} control later:
+  factored Gaussian noise, double-centered, intended same scale, no dependence
+  on $\bm{x}^{\mathrm{c}},\bm{y}^{\mathrm{c}}$.
+\end{frame}
+
+\begin{frame}{Construction map}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Requirement & Construction step \\
+    \midrule
+    Feature-dependent & random projections of clean embeddings \\
+    Off BPR axes; rank-$m$ & matrices $G,H\in\R^{d\times m}$ \\
+    Hard for linear scores & even coordinate transform $\psi$ \\
+    Not absorbable by intercepts & double centering \\
+    Calibrated strength & normalize; dial with $\gamma$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Step 1 --- random projections $G$ and $H$}
+  Fix rank $m$ (locked $m{=}4$) and a seed-derived RNG.
+  Draw
+  \[
+    G,H\in\R^{d\times m},
+    \qquad
+    G_{jk},H_{jk}\stackrel{\mathrm{iid}}{\sim}\mathcal{N}(0,1).
+  \]
+  \textbf{Why these matrices (not ``orthogonal to $z_1$'')}
+  \begin{enumerate}
+    \item \textbf{Rotate off BPR axes.} Applying $\psi$ in the raw BPR basis
+          would make the residual depend on an arbitrary coordinate system.
+    \item \textbf{Separate user and item directions.} User-side $G$ and item-side
+          $H$ are independent, so the interaction is not a rewrite of $z_1$.
+    \item \textbf{Rank $m$.} Controls complexity; factored form stays cheap.
+  \end{enumerate}
+  Approximate decorrelation with $z_1$ is measured, not enforced
+  (the code's ``project orthogonal'' hook is currently a no-op).
+\end{frame}
+
+\begin{frame}{Step 2 --- standardized projected coordinates}
+  \[
+    \widetilde{T}_u=\Rc\,G,\qquad
+    \widetilde{T}_a=\Ac\,H,
+  \]
+  then per coordinate $k=1,\ldots,m$,
+  \[
+    t_{u,k}
+      =\frac{\widetilde{T}_{u,k}}{\mathrm{sd}_{u'}(\widetilde{T}_{u',k})},
+    \qquad
+    t_{a,k}
+      =\frac{\widetilde{T}_{a,k}}{\mathrm{sd}_{a'}(\widetilde{T}_{a',k})}.
+  \]
+  \textbf{Why standardize?} Later $\psi$ has a kink at $|t|{=}1$.
+  Unit-sd coordinates put that kink at one standard deviation for every
+  coordinate, so no single projection dominates by scale alone.
+\end{frame}
+
+\begin{frame}{Interlude --- the bilinear placebo (where PL stops)}
+  If we formed
+  \[
+    z_2(u,a)
+      \;=\;
+    m^{-1/2}\sum_{k=1}^{m} t_{u,k}\,t_{a,k}
+      \;=\;
+    (\bm{x}^{\mathrm{c}}_u)^\top
+      \bigl(m^{-1/2} G\,D_u D_a H^\top\bigr)
+      \bm{y}^{\mathrm{c}}_a,
+  \]
+  this would be an \emph{exact} rank-$m$ bilinear form on clean features
+  (free $M$ on clean features can represent it exactly).
+
+  Family \textbf{PL} stops here (skip $\psi$): same construction style and
+  intended magnitude, still bilinear---checks that nonlinearity, not just
+  ``extra bilinear mass,'' drives the oracle gap.
+  (PL uses its own RNG stream keyed by family name; not the identical draw.)
+\end{frame}
+
+\begin{frame}{Step 3 --- even transform $\psi$ (defined here)}
+  Locked choice (sharpness fixed at $1$):
+  \[
+    \psi(t)\;=\;\tanh(t^2-1).
+  \]
+  Properties used:
+  \begin{itemize}
+    \item \textbf{Even:} $\psi(-t)=\psi(t)$.
+    \item \textbf{Nonlinear:} not a linear rescaling of $t$.
+  \end{itemize}
+  \textbf{Why even helps.} Projected coordinates are roughly symmetric under
+  $t\mapsto -t$. Then $\psi(t)$ is even while any linear feature of $t$ is odd,
+  so $\mathrm{Corr}\bigl(\psi(t),t\bigr)\approx 0$. An odd map such as $t^3$
+  retains $\mathrm{Corr}(t^3,t)=3\neq 0$ and leaks into bilinear fits.
+\end{frame}
+
+\begin{frame}{Worked sketch ($m{=}1$): evenness changes rankings}
+  Suppose one coordinate with values
+  $t_u\in\{0,1,2\}$ and $t_a\in\{-2,0,2\}$.
+  Then $\psi(t)=\tanh(t^2-1)$ gives approximately
+  \[
+    \psi(0)\approx -0.76,\;
+    \psi(\pm 1)=0,\;
+    \psi(\pm 2)\approx 0.995.
+  \]
+  Items with $t_a{=}{+}2$ and $t_a{=}{-}2$ get the \emph{same} residual
+  contribution; any linear score in $t_a$ would give them opposite signs.
+  So $\phi$ can flip rankings among items that look similar under $z_1$.
+\end{frame}
+
+\begin{frame}{Step 4 --- residual before centering}
+  Apply $\psi$ to each coordinate, then take matching products
+  (this is \emph{not} $\psi(z_2)$):
+  \[
+    g_{u,k}=m^{-1/2}\psi(t_{u,k}),
+    \qquad
+    h_{a,k}=\psi(t_{a,k}),
+  \]
+  \[
+    \phi_{\mathrm{raw}}(u,a)
+      \;=\;
+    \sum_{k=1}^{m} g_{u,k}\, h_{a,k}.
+  \]
+  In words: $\phi_{\mathrm{raw}}$ is \textbf{bilinear in even feature maps}
+  of the clean embeddings. An MLP on features can in principle approximate
+  those maps (Phase~2); a plain bilinear map on raw features cannot.
+\end{frame}
+
+\begin{frame}{Step 5 --- double centering}
+  Intercepts in rich score classes can absorb per-user or per-item means.
+  Remove them with uniform catalog centering:
+  \[
+    \phi_{\mathrm{dc}}(u,a)
+      =\phi_{\mathrm{raw}}(u,a)
+       -\bar\phi_{u\cdot}
+       -\bar\phi_{\cdot a}
+       +\bar\phi_{\cdot\cdot}.
+  \]
+  \begin{itemize}
+    \item Item means $\approx$ popularity shifts (absorbable by item intercepts).
+    \item User means cancel in a softmax over items (ranking-invariant).
+  \end{itemize}
+  Means are unweighted over the catalog (not by $\mu$ or $\pi_0$).
+\end{frame}
+
+\begin{frame}{Step 6 --- normalize, then dial}
+  \textbf{Intended} normalization: divide so catalog-pair sd equals $1$,
+  \[
+    \phi
+      \;=\;
+    \frac{\phi_{\mathrm{dc}}}{\mathrm{sd}(\phi_{\mathrm{dc}})}.
+  \]
+  Then the complete true logit is
+  \[
+    \ell^\star_\gamma
+      \;=\;
+    \alpha\bigl(\tilde z_1+\gamma\,\phi\bigr)+b'(\gamma).
+  \]
+  \begin{itemize}
+    \item $\alpha$: per-seed slope from best-item CTR calibration (fixed across $\gamma$).
+    \item $\gamma$: residual intensity ($0$, $\gamma^\star/2$, $\gamma^\star$).
+    \item $b'(\gamma)$: re-solved on the same reference sample so mean $q^\star$
+          stays $0.05$ (best-item CTR is allowed to drift).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Logger freeze and common random numbers (CRN)}
+  \textbf{Freeze $T_{\log}$.}
+  At $\gamma{=}0$, sharpen temperature so the logger earns a locked share
+  of its own greedy CTR (locked share $0.8$). Reuse that same $T_{\log}$
+  at every $\gamma$ (actions stay comparable).
+
+  \vspace{0.4em}
+  \textbf{CRN (common random numbers).}
+  Across $\gamma$, reuse the same users, the same logged actions, and the
+  same uniforms $U_i\sim\mathrm{Unif}(0,1)$. Clicks are
+  \[
+    r_{i,\gamma}
+      \;=\;
+    \mathbf{1}\!\bigl[U_i < q^\star_\gamma(u_i,a_i)\bigr].
+  \]
+  Only probabilities---hence only some realized clicks---change with $\gamma$.
+  Purpose: variance reduction for paired contrasts, not identification by itself.
+\end{frame}
+
+\begin{frame}{One-change controls}
+  \begin{description}
+    \item[$R^\star$ (primary)] even maps on second-index projections, then DC + scale.
+    \item[PL] skip $\psi$; keep bilinear $z_2$-style field at intended same scale.
+          Isolates nonlinearity.
+    \item[NC1] feature-free factored Gaussian field, DC + intended same scale.
+          Should not open a recoverable value--likelihood gap.
+    \item[R-square] (design foil; not in Phase~0a run) $\psi$ on standardized
+          \emph{main} score $\tilde z_1$, then DC.
+  \end{description}
+  Phase~0a measures $\Delta_{\mathrm{proj}}(\gamma)-\Delta_{\mathrm{proj}}(0)$
+  and aborts if $R^\star$ fails pre-registered gates.
+\end{frame}
+
+\begin{frame}{Setup checklist}
+  \begin{enumerate}
+    \item Clean BPR; optional combined-high bias $\to$ logger/learner features.
+    \item Calibrate $\alpha$, $b_0$ at $\gamma{=}0$; freeze $T_{\log}$.
+    \item Draw $G,H$; form $t_{u,k},t_{a,k}$; apply $\psi$; DC; normalize $\to\phi$.
+    \item For each $\gamma$: build $\ell^\star_\gamma$, resolve $b'(\gamma)$,
+          draw clicks under CRN.
+    \item Train only on biased features + logged rows.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Locked cell (after setup is defined)}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Choice & Value \\
+    \midrule
+    Dataset & ML-1M \\
+    Feature cell & combined-high \\
+    Residual family & $R^\star$ ($m{=}4$, $\psi(t)=\tanh(t^2-1)$) \\
+    Intensities & $\gamma\in\{0,0.25,0.5\}$, $\gamma^\star{=}0.5$ \\
+    Sample size & $n{=}10^5$ logged rows; 20 HPO trials \\
+    Confirmatory seeds & $300$--$309$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+%######################################################################
+\section{Part C --- Train \& measure}
+%######################################################################
+
+\begin{frame}{Restricted score classes on biased features}
+  Oracles and learners share frozen $(\bm{x}_u,\bm{y}_a)$. Three classes
+  (not a nested chain---blob intercepts need not lie in affine-bilinear):
+  \begin{align*}
+    \mathcal{F}_{\mathrm{bilin}}
+      &=\{f=\bm{x}_u^\top M\bm{y}_a+c\},\\
+    \mathcal{F}_{\mathrm{blob}}
+      &=\{f=\bm{x}_u^\top M\bm{y}_a+\kappa_a+c\},\\
+    \mathcal{F}_{\mathrm{aff}}
+      &=\{f=\bm{x}_u^\top M\bm{y}_a
+            +\bm{w}^\top\bm{y}_a+\bm{v}^\top\bm{x}_u+c\}.
+  \end{align*}
+  OPC linear maps land in $\mathcal{F}_{\mathrm{aff}}$.
+  Published BLOB's point estimate lands in $\mathcal{F}_{\mathrm{blob}}$.
+\end{frame}
+
+\begin{frame}{Softmax policy from a score}
+  \[
+    \pi_f(a\mid u)
+      \;=\;
+    \frac{\exp\!\bigl(f(u,a)\bigr)}
+         {\sum_{a'}\exp\!\bigl(f(u,a')\bigr)}.
+  \]
+  Terms constant in $a$ cancel. Positive rescaling of $f$ sharpens $\pi_f$
+  without changing $\arg\max_a f$.
+\end{frame}
+
+\begin{frame}{Value oracle and likelihood oracle}
+  \textbf{Value} (exact; no logged data):
+  \[
+    J_{\mathrm{val}}(f)=V(\pi_f),\qquad
+    f^{\mathrm{val}}_\gamma\in\arg\max_{f\in\mathcal{F}} J_{\mathrm{val}}(f).
+  \]
+  \textbf{Likelihood} (infinite logger data):
+  \[
+    J_{\mathrm{lik}}(f)
+      =\sum_u\mu(u)\sum_a\pi_0(a\mid u)\,
+        \mathrm{CE}\bigl(q^\star(u,a),\sigma(f(u,a))\bigr),
+  \]
+  with $\mathrm{CE}(q,p)=-q\log p-(1-q)\log(1-p)$.
+  Hyperparameters for $f^{\mathrm{lik}}$ are chosen by $J_{\mathrm{lik}}$,
+  not by greedy value.
+\end{frame}
+
+\begin{frame}{Projection gap}
+  \[
+    \Delta_{\mathrm{proj}}(\gamma)
+      \;=\;
+    V_{\mathrm{gr}}(f^{\mathrm{val}}_\gamma)
+      \;-\;
+    V_{\mathrm{gr}}(f^{\mathrm{lik}}_\gamma).
+  \]
+  Large when the best likelihood fit ranks badly for value.
+  Gate G2 asks
+  $\Delta_{\mathrm{proj}}(\gamma^\star)-\Delta_{\mathrm{proj}}(0)\ge 2.5$ CTR pt
+  (locked mean $\approx 6.53$ under $R^\star$).
+\end{frame}
+
+\begin{frame}{OPC linear policy class}
+  Shared corrections on biased vectors, init at identity:
+  \[
+    \bm{u}'=(I+D_u)\bm{x}+\bm{b}_u,\qquad
+    \bm{a}'=(I+D_a)\bm{y}+\bm{b}_a,
+  \]
+  \[
+    f_\theta(u,a)=s\,\langle\bm{u}',\bm{a}'\rangle,\qquad
+    \pi_\theta=\softmax(f_\theta/T_{\log}).
+  \]
+  Starts at the logger's ranking features ($D,\bm{b}\leftarrow 0$).
+\end{frame}
+
+\begin{frame}{Raw DR vs logged NLL}
+  \textbf{DR (primary).} With IW $w=\pi_\theta(a\mid u)/p$ and cross-fit $\hat q$,
+  \[
+    \widehat{V}^{\mathrm{DR}}
+      =\sum_{a'}\pi_\theta(a'\mid u)\,\hat q(u,a')
+       +w\bigl(r-\hat q(u,a)\bigr).
+  \]
+  Maximize the mean; select by clipped DR lower bound on validation.
+
+  \vspace{0.4em}
+  \textbf{NLL (matched baseline).}
+  \[
+    \mathcal{L}_{\mathrm{NLL}}
+      =-r\log\sigma(z_\theta)-(1-r)\log\bigl(1-\sigma(z_\theta)\bigr)
+  \]
+  on the logged action's logit $z_\theta$. No $\hat q$, no propensities;
+  select by validation NLL. Shared random-search configs pair the contrast.
+\end{frame}
+
+\begin{frame}{DiD estimand}
+  Per confirmatory seed and intensity $\gamma$,
+  \[
+    D(\gamma)
+      =V_{\mathrm{gr}}(\pi^{\mathrm{OPC/DR}}_{\gamma})
+       -V_{\mathrm{gr}}(\pi^{\mathrm{NLL}}_{\gamma}),
+    \qquad
+    \mathrm{DiD}
+      =D(\gamma^\star)-D(0).
+  \]
+  Go: mean DiD $\ge 0.5$ CTR pt, CI lower bound $>0$,
+  $\ge 7/10$ same sign, $|\mathrm{DiD}|$ under NC1 $\le 0.3$.
+
+  Why DiD? Bias alone can make $D(0)<0$ (NLL wins at baseline).
+  The claim is that the residual \emph{widens} DR's relative advantage.
+\end{frame}
+
+\begin{frame}{Phase~2 and BLOB-class (same estimand)}
+  \textbf{Phase~2:} matched transform
+  $\bm{u}'=(I+D)\bm{x}+\bm{b}+\mathrm{MLP}_{64}(\bm{x})$
+  for OPC (DR) vs CausE-cap (likelihood-style).
+
+  \textbf{BLOB-class lean check:} train
+  $f=s(\bm{x}^\top M\bm{y}+\kappa)+b$ under DR and under NLL
+  (not the published variational ELBO)---asks whether BLOB's high absolute
+  level is the score class or the loss/prior.
+\end{frame}
+
+%######################################################################
+\section{Part D --- Locked run (all results)}
+%######################################################################
+
+\begin{frame}{Locked cell \& reporting scope}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Item & Value \\
+    \midrule
+    Dataset & ML-1M (anime out: Phase~0b CausE collapse) \\
+    Residual & $R^\star$=\texttt{rstar}, $m{=}4$, $\psi=\tanh(t^2{-}1)$ \\
+    $\gamma^\star$ / features & $0.5$ / combined-high \\
+    $n$, trials, seeds & $10^5$, 20, confirmatory $300$--$309$ \\
+    Primary $D$ & exact greedy CTR: OPC/DR $-$ NLL/NLL \\
+    Primary DiD & $D(\gamma^\star)-D(0)$; SEOI $0.5$ CTR pt \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Phase 0a --- oracle gates (calib seeds 200--202)}
+  Chosen cell: $R^\star$ $\times$ combined-high $\times$ $\gamma{=}0.5$ (PASS).
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}llc@{}}
+    \toprule
+    Gate & Criterion & Result \\
+    \midrule
+    G1 & $\ge 20\%$ argmax flip & mean $0.91$ \\
+    G2 & $\Delta\Delta_{\mathrm{proj}}\ge 2.5$ pt & mean $6.53$ (min $6.19$) \\
+    G3 & value$-$logger $\ge 9$ pt & mean $22.2$ \\
+    G4 & $|\Delta V_{\log}|\le 1$; ESS $\pm 20\%$ & drift $0.91$; ESS ok \\
+    G5 & NC1 $|\Delta\Delta_{\mathrm{proj}}|\le 0.5$ & mean $0.23$, max $0.34$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \footnotesize
+  PL at same cell: $\Delta\Delta_{\mathrm{proj}}\sim 2.1$ pt (below G2).
+  On \texttt{none}, $R^\star$ never clears G3$\wedge$G4 jointly.
+\end{frame}
+
+\begin{frame}{Phase 1 --- primary linear DiD (go)}
+  \[
+    \widehat{\mathrm{DiD}}=+1.53\text{ pt},\quad
+    95\%\ \mathrm{CI}\ [+0.97,+2.09],\quad
+    \mathrm{signs}\ 10/10.
+  \]
+  Go: point $\ge 0.5$ / CI LB $>0$ / signs $\ge 7/10$: all pass.
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $\gamma$ & mean $D$ (pt) & sd & $n$ \\
+    \midrule
+    $0$ & $-1.07$ & $1.07$ & $10$ \\
+    $0.25$ & $-0.70$ & $1.04$ & $10$ \\
+    $0.5$ & $+0.46$ & $1.16$ & $10$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Phase 1 --- arm means (greedy CTR \%)}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    $\gamma$ & OPC/DR & NLL & DM & NLL/DR \\
+    \midrule
+    $0$ & $16.99$ & $18.06$ & $17.34$ & $14.10$ \\
+    $0.25$ & $17.26$ & $17.96$ & $17.56$ & $13.96$ \\
+    $0.5$ & $18.42$ & $17.96$ & $17.61$ & $14.57$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  NLL flat; OPC rises $+1.43$ pt from $\gamma{=}0$ to $\gamma^\star$.
+  Kill checks: OPC$-$DM DiD $\approx{+}1.17$ (not DR$\approx$DM);
+  OPC$-$NLL/DR stays large ($\sim{+}3$ pt at $\gamma^\star$).
+\end{frame}
+
+\begin{frame}{Phase 1 --- per-seed DiD (pt)}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $300$ & $301$ & $302$ & $303$ & $304$ \\
+    $+1.26$ & $+2.23$ & $+0.13$ & $+2.33$ & $+0.66$ \\
+    \midrule
+    $305$ & $306$ & $307$ & $308$ & $309$ \\
+    $+2.06$ & $+2.27$ & $+2.10$ & $+0.88$ & $+1.36$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  All ten confirmatory seeds positive.
+\end{frame}
+
+\begin{frame}{NC1 negative control}
+  Same recipe, residual family NC1 (feature-free noise).
+  \[
+    \mathrm{DiD}_{\mathrm{NC1}}=+0.20\text{ pt},\quad
+    \mathrm{CI}\ [-0.08,+0.49],\quad
+    |\mathrm{DiD}|\le 0.3\ \mathrm{pass}.
+  \]
+  Mean $D$: $\gamma{=}0$ $-1.07$; $\gamma^\star$ $-0.87$.
+  \footnotesize
+  Per-seed DiD (pt):
+  $-0.11$, $-0.58$, $+0.17$, $-0.14$, $+0.63$,
+  $+0.68$, $+0.40$, $+0.10$, $+0.34$, $+0.53$.
+\end{frame}
+
+\begin{frame}{Phase 2 --- matched mlp64 DiD}
+  $D=$ OPC-mlp64 $-$ CausE-cap-mlp64 (same \texttt{linear+mlp}, hidden $64$).
+  \[
+    \mathrm{DiD}=+2.32\text{ pt},\quad
+    \mathrm{CI}\ [+1.11,+3.54],\quad
+    9/10\ \mathrm{signs}.
+  \]
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $\gamma$ & mean $D$ (pt) & sd & $n$ \\
+    \midrule
+    $0$ & $-1.46$ & $0.44$ & $10$ \\
+    $0.25$ & $-0.87$ & $0.37$ & $10$ \\
+    $0.5$ & $+0.87$ & $1.50$ & $10$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Phase 2 --- absolute levels \& refs}
+  Greedy CTR \% at $\gamma^\star$:
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    Method & mean \% \\
+    \midrule
+    OPC-mlp64 & $19.55$ \\
+    CausE-cap-mlp64 & $18.86$ \\
+    CausE-cap-linear & $19.04$ \\
+    BLOB-l10-nq (published) & $20.09$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Refs DiD (OPC-mlp $-$ ref):
+  vs CausE-linear $+1.86$ $[+1.01,+2.71]$ $10/10$;
+  vs BLOB $+1.20$ $[+0.54,+1.85]$ $8/10$
+  (OPC still trails BLOB in \emph{level}).
+\end{frame}
+
+\begin{frame}{Phase 2 --- selection vs best-of-20}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Estimand & Selected & Best-of-20 \\
+    \midrule
+    Phase-2 DiD & $+2.32$ & $+1.07$ (still $\ge$ SEOI, $9/10$) \\
+    Phase-2 $D(\gamma^\star)$ & $+0.87$ & $-0.23$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  CausE NLL selection leaves $\sim 1.3$ pt on the table at $\gamma^\star$
+  vs OPC's $\sim 0.2$ pt: the \textbf{level} flip is partly selection;
+  the \textbf{DiD} is not.
+\end{frame}
+
+\begin{frame}{Phase 2 --- per-seed DiD (pt)}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $300$ & $301$ & $302$ & $303$ & $304$ \\
+    $+3.13$ & $+4.03$ & $+1.22$ & $+2.48$ & $-0.24$ \\
+    \midrule
+    $305$ & $306$ & $307$ & $308$ & $309$ \\
+    $+0.83$ & $+3.56$ & $+4.80$ & $+0.34$ & $+3.10$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Nine of ten positive (seed $304$ is the sole negative).
+\end{frame}
+
+\begin{frame}{Sensitivities (seeds 300--304)}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}llc@{}}
+    \toprule
+    Check & DiD / level & Notes \\
+    \midrule
+    Primary (same 5 seeds) & $+1.32$ pt, $5/5$ & subset of Phase~1 \\
+    Harmonic weights $0.1$ & $+1.84$ $[+0.42,+3.25]$, $5/5$ & still $\ge$ SEOI \\
+    Harmonic OPC at $\gamma^\star$ & $19.72\%$ & vs primary OPC $18.39\%$ \\
+    IPS ($\hat q{=}0$) at $\gamma^\star$ & OPC $17.45\%$ & loses vs NLL ($-0.48$ pt) \\
+    Oracle-$\hat q$ & --- & skipped / no summaries \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Phase 3 --- logger greedy share $0.95$}
+  Threat: stronger logger mass; same linear DiD recipe.
+  \[
+    \mathrm{DiD}=+2.45\text{ pt},\quad
+    \mathrm{CI}\ [+1.86,+3.05],\quad
+    10/10.
+  \]
+  Mean $D$: $\gamma{=}0$ $-0.24$; $\gamma^\star$ $+2.21$.
+  DiD \emph{widens} vs Phase~1 ($+1.53$), does not kill the result.
+\end{frame}
+
+\begin{frame}{BLOB-class lean DiD (fairness check)}
+  Same residual world; free $M,\kappa$ under DR and NLL
+  (not published ELBO). Seeds $300$--$304$.
+  \[
+    \mathrm{DiD}=+1.31\text{ pt},\quad
+    \mathrm{CI}\ [+0.12,+2.49],\quad
+    4/5.
+  \]
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $\gamma$ & OPC (blob cls) & NLL (blob cls) & $D$ \\
+    \midrule
+    $0$ & $16.14\%$ & $17.11\%$ & $-0.97$ \\
+    $0.5$ & $17.40\%$ & $17.06\%$ & $+0.34$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Pattern matches Phase~1; levels $\ll$ published BLOB $\sim 20\%$.
+\end{frame}
+
+\begin{frame}{Mechanism summary}
+  \begin{itemize}
+    \item Phase~0a: $\Delta_{\mathrm{proj}}$ widens $\sim 6.5$ pt under $R^\star$;
+          PL $\sim 2.1$; NC1 near null.
+    \item Phase~1: NLL flat ($18.06\to 17.96$); OPC linear $+1.43$ pt
+          ($16.99\to 18.42$).
+    \item Phase~2: OPC mlp $+2.01$ pt ($17.54\to 19.55$); residual helps both,
+          mlp more.
+    \item Pre-registered rough $D$-hat $\sim 2$--$4$ pt; observed linear DiD
+          $+1.53$ (inside ballpark, lower end).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Results at a glance}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Estimand & Result \\
+    \midrule
+    Phase~1 DiD (OPC$-$NLL, linear) & $+1.53$ $[+0.97,+2.09]$ $10/10$ \\
+    NC1 DiD & $+0.20$ $[-0.08,+0.49]$ pass \\
+    Phase~2 DiD (OPC$-$CausE mlp) & $+2.32$ $[+1.11,+3.54]$ $9/10$ \\
+    Phase~2 best-of-20 DiD & $+1.07$ (still $\ge$ SEOI) \\
+    Harmonic DiD (5 seeds) & $+1.84$ $[+0.42,+3.25]$ $5/5$ \\
+    Phase~3 lgs$0.95$ DiD & $+2.45$ $[+1.86,+3.05]$ $10/10$ \\
+    BLOB-class DiD (5 seeds) & $+1.31$ $[+0.12,+2.49]$ $4/5$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Claim / non-claim}
+  \begin{block}{Claim}
+    On this locked residual world, matched-capacity raw DR gains on matched
+    logged NLL as $\gamma:0\to\gamma^\star$ (linear DiD $+1.53$; mlp vs CausE-cap
+    $+2.32$), with NC1 near-null and go checks passed. Setup opens
+    $\Delta_{\mathrm{proj}}$ via even feature maps on a second projection index.
+  \end{block}
+  \begin{block}{Do not claim}
+    DR fixes confounding; generalization beyond ML+$R^\star$;
+    OPC-mlp vs CausE-linear as objective evidence;
+    beating published BLOB in absolute level; realism of $R^\star$; anime.
+  \end{block}
+\end{frame}
+
+\end{document}

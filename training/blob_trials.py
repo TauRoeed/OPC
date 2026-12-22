@@ -41,12 +41,15 @@ DIVERGED_NLL = 1e9
 BLOB_DEFAULTS = {"families": ["nq"], "n_trials": None, "lr_range": list(BLOB_LR_RANGE), "epochs": list(BLOB_EPOCHS),
                  "wa_m": list(BLOB_WA_M), "wb_m": list(BLOB_WB_M), "kappa_s": list(BLOB_KAPPA_S), "batch_size": 1024,
                  "temper": True, "norm": True, "alias_loc": True, "device": "auto", "source_scale": "rms",
-                 "pick_diagnostics": False, "policy_dir": None, "seed_tag": None, "variants": ["released"]}
+                 "pick_diagnostics": False, "policy_dir": None, "seed_tag": None, "variants": ["released"],
+                 "dr_finetune": False, "dr_finetune_frac": 0.5, "dr_finetune_lr_scale": 1.0}
 
 
-def blob_method_label(family: str, variant: str = "released") -> str:
-    """``blob_<family>`` for the released prior; ``blob_<variant>_<family>`` (e.g. ``blob_l100_nq``) otherwise."""
-    return f"blob_{family}" if variant == "released" else f"blob_{variant.lower()}_{family}"
+def blob_method_label(family: str, variant: str = "released", *, dr_finetune: bool = False) -> str:
+    """``blob_<family>`` for the released prior; ``blob_<variant>_<family>`` (e.g. ``blob_l100_nq``) otherwise.
+    With DR fine-tune, append ``_drft``."""
+    base = f"blob_{family}" if variant == "released" else f"blob_{variant.lower()}_{family}"
+    return f"{base}_drft" if dr_finetune else base
 
 
 def parse_variant(spec: str, n_items: int) -> tuple[float, float]:
@@ -88,6 +91,13 @@ def add_blob_arguments(parser) -> None:
                         "supplementary tuning run on the same worlds.")
     g.add_argument("--blob-pick-diagnostics", action="store_true",
                    help="Record every trial's pick-level diagnostics (training/policy_diagnostics.py).")
+    g.add_argument("--blob-dr-finetune", action="store_true",
+                   help="After BLOB-ELBO fit, fine-tune ranking vectors with raw DR and select by val DR-LB "
+                        "(labels get _drft; see PROTOCOL_DRAFT_cause_blob_drft.md).")
+    g.add_argument("--blob-dr-finetune-frac", type=float, default=0.5,
+                   help="Fine-tune epochs = max(1, round(frac * native epochs)) (default 0.5).")
+    g.add_argument("--blob-dr-finetune-lr-scale", type=float, default=1.0,
+                   help="Multiply the trial's native lr for the DR fine-tune Adam (default 1).")
 
 
 def blob_options_from_args(args) -> dict:
@@ -97,7 +107,10 @@ def blob_options_from_args(args) -> dict:
             "kappa_s": [float(x) for x in args.blob_kappa_s], "batch_size": int(args.blob_batch_size),
             "temper": not bool(args.blob_no_temper), "device": str(args.blob_device),
             "pick_diagnostics": bool(args.blob_pick_diagnostics), "seed_tag": args.blob_seed_tag,
-            "variants": list(args.blob_variants)}
+            "variants": list(args.blob_variants),
+            "dr_finetune": bool(getattr(args, "blob_dr_finetune", False)),
+            "dr_finetune_frac": float(getattr(args, "blob_dr_finetune_frac", 0.5)),
+            "dr_finetune_lr_scale": float(getattr(args, "blob_dr_finetune_lr_scale", 1.0))}
 
 
 def supplied_source(dataset: dict, scale: str = "rms") -> tuple[np.ndarray, np.ndarray]:
@@ -171,6 +184,11 @@ def blob_trainer_trial(
     opts = {**BLOB_DEFAULTS, **(options or {})}
     if str(sampler) != "random":
         raise ValueError("the BLOB arm uses the paired random sampler")
+    dr_finetune = bool(opts.get("dr_finetune"))
+    ft_frac = float(opts.get("dr_finetune_frac", 0.5))
+    ft_lr_scale = float(opts.get("dr_finetune_lr_scale", 1.0))
+    if dr_finetune:
+        opts = {**opts, "temper": True}  # need q_hat + DR-LB
     n_trials = int(opts["n_trials"] or n_trials)
     dist = _distributions(tuple(opts["lr_range"]), tuple(opts["epochs"]), tuple(opts["wa_m"]), tuple(opts["wb_m"]),
                           tuple(opts["kappa_s"]))
@@ -214,6 +232,10 @@ def blob_trainer_trial(
             best_vectors = {v: None for v in variants}
             t_study = time.time()
             order_seed = derive_seed(seed, *labels_seed, "order")
+            ft_train = None
+            if dr_finetune:
+                from training.ref_dr_finetune import dr_finetune_vectors, split_ft_epochs
+                ft_train = {k: warm[k] for k in ("x", "a", "r", "x_idx", "pscore")}
             for epochs, group in sorted(groups.items()):
                 t0 = time.time()
                 priors = [BlobPriors(wa_m=float(tr.params.get("wa_m", opts["wa_m"][0])),
@@ -242,21 +264,40 @@ def blob_trainer_trial(
                         ux, ia = pol.policy_vectors()
                         z = (ux[val_users] * ia[val_actions]).sum(1) + wc  # the click model includes w_c
                         m = prediction_metrics(z, val_labels)
+                        v_soft = float(calc_reward(dataset, SimpleNamespace(user_emb=ux, item_emb=ia,
+                                                                            temperature=1.0, action_chunk=8192)))
+                        v_greedy = float(calc_greedy_reward(dataset, ux, ia))
                         rec.update({"val_nll": m["nll"] if np.isfinite(m["nll"]) else DIVERGED_NLL,
                                     "val_mse": m["mse"], "val_auc": m["auc"],
-                                    "value": float(calc_reward(dataset, SimpleNamespace(user_emb=ux, item_emb=ia,
-                                                                                        temperature=1.0,
-                                                                                        action_chunk=8192))),
-                                    "value_greedy": float(calc_greedy_reward(dataset, ux, ia)),
+                                    "value_pre_ft": v_soft, "value_greedy_pre_ft": v_greedy,
                                     **_diagnostics(model, i)})
+                        if dr_finetune and lookup is not None and rec["val_nll"] < DIVERGED_NLL:
+                            ft_epochs = split_ft_epochs(epochs, ft_frac)
+                            ux, ia, ft_info = dr_finetune_vectors(
+                                ux, ia, train_data=ft_train, scores_all=lookup,
+                                epochs=ft_epochs, lr=float(tr.params["lr"]) * ft_lr_scale,
+                                device=device, batch_size=int(opts["batch_size"]),
+                            )
+                            rec["ft_epochs"] = int(ft_info["ft_epochs"])
+                            rec["ft_finite"] = bool(ft_info["ft_finite"])
+                            v_soft = float(calc_reward(dataset, SimpleNamespace(user_emb=ux, item_emb=ia,
+                                                                                temperature=1.0, action_chunk=8192)))
+                            v_greedy = float(calc_greedy_reward(dataset, ux, ia))
+                            wc = 0.0  # ranking FT absorbs the constant; greedy ranking unchanged by wc
+                        rec.update({"value": v_soft, "value_greedy": v_greedy})
                         if lookup is not None:
                             g_hat, g_low = _greedy_dr(val, ux, ia, lookup)
                             rec.update({"val_dr_greedy": g_hat, "val_dr_greedy_low": g_low})
                         if ref is not None:
                             rec.update({f"diag_{k}": dv for k, dv in
                                         greedy_pick_diagnostics(dataset, ux, ia, offset=wc, ref=ref).items()})
-                        key = (rec["val_nll"], number)
-                        if rec["val_nll"] < DIVERGED_NLL and (best_vectors[v] is None or key < best_vectors[v][0]):
+                        if dr_finetune:
+                            key = (-float(rec.get("val_dr_greedy_low", np.nan)), number)
+                            ok = np.isfinite(rec.get("val_dr_greedy_low", np.nan))
+                        else:
+                            key = (rec["val_nll"], number)
+                            ok = rec["val_nll"] < DIVERGED_NLL
+                        if ok and (best_vectors[v] is None or key < best_vectors[v][0]):
                             best_vectors[v] = (key, (ux, ia), wc)
                     else:
                         rec.update({"val_nll": DIVERGED_NLL, "value": np.nan, "value_greedy": np.nan})
@@ -269,32 +310,41 @@ def blob_trainer_trial(
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
             for v in variants:
-                label = blob_method_label(family, v)
+                label = blob_method_label(family, v, dr_finetune=dr_finetune)
                 trials_df = all_trials[all_trials["variant"] == v].reset_index(drop=True)
                 out[label] = _variant_summary(
                     dataset, family, v, scales[v], label, trials_df, best_vectors[v], n=n, opts=opts, stage=stage,
                     t_study=t_study, val=val, val_labels=val_labels, clicks=clicks, lookup=lookup, v_logger=v_logger,
-                    v_logger_greedy=v_logger_greedy, v_uniform=v_uniform)
+                    v_logger_greedy=v_logger_greedy, v_uniform=v_uniform, dr_finetune=dr_finetune, ft_frac=ft_frac)
     return out
 
 
 def _variant_summary(dataset, family, variant, scale, label, trials_df, best_vectors, *, n, opts, stage, t_study, val,
-                     val_labels, clicks, lookup, v_logger, v_logger_greedy, v_uniform):
-    """One variant's selection (lowest validation NLL), its summary row, fair tempering and saved policy."""
+                     val_labels, clicks, lookup, v_logger, v_logger_greedy, v_uniform, dr_finetune: bool = False,
+                     ft_frac: float = 0.5):
+    """One variant's selection (val NLL, or val DR-LB when ``dr_finetune``), summary, tempering, saved policy."""
     from training.cause_trials import _tempered
     from training.policy_diagnostics import POLICY_SUFFIX, save_selected_policy
 
-    finite = trials_df[trials_df["val_nll"] < DIVERGED_NLL]
-    print(f"[blob:{label}] N={n}: {len(trials_df)} trials in {time.time() - t_study:.0f}s; finite {len(finite)}; "
-          f"best val NLL {finite['val_nll'].min() if len(finite) else float('nan'):.4f}", flush=True)
-    best = finite.loc[finite["val_nll"].idxmin()] if len(finite) else trials_df.iloc[0]
+    if dr_finetune:
+        finite = trials_df[trials_df["val_dr_greedy_low"].notna()]
+        best = finite.loc[finite["val_dr_greedy_low"].idxmax()] if len(finite) else trials_df.iloc[0]
+        sel_metric, sel_score = "val_dr_greedy_low", float(best["val_dr_greedy_low"])
+        print(f"[blob:{label}] N={n}: {len(trials_df)} trials in {time.time() - t_study:.0f}s; "
+              f"DR-LB finite {len(finite)}; best DR-LB {sel_score:.4f}", flush=True)
+    else:
+        finite = trials_df[trials_df["val_nll"] < DIVERGED_NLL]
+        best = finite.loc[finite["val_nll"].idxmin()] if len(finite) else trials_df.iloc[0]
+        sel_metric, sel_score = "val_nll", float(best["val_nll"])
+        print(f"[blob:{label}] N={n}: {len(trials_df)} trials in {time.time() - t_study:.0f}s; finite {len(finite)}; "
+              f"best val NLL {sel_score:.4f}", flush=True)
     row = {"train_size": n, "blob_family": family, "blob_variant": variant, "l_scale": float(scale[0]),
            "s_zeta": float(scale[1]), "policy_rewards": float(best["value"]),
            "policy_rewards_greedy": float(best["value_greedy"]), "initial_reward": v_logger,
            "logger_greedy": v_logger_greedy, "uniform_value": v_uniform,
            "gain_over_logger": float(best["value"]) - v_logger,
            "gain_over_logger_greedy": float(best["value_greedy"]) - v_logger_greedy,
-           "selection_val_score": float(best["val_nll"]), "selection_metric": "val_nll",
+           "selection_val_score": sel_score, "selection_metric": sel_metric,
            "val_nll": float(best["val_nll"]), "val_auc": float(best.get("val_auc", np.nan)),
            "val_size": int(len(val_labels)), "selected_trial": int(best["trial"]),
            "lr": float(best["lr"]), "epochs": int(best["epochs"]), "wa_m": float(best["wa_m"]),
@@ -305,6 +355,8 @@ def _variant_summary(dataset, family, variant, scale, label, trials_df, best_vec
            "blob_norm": bool(opts["norm"]), "blob_alias_loc": bool(opts["alias_loc"]),
            "blob_source_scale": str(opts["source_scale"]), "blob_batch_size": int(opts["batch_size"]),
            "blob_sampler": "random", "stage": str(stage), "n_total": int(n),
+           "blob_dr_finetune": bool(dr_finetune),
+           "blob_dr_finetune_frac": float(ft_frac) if dr_finetune else np.nan,
            # for the data-identity check: the same warm and validation rows as every other arm
            "train_click_sum": float(clicks.sum(dtype=np.float64)),
            "val_click_sum": float(val_labels.sum())}

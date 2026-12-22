@@ -1,0 +1,41 @@
+Using device: cuda
+Using device: cuda
+Simulation time for 25000 samples: 0.3113586902618408 seconds
+ml seed=100 w-medium.g-none.v-none N=25000 nll: G1 0.820 (biased 0.931, O1 1.000) Δ=-0.112 D1 BCE 5.7859 vs 5.6091
+Simulation time for 25000 samples: 0.061725616455078125 seconds
+ml seed=100 w-medium.g-none.v-none N=25000 ipw: G1 0.767 (biased 0.931, O1 1.000) Δ=-0.164 D1 BCE 5.5980 vs 5.6091
+Simulation time for 100000 samples: 0.10863900184631348 seconds
+ml seed=100 w-medium.g-none.v-none N=100000 nll: G1 0.947 (biased 0.931, O1 1.000) Δ=+0.015 D1 BCE 5.8136 vs 5.8011
+Simulation time for 100000 samples: 0.06545734405517578 seconds
+ml seed=100 w-medium.g-none.v-none N=100000 ipw: G1 0.930 (biased 0.931, O1 1.000) Δ=-0.001 D1 BCE 5.8274 vs 5.8011
+Simulation time for 25000 samples: 0.07736492156982422 seconds
+ml seed=100 w-high.g-none.v-none N=25000 nll: G1 0.821 (biased 0.857, O1 1.000) Δ=-0.036 D1 BCE 18.4962 vs 4.7470
+Simulation time for 25000 samples: 0.06714200973510742 seconds
+ml seed=100 w-high.g-none.v-none N=25000 ipw: G1 0.799 (biased 0.857, O1 1.000) Δ=-0.058 D1 BCE 4.8852 vs 4.7470
+Simulation time for 100000 samples: 0.10263299942016602 seconds
+ml seed=100 w-high.g-none.v-none N=100000 nll: G1 0.947 (biased 0.857, O1 1.000) Δ=+0.090 D1 BCE 5.1380 vs 4.9998
+Simulation time for 100000 samples: 0.08127236366271973 seconds
+ml seed=100 w-high.g-none.v-none N=100000 ipw: G1 0.926 (biased 0.857, O1 1.000) Δ=+0.069 D1 BCE 4.9998 vs 4.9998
+Simulation time for 25000 samples: 0.028159141540527344 seconds
+ml seed=100 medium N=25000 nll: G1 0.615 (biased 0.750, O1 0.894) Δ=-0.135 D1 BCE 15.9431 vs 3.6583
+Simulation time for 25000 samples: 0.07018852233886719 seconds
+ml seed=100 medium N=25000 ipw: G1 0.586 (biased 0.750, O1 0.894) Δ=-0.164 D1 BCE 3.6639 vs 3.6583
+Simulation time for 100000 samples: 0.11178922653198242 seconds
+ml seed=100 medium N=100000 nll: G1 0.762 (biased 0.750, O1 0.894) Δ=+0.012 D1 BCE 4.4223 vs 3.9084
+Simulation time for 100000 samples: 0.06519508361816406 seconds
+ml seed=100 medium N=100000 ipw: G1 0.759 (biased 0.750, O1 0.894) Δ=+0.009 D1 BCE 4.4196 vs 3.9084
+
+Wrote artifacts/full_study/misspec_experiment/embedding_restore_phase2/logged_restore.csv
+dataset                   bias  n_logs objective       G1  G1_biased    G1_o1  delta_G1  gap_to_o1  G3_users  G4_users  d1_bce_restored  d1_bce_biased  d1_bce_lift
+     ml                 medium   25000       ipw 0.586363   0.750000 0.894051 -0.163637   0.307688  0.142696  0.141797         3.663873       3.658347    -0.005526
+     ml                 medium   25000       nll 0.614615   0.750000 0.894051 -0.135385   0.279436  0.138860  0.144531        15.943099       3.658347   -12.284752
+     ml                 medium  100000       ipw 0.758864   0.750000 0.894051  0.008864   0.135187  0.104458  0.178125         4.419582       3.908408    -0.511174
+     ml                 medium  100000       nll 0.762131   0.750000 0.894051  0.012131   0.131920  0.104102  0.180469         4.422345       3.908408    -0.513937
+     ml   w-high.g-none.v-none   25000       ipw 0.799486   0.857069 1.000000 -0.057583   0.200514  0.037222  0.389062         4.885165       4.747009    -0.138155
+     ml   w-high.g-none.v-none   25000       nll 0.821198   0.857069 1.000000 -0.035870   0.178802  0.035352  0.381250        18.496206       4.747009   -13.749196
+     ml   w-high.g-none.v-none  100000       ipw 0.926263   0.857069 1.000000  0.069195   0.073737  0.021613  0.512891         4.999833       4.999833     0.000000
+     ml   w-high.g-none.v-none  100000       nll 0.947105   0.857069 1.000000  0.090037   0.052895  0.018469  0.543359         5.137988       4.999833    -0.138155
+     ml w-medium.g-none.v-none   25000       ipw 0.766859   0.931066 1.000000 -0.164207   0.233141  0.039889  0.383984         5.598045       5.609097     0.011052
+     ml w-medium.g-none.v-none   25000       nll 0.819552   0.931066 1.000000 -0.111513   0.180448  0.034052  0.416797         5.785936       5.609097    -0.176839
+     ml w-medium.g-none.v-none  100000       ipw 0.929597   0.931066 1.000000 -0.001469   0.070403  0.020276  0.530078         5.827382       5.801133    -0.026249
+     ml w-medium.g-none.v-none  100000       nll 0.946550   0.931066 1.000000  0.015485   0.053450  0.017113  0.560156         5.813567       5.801133    -0.012434

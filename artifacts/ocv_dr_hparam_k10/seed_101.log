@@ -1,0 +1,39 @@
+Using device: cuda
+Using device: cuda
+[seed 101] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.6947121620178223 seconds
+[seed 101] g=0 learn=50000 holdout=50000 folds=10
+[seed 101] g=0 reward model 4.5s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.20s
+[seed 101] g=0 m100 greedy=26.60 holdout=0.2495 lower=0.2336 1.9s
+[seed 101] g=0 m10 greedy=28.17 holdout=0.2662 lower=0.2605 0.6s
+[seed 101] g=0 m1 greedy=29.04 holdout=0.2755 lower=0.2702 0.6s
+[seed 101] g=0 selected m1 greedy=29.04
+[seed 101] building SoftAND gamma=1
+Simulation time for 100000 samples: 0.35916757583618164 seconds
+[seed 101] g=1 learn=50000 holdout=50000 folds=10
+[seed 101] g=1 reward model 3.6s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.25s
+[seed 101] g=1 m100 greedy=29.03 holdout=0.2428 lower=0.2245 0.9s
+[seed 101] g=1 m10 greedy=28.77 holdout=0.2575 lower=0.2514 0.6s
+[seed 101] g=1 m1 greedy=26.82 holdout=0.2526 lower=0.2392 0.7s
+[seed 101] g=1 selected m10 greedy=28.77
+[seed 101] building SoftAND gamma=10
+Simulation time for 100000 samples: 0.22030162811279297 seconds
+[seed 101] g=10 learn=50000 holdout=50000 folds=10
+[seed 101] g=10 reward model 1.0s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.39s
+[seed 101] g=10 m100 greedy=24.11 holdout=0.2705 lower=0.2170 1.0s
+[seed 101] g=10 m10 greedy=23.19 holdout=0.3027 lower=0.2000 0.7s
+[seed 101] g=10 m1 greedy=21.88 holdout=0.3161 lower=0.1925 0.6s
+[seed 101] g=10 selected m100 greedy=24.11
+[seed 101] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.30326104164123535 seconds
+[seed 101] g=100 learn=50000 holdout=50000 folds=10
+[seed 101] g=100 reward model 0.8s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.22s
+[seed 101] g=100 m100 greedy=25.88 holdout=0.2490 lower=0.2036 0.8s
+[seed 101] g=100 m10 greedy=24.90 holdout=0.2558 lower=0.2260 0.6s
+[seed 101] g=100 m1 greedy=19.96 holdout=0.3610 lower=0.1267 0.6s
+[seed 101] g=100 selected m10 greedy=24.90
+[seed 101] wrote /home/roee/git-repos/OPC/artifacts/ocv_dr_hparam_k10/seed_101.csv

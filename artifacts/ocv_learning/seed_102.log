@@ -1,0 +1,133 @@
+Using device: cuda
+Using device: cuda
+[seed 102] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.7901346683502197 seconds
+[seed 102] g=0 world+log 4.6s ctr=0.240 catalog=3533
+[seed 102] g=0 reward model 5.1s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.19s
+[seed 102] g=0 train path
+[seed 102] g=0 path epoch 0 used=dm pick=dm unresolved=False ess=1.0000
+[seed 102] g=0 path epoch 1 used=dm pick=dm unresolved=False ess=0.4006
+[seed 102] g=0 path epoch 2 used=dm pick=dm unresolved=False ess=0.3727
+[seed 102] g=0 path epoch 3 used=dm pick=dm unresolved=False ess=0.3380
+[seed 102] g=0 path epoch 4 used=dm pick=dm unresolved=False ess=0.3113
+[seed 102] g=0 path epoch 5 used=dm pick=dm unresolved=False ess=0.2914
+[seed 102] g=0 path epoch 6 used=dm pick=dm unresolved=False ess=0.2799
+[seed 102] g=0 path epoch 7 used=dm pick=dm unresolved=False ess=0.2655
+[seed 102] g=0 path epoch 8 used=dm pick=dm unresolved=False ess=0.2585
+[seed 102] g=0 path epoch 9 used=dm pick=dm unresolved=False ess=0.2515
+[seed 102] g=0 path greedy=29.68 softmax=29.19 4.4s
+[seed 102] g=0 train dm
+[seed 102] g=0 dm epoch 0 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 1 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 2 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 3 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 4 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 5 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 6 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 7 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 8 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm epoch 9 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=0 dm greedy=29.68 softmax=29.19 2.1s
+[seed 102] g=0 train ips_clip10
+[seed 102] g=0 ips_clip10 epoch 0 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 1 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 2 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 3 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 4 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 5 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 6 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 7 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 8 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 epoch 9 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=0 ips_clip10 greedy=28.99 softmax=27.46 2.4s
+[seed 102] g=0 train dr_clip10
+[seed 102] g=0 dr_clip10 epoch 0 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 1 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 2 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 3 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 4 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 5 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 6 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 7 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 8 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 epoch 9 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=0 dr_clip10 greedy=28.76 softmax=27.53 2.0s
+[seed 102] g=0 train dr_raw
+[seed 102] g=0 dr_raw epoch 0 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 1 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 2 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 3 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 4 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 5 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 6 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 7 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 8 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw epoch 9 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=0 dr_raw greedy=26.68 softmax=25.83 2.3s
+[seed 102] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.20764780044555664 seconds
+[seed 102] g=100 world+log 4.6s ctr=0.078 catalog=3533
+[seed 102] g=100 reward model 1.5s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.20s
+[seed 102] g=100 train path
+[seed 102] g=100 path epoch 0 used=dm pick=dm unresolved=False ess=1.0000
+[seed 102] g=100 path epoch 1 used=dm pick=dr_clip10 unresolved=True ess=0.0000
+[seed 102] g=100 path epoch 2 used=dm pick=dr_clip10 unresolved=True ess=0.0000
+[seed 102] g=100 path epoch 3 used=dm pick=dr_clip10 unresolved=True ess=0.0000
+[seed 102] g=100 path epoch 4 used=dm pick=dr_clip10 unresolved=True ess=0.0001
+[seed 102] g=100 path epoch 5 used=dm pick=dr_clip10 unresolved=True ess=0.0000
+[seed 102] g=100 path epoch 6 used=dm pick=dr_clip10 unresolved=True ess=0.0000
+[seed 102] g=100 path epoch 7 used=dm pick=dm unresolved=True ess=0.0000
+[seed 102] g=100 path epoch 8 used=dm pick=dr_clip10 unresolved=True ess=0.0001
+[seed 102] g=100 path epoch 9 used=dm pick=dr_clip10 unresolved=True ess=0.0002
+[seed 102] g=100 path greedy=19.54 softmax=19.16 4.8s
+[seed 102] g=100 train dm
+[seed 102] g=100 dm epoch 0 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 1 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 2 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 3 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 4 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 5 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 6 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 7 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 8 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm epoch 9 used=dm pick=dm unresolved=False ess=nan
+[seed 102] g=100 dm greedy=19.54 softmax=19.16 2.0s
+[seed 102] g=100 train ips_clip10
+[seed 102] g=100 ips_clip10 epoch 0 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 1 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 2 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 3 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 4 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 5 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 6 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 7 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 8 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 epoch 9 used=ips_clip10 pick=ips_clip10 unresolved=False ess=nan
+[seed 102] g=100 ips_clip10 greedy=22.48 softmax=19.61 2.1s
+[seed 102] g=100 train dr_clip10
+[seed 102] g=100 dr_clip10 epoch 0 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 1 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 2 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 3 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 4 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 5 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 6 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 7 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 8 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 epoch 9 used=dr_clip10 pick=dr_clip10 unresolved=False ess=nan
+[seed 102] g=100 dr_clip10 greedy=21.77 softmax=21.13 2.5s
+[seed 102] g=100 train dr_raw
+[seed 102] g=100 dr_raw epoch 0 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 1 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 2 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 3 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 4 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 5 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 6 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 7 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 8 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw epoch 9 used=dr_raw pick=dr_raw unresolved=False ess=nan
+[seed 102] g=100 dr_raw greedy=25.08 softmax=23.88 2.8s
+[seed 102] wrote /home/roee/git-repos/OPC/artifacts/ocv_learning/seed_102.csv

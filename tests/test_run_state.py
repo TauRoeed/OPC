@@ -74,6 +74,9 @@ def test_the_configuration_key_covers_the_settings_that_change_results(tmp_path)
     assert key("blob", blob_options={"families": ["nq"], "seed_tag": "x"}) != key("blob")
     assert key("opc", search_space={"lr": (1e-4, 1e-3)}) == key("opc")  # the default range, given explicitly
     assert key("opc", search_space={"lr": (1e-4, 2e-3)}) != key("opc")
+    # default-off nested_train_prefixes must match historical keys that omitted the field
+    assert key("opc", nested_train_prefixes=False) == key("opc")
+    assert key("opc", nested_train_prefixes=True) != key("opc")
 
 
 def test_the_status_of_a_folder(tmp_path):

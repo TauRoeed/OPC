@@ -1,0 +1,18 @@
+{
+  "question": "With the same interaction model and the same logs, what changes when only the vectors change?",
+  "banks": [
+    "clean",
+    "biased",
+    "random"
+  ],
+  "dm_logging": "direct-method estimate of the logging policy value",
+  "dm_clean_eval": "direct-method estimate of the clean-score eval policy",
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "n_train": 100000,
+  "n_ope": 20000,
+  "gamma": 0.0
+}

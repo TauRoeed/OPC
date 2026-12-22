@@ -259,19 +259,155 @@ class LinearPlusMLPCorrection(nn.Module):
 # --policy-transform: how the learned policy corrects the biased vectors (one module for users,
 # one for items). linear = GlobalLinearCorrection (default), mlp = SingleMLPTransform (x + MLP(LN(x)),
 # random init, dropout; the older transform), linear+mlp = (I + D) x + b + MLP(x), starting at the
-# identity, without LayerNorm or dropout.
-POLICY_TRANSFORMS = ("linear", "linear+mlp", "mlp")
+# identity, without LayerNorm or dropout. blob = BlobClassCFModel (not a per-side transform): free
+# bilinear M plus per-item κ on frozen logger vectors (BLOB's score class under OPC DR / NLL).
+POLICY_TRANSFORMS = ("linear", "linear+mlp", "mlp", "blob")
+VECTOR_TRANSFORMS = ("linear", "linear+mlp", "mlp")  # per-side modules from make_policy_transform
+LOGIT_SCALE_SPEED = 30.0  # log s = LOGIT_SCALE_SPEED * theta: Adam moves theta by ~lr per step
 
 
-def make_policy_transform(kind: str, embedding_dim: int) -> nn.Module:
+def make_policy_transform(kind: str, embedding_dim: int, hidden: int = 64) -> nn.Module:
     kind = str(kind).lower()
+    if kind == "blob":
+        raise ValueError(
+            "policy_transform='blob' is BlobClassCFModel (xᵀMa+κ), not a per-side vector transform; "
+            "build it via BlobClassCFModel / the trainer's blob branch"
+        )
+    hidden = int(hidden)
+    if hidden < 1:
+        raise ValueError(f"MLP hidden width must be >= 1, got {hidden}")
     if kind == "linear":
         return GlobalLinearCorrection(embedding_dim)
     if kind == "linear+mlp":
-        return LinearPlusMLPCorrection(embedding_dim)
+        return LinearPlusMLPCorrection(embedding_dim, hidden=hidden)
     if kind == "mlp":
-        return SingleMLPTransform(embedding_dim)
+        return SingleMLPTransform(embedding_dim, hidden=hidden)
     raise ValueError(f"policy transform must be one of {POLICY_TRANSFORMS}, got {kind!r}")
+
+
+class BlobClassCFModel(nn.Module):
+    """BLOB score class on frozen logger vectors: f(u, a) = s · (xᵀ M a + κ_a) [+ b].
+
+    Ranking / policy uses softmax(s · (xᵀ M a + κ_a) / T); optional scalar click bias b is only
+    in ``click_logits`` (NLL). M starts at I and κ at 0, so the policy starts at the logger.
+    ``get_params`` exports ranking vectors [x M, 1] and [a, κ] whose dot product is the score
+    (same construction as ``ScoreClass`` with cls='blob' in training/class_oracles.py).
+    """
+
+    def __init__(
+        self,
+        num_users,
+        num_actions,
+        embedding_dim,
+        initial_user_embeddings=None,
+        initial_actions_embeddings=None,
+        temperature=1.0,
+        eps_greedy=0.0,
+        logit_scale=1.0,
+        learn_logit_scale=False,
+        learn_click_bias=False,
+        click_bias=0.0,
+    ):
+        super().__init__()
+        self.temperature = float(temperature)
+        self.eps_greedy = float(eps_greedy)
+        if not (np.isfinite(float(logit_scale)) and float(logit_scale) > 0.0):
+            raise ValueError(f"logit_scale must be > 0, got {logit_scale}")
+        self.logit_scale_fixed = float(logit_scale)
+        if learn_logit_scale:
+            theta = float(np.log(self.logit_scale_fixed)) / LOGIT_SCALE_SPEED
+            self.log_logit_scale = nn.Parameter(torch.tensor(theta, dtype=torch.float32))
+        else:
+            self.register_parameter("log_logit_scale", None)
+        if learn_click_bias:
+            self.click_bias = nn.Parameter(torch.tensor(float(click_bias), dtype=torch.float32))
+        else:
+            self.register_parameter("click_bias", None)
+
+        self.register_buffer("actions", torch.arange(num_actions), persistent=False)
+        self.register_buffer("users", torch.arange(num_users), persistent=False)
+
+        if initial_user_embeddings is None:
+            x = torch.randn(num_users, embedding_dim)
+        else:
+            x = torch.as_tensor(initial_user_embeddings, dtype=torch.float32).detach().clone()
+        if initial_actions_embeddings is None:
+            a = torch.randn(num_actions, embedding_dim)
+        else:
+            a = torch.as_tensor(initial_actions_embeddings, dtype=torch.float32).detach().clone()
+        if x.shape != (num_users, embedding_dim) or a.shape != (num_actions, embedding_dim):
+            raise ValueError(
+                f"blob embeddings must be ({num_users}, {embedding_dim}) and "
+                f"({num_actions}, {embedding_dim}); got {tuple(x.shape)} and {tuple(a.shape)}"
+            )
+        self.register_buffer("x", x)
+        self.register_buffer("a", a)
+        self.M = nn.Parameter(torch.eye(embedding_dim, dtype=torch.float32))
+        self.kappa = nn.Parameter(torch.zeros(num_actions, dtype=torch.float32))
+
+    def _scale(self):
+        if self.log_logit_scale is not None:
+            return torch.exp(LOGIT_SCALE_SPEED * self.log_logit_scale)
+        return None if self.logit_scale_fixed == 1.0 else self.logit_scale_fixed
+
+    @property
+    def logit_scale(self) -> float:
+        s = self._scale()
+        return 1.0 if s is None else float(s.detach() if isinstance(s, torch.Tensor) else s)
+
+    def _raw_scores(self, user_ids):
+        """xᵀ M a + κ before logit scale / click bias."""
+        xu = self.x[user_ids.long()]
+        return (xu @ self.M) @ self.a.T + self.kappa
+
+    def _dot_scores(self, user_ids):
+        logits = self._raw_scores(user_ids)
+        scale = self._scale()
+        if scale is not None:
+            logits = logits * scale
+        return logits
+
+    def click_logits(self, user_ids):
+        z = self._dot_scores(user_ids)
+        if self.click_bias is not None:
+            z = z + self.click_bias
+        return z
+
+    def forward(self, user_ids):
+        logits = self._dot_scores(user_ids) / max(self.temperature, 1e-8)
+        prob = F.softmax(logits, dim=1)
+        if self.eps_greedy > 0.0:
+            prob = (1.0 - self.eps_greedy) * prob + (self.eps_greedy / prob.shape[1])
+        return prob.unsqueeze(-1)
+
+    def get_params(self):
+        """Ranking vectors [x M, 1] and [a, κ]; optional logit scale folded into users."""
+        was_training = self.training
+        self.eval()
+        try:
+            emb_x = torch.cat([self.x @ self.M, self.x.new_ones(self.x.shape[0], 1)], dim=1)
+            emb_a = torch.cat([self.a, self.kappa.unsqueeze(1)], dim=1)
+            scale = self._scale()
+            if scale is not None:
+                emb_x = emb_x * scale
+            return emb_x, emb_a
+        finally:
+            self.train(was_training)
+
+    def clone(self):
+        return BlobClassCFModel(
+            num_users=int(self.users.numel()),
+            num_actions=int(self.actions.numel()),
+            embedding_dim=int(self.x.shape[1]),
+            initial_user_embeddings=self.x.detach().clone(),
+            initial_actions_embeddings=self.a.detach().clone(),
+            temperature=self.temperature,
+            eps_greedy=self.eps_greedy,
+            logit_scale=self.logit_scale,
+            learn_logit_scale=self.log_logit_scale is not None,
+            learn_click_bias=self.click_bias is not None,
+            click_bias=0.0 if self.click_bias is None else float(self.click_bias.detach()),
+        )
 
 
 class LinearTransform(nn.Module):
@@ -290,9 +426,6 @@ class LinearTransform(nn.Module):
         super().to(device)
         self.delta = self.delta.to(device)
         return self
-
-
-LOGIT_SCALE_SPEED = 30.0  # log s = LOGIT_SCALE_SPEED * theta: Adam moves theta by ~lr per step
 
 
 class CFModel(nn.Module):
@@ -326,6 +459,8 @@ class CFModel(nn.Module):
         pop_weight=0.0,
         logit_scale=1.0,
         learn_logit_scale=False,
+        learn_click_bias=False,
+        click_bias=0.0,
     ):
         super().__init__()
 
@@ -341,6 +476,10 @@ class CFModel(nn.Module):
             self.log_logit_scale = nn.Parameter(torch.tensor(theta, dtype=torch.float32))
         else:
             self.register_parameter("log_logit_scale", None)
+        if learn_click_bias:
+            self.click_bias = nn.Parameter(torch.tensor(float(click_bias), dtype=torch.float32))
+        else:
+            self.register_parameter("click_bias", None)
 
         self.register_buffer("actions", torch.arange(num_actions), persistent=False)
         self.register_buffer("users", torch.arange(num_users), persistent=False)
@@ -414,23 +553,32 @@ class CFModel(nn.Module):
         s = self._scale()
         return 1.0 if s is None else float(s.detach() if isinstance(s, torch.Tensor) else s)
 
-    def forward(self, user_ids):
+    def _dot_scores(self, user_ids):
+        """s · (u·a [+ w·b]) before the policy temperature (click-logit scale, not softmax)."""
         user_embedding = self.user_embeddings(user_ids)
         actions_embedding = self.actions_embeddings(self.actions)
-
         if self.user_transform is not None:
             user_embedding = self.user_transform(user_embedding, user_ids)
         if self.action_transform is not None:
             actions_embedding = self.action_transform(actions_embedding, self.actions)
-
-        # Match eval Policy: softmax((u·a + w·b) / temperature); optional eps-greedy floor.
         logits = user_embedding @ actions_embedding.T
         if self.pop_weight is not None:
             logits = logits + self.pop_weight * self.item_popularity
         scale = self._scale()
         if scale is not None:
             logits = logits * scale
-        logits = logits / max(self.temperature, 1e-8)
+        return logits
+
+    def click_logits(self, user_ids):
+        """Bernoulli click logits: s·(u·a) + click_bias (no policy temperature)."""
+        z = self._dot_scores(user_ids)
+        if self.click_bias is not None:
+            z = z + self.click_bias
+        return z
+
+    def forward(self, user_ids):
+        # Match eval Policy: softmax((u·a + w·b) / temperature); optional eps-greedy floor.
+        logits = self._dot_scores(user_ids) / max(self.temperature, 1e-8)
         prob = F.softmax(logits, dim=1)
         if self.eps_greedy > 0.0:
             prob = (1.0 - self.eps_greedy) * prob + (self.eps_greedy / prob.shape[1])
@@ -457,6 +605,8 @@ class CFModel(nn.Module):
             eps_greedy=self.eps_greedy,
             logit_scale=self.logit_scale,
             learn_logit_scale=self.log_logit_scale is not None,
+            learn_click_bias=self.click_bias is not None,
+            click_bias=0.0 if self.click_bias is None else float(self.click_bias.detach()),
             **self._popularity_kwargs(),
         )
 

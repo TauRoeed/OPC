@@ -1,0 +1,9 @@
+Arm means (greedy CTR %):
+  gamma=0:    OPC 16.99  NLL 18.06  DM 17.34  NLL/DR 14.10
+  gamma=0.25: OPC 17.26  NLL 17.96  DM 17.56  NLL/DR 13.96
+  gamma=0.5:  OPC 18.42  NLL 17.96  DM 17.61  NLL/DR 14.57
+
+Kill switches:
+  DR≈DM? No. OPC-DM at γ*=0.5 is +0.82 pt; DiD(OPC-DM)=+1.17 pt.
+  Win under NLL→DR select? No vanish. OPC-NLL/DR stays +2.9..+3.9 pt; DiD +0.96 pt.
+  Primary go (point/CI/signs): PASS. NC1 DiD pending (running).

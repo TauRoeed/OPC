@@ -1,0 +1,92 @@
+{
+  "dataset": "ml",
+  "noise_mode": "kmeans_templates",
+  "noise_axis": "metadata",
+  "noise_level": "catastrophic",
+  "seed": 3,
+  "params": {
+    "n_users": 6038,
+    "n_actions": 3533,
+    "emb_dim": 32,
+    "n_clusters": 59,
+    "eps1": 0.0,
+    "eps2": 0.0,
+    "eps_meta": 0.45,
+    "sigma1": 1.0,
+    "sigma2": 1.0,
+    "sigma_meta": 1.0,
+    "noise_mode": "kmeans_templates",
+    "noise_axis": "metadata",
+    "ctr": 0.05,
+    "policy_temperature": 1.0,
+    "logging_uniform_mix": 0.0
+  },
+  "ctr": 0.05,
+  "eps1": 0.0,
+  "eps2": 0.0,
+  "eps_meta": 0.45,
+  "snr": {
+    "action": {
+      "snr_db": -6.960684941870992,
+      "cosine_retention": 0.19873356021887004,
+      "rmse": 0.7488446687898643,
+      "signal_frac": 0.55
+    },
+    "context": {
+      "snr_db": -11.197977402968878,
+      "cosine_retention": 0.16807414325827302,
+      "rmse": 0.9663485267132762,
+      "signal_frac": 0.55
+    },
+    "eps1": 0.0,
+    "eps2": 0.0,
+    "eps_meta": 0.45,
+    "snr_db_mean": -9.079331172419934,
+    "cosine_mean": 0.18340385173857154
+  },
+  "train_sizes": [
+    5000,
+    25000,
+    50000,
+    100000
+  ],
+  "n_trials": 20,
+  "batch_size": 2048,
+  "val_size_fixed": 20000,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [],
+  "slim": true,
+  "policy_loss_types": [
+    "kl_crm"
+  ],
+  "search_use_log_trick": true,
+  "opc_use_log_trick_fixed": true,
+  "no_prop_use_log_trick_fixed": false,
+  "study_methods": [
+    "opc",
+    "no_propensity"
+  ],
+  "opc_policy_loss_types": [
+    "kl_crm"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "shared_regression_size": 50000,
+  "require_cuda": true,
+  "shared_train_val_splits": true,
+  "combined_reg_train_val_sim": true,
+  "random_logged_partition": true,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 5000,
+  "logging_uniform_mix": 0.0,
+  "optuna_selection": "ci_low",
+  "reward_model": "regression",
+  "q_error": 0.0,
+  "q_bad_value": null,
+  "rand_ctr": {}
+}

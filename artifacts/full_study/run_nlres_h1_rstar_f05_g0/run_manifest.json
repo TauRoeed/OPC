@@ -1,0 +1,131 @@
+{
+  "run_tag": "nlres_h1_rstar_f05_g0",
+  "runner": "parallel",
+  "created_at": "2026-11-09T02:08:30Z",
+  "datasets": [
+    "ml"
+  ],
+  "bias_configs": [
+    "high"
+  ],
+  "world_options": {
+    "centering": 0.0,
+    "logging_spread": 0.5,
+    "best_ctr": 0.3,
+    "group_source": "cluster",
+    "pop_strength": 0.0,
+    "logger_greedy_share": 0.8,
+    "ctr_reference": "logger",
+    "residual_gamma": 0.0,
+    "residual_kind": "none",
+    "residual_spec": "s=1,m=4,psi=tanh"
+  },
+  "ctr_levels": [
+    0.05
+  ],
+  "seeds": [
+    320,
+    321,
+    322,
+    323,
+    324,
+    325,
+    326,
+    327,
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339
+  ],
+  "train_sizes": [
+    100000
+  ],
+  "n_trials": 20,
+  "batch_size": null,
+  "val_size_fixed": 20000,
+  "val_sizes": null,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "val_size_configs": [
+    {
+      "val_size": 20000,
+      "label": "20000"
+    }
+  ],
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": null,
+  "study_methods": [
+    "opc",
+    "nll",
+    "hybrid_seq_f0.5"
+  ],
+  "policy_loss_types": [
+    "dr"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "no_log_trick": false,
+  "shared_regression_size": 50000,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 8192,
+  "require_cuda": false,
+  "logging_uniform_mix": 0.0,
+  "optuna_selection": "ci_low",
+  "reward_model": "regression",
+  "reward_features": "interaction",
+  "train_weights": "none",
+  "select_weights": "clip:10",
+  "log_select_weights": [],
+  "policy_transform": "linear",
+  "transform_hidden": 64,
+  "learn_logit_scale": true,
+  "reward_data": "train",
+  "crossfit_folds": 5,
+  "post_temper": false,
+  "sn_scope": "batch",
+  "sampler": "random",
+  "stage": "confirmatory",
+  "opc_gradient": "direct",
+  "search_space": {
+    "lr": [
+      0.0001,
+      0.002
+    ],
+    "num_epochs": [
+      5,
+      30
+    ],
+    "lr_decay": [
+      0.8,
+      1.0
+    ],
+    "weight_decay": null
+  },
+  "cause_options": null,
+  "blob_options": null,
+  "save_policies": false,
+  "slim": true,
+  "deterministic": true,
+  "cpu_threads": 4,
+  "skip_completed": true,
+  "code_commit": {
+    "commit": null,
+    "dirty": null
+  },
+  "max_workers": 3,
+  "min_workers": 1,
+  "oom_backoff": true,
+  "memory_cap": true,
+  "num_gpus": 1
+}

@@ -1,0 +1,22 @@
+{
+  "D2_head650": true,
+  "D3_ml_sanity": false,
+  "adopt_head650": false,
+  "anime": {
+    "catalog": "head650",
+    "dataset": "anime",
+    "ddp_mean": 8.182829943584315,
+    "ddp_min": 5.761068128597061,
+    "drift_max": 0.9622256503960203,
+    "n": 3
+  },
+  "ml": {
+    "catalog": "head650",
+    "dataset": "ml",
+    "ddp_mean": 5.472274176937867,
+    "ddp_min": 4.54746213357309,
+    "drift_max": 0.7479265550789899,
+    "n": 3
+  },
+  "full_ml_ddp": 8.141668117944382
+}

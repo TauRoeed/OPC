@@ -1,0 +1,24 @@
+Phase-1 DiD (misspec-DR-v1)
+D(gamma) = V(OPC/DR) - V(NLL/NLL)   [exact greedy CTR]
+DiD = D(gamma*) - D(0)   gamma*=0.5
+
+Mean D by gamma (CTR points):
+  gamma=0:  D=-1.14 pt  (sd=1.19, n=10)
+  gamma=0.25:  D=-1.26 pt  (sd=1.38, n=10)
+  gamma=0.5:  D=-1.06 pt  (sd=1.05, n=10)
+  gamma=0.75:  D=-0.69 pt  (sd=1.10, n=10)
+
+DiD = +0.09 pt   95% CI [-0.11, +0.29]   signs 7/10
+Go checks: point>=0.5? False  CI_LB>0? False  signs>=7/10? True
+
+Per-seed DiD (pt):
+  seed 310: -0.28
+  seed 311: +0.26
+  seed 312: +0.25
+  seed 313: -0.38
+  seed 314: +0.18
+  seed 315: -0.19
+  seed 316: +0.19
+  seed 317: +0.42
+  seed 318: +0.34
+  seed 319: +0.11

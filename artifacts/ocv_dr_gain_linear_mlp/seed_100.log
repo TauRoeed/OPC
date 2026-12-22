@@ -1,0 +1,170 @@
+Using device: cuda
+Using device: cuda
+[seed 100] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.5083713531494141 seconds
+[seed 100] g=0 learn=50000 holdout=50000
+[seed 100] g=0 reward model 4.6s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.20s
+[seed 100] g=0 m100 greedy=26.19 2.2s
+[seed 100] g=0 m10 greedy=28.22 0.8s
+[seed 100] g=0 m1 greedy=29.30 0.8s
+[seed 100] g=0 epoch 0 kept m1 bound=0.0211 n_cand=14600
+[seed 100] g=0 epoch 1 m100 bound=-0.0007 n_cand=24991 rejected
+[seed 100] g=0 epoch 1 kept m1 bound=0.0068 n_cand=9956
+[seed 100] g=0 epoch 2 m100 bound=-0.0095 n_cand=24951 rejected
+[seed 100] g=0 epoch 2 m10 bound=-0.0036 n_cand=20925 rejected
+[seed 100] g=0 epoch 2 kept m1 bound=0.0078 n_cand=9337
+[seed 100] g=0 epoch 3 m100 bound=-0.0118 n_cand=24867 rejected
+[seed 100] g=0 epoch 3 m10 bound=-0.0071 n_cand=20956 rejected
+[seed 100] g=0 epoch 3 kept m1 bound=0.0009 n_cand=8027
+[seed 100] g=0 epoch 4 m100 bound=-0.0047 n_cand=24863 rejected
+[seed 100] g=0 epoch 4 m10 bound=-0.0098 n_cand=21687 rejected
+[seed 100] g=0 epoch 4 kept m1 bound=0.0015 n_cand=8568
+[seed 100] g=0 epoch 5 m100 bound=-0.0593 n_cand=22799 rejected
+[seed 100] g=0 epoch 5 m10 bound=-0.0106 n_cand=20860 rejected
+[seed 100] g=0 epoch 5 kept m1 bound=0.0004 n_cand=8826
+[seed 100] g=0 epoch 6 m100 bound=-0.0271 n_cand=24178 rejected
+[seed 100] g=0 epoch 6 m10 bound=-0.0037 n_cand=22058 rejected
+[seed 100] g=0 epoch 6 kept m1 bound=0.0004 n_cand=8717
+[seed 100] g=0 epoch 7 m100 bound=-0.0189 n_cand=23930 rejected
+[seed 100] g=0 epoch 7 m10 bound=-0.0122 n_cand=20513 rejected
+[seed 100] g=0 epoch 7 kept m1 bound=0.0019 n_cand=8287
+[seed 100] g=0 epoch 8 m100 bound=-0.0404 n_cand=24324 rejected
+[seed 100] g=0 epoch 8 m10 bound=-0.0189 n_cand=19965 rejected
+[seed 100] g=0 epoch 8 m1 bound=-0.0004 n_cand=8165 rejected
+[seed 100] g=0 epoch 8 kept stay
+[seed 100] g=0 epoch 9 m100 bound=-0.0072 n_cand=9509 rejected
+[seed 100] g=0 epoch 9 m10 bound=-0.0161 n_cand=19970 rejected
+[seed 100] g=0 epoch 9 m1 bound=-0.0007 n_cand=7650 rejected
+[seed 100] g=0 epoch 9 kept stay
+[seed 100] g=0 select greedy=29.34 3.9s
+[seed 100] building SoftAND gamma=1
+Simulation time for 100000 samples: 0.34982872009277344 seconds
+[seed 100] g=1 learn=50000 holdout=50000
+[seed 100] g=1 reward model 5.8s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.33s
+[seed 100] g=1 m100 greedy=29.93 1.2s
+[seed 100] g=1 m10 greedy=30.38 0.7s
+[seed 100] g=1 m1 greedy=28.19 0.7s
+[seed 100] g=1 epoch 0 kept m100 bound=0.0390 n_cand=18728
+[seed 100] g=1 epoch 1 kept m10 bound=0.0044 n_cand=9140
+[seed 100] g=1 epoch 2 kept m100 bound=0.0206 n_cand=19987
+[seed 100] g=1 epoch 3 kept m1 bound=0.0014 n_cand=3527
+[seed 100] g=1 epoch 4 m10 bound=-0.0038 n_cand=12434 rejected
+[seed 100] g=1 epoch 4 m1 bound=-0.0109 n_cand=3345 rejected
+[seed 100] g=1 epoch 4 kept m100 bound=0.0148 n_cand=15799
+[seed 100] g=1 epoch 5 m100 bound=-0.0106 n_cand=19008 rejected
+[seed 100] g=1 epoch 5 m10 bound=-0.0104 n_cand=9565 rejected
+[seed 100] g=1 epoch 5 m1 bound=-0.0057 n_cand=2500 rejected
+[seed 100] g=1 epoch 5 kept stay
+[seed 100] g=1 epoch 6 m10 bound=-0.0160 n_cand=8747 rejected
+[seed 100] g=1 epoch 6 m1 bound=-0.0055 n_cand=2500 rejected
+[seed 100] g=1 epoch 6 kept m100 bound=0.0105 n_cand=8309
+[seed 100] g=1 epoch 7 m100 bound=-0.0255 n_cand=12072 rejected
+[seed 100] g=1 epoch 7 m10 bound=-0.0268 n_cand=3562 rejected
+[seed 100] g=1 epoch 7 m1 bound=-0.0118 n_cand=2500 rejected
+[seed 100] g=1 epoch 7 kept stay
+[seed 100] g=1 epoch 8 m100 bound=-0.0339 n_cand=11693 rejected
+[seed 100] g=1 epoch 8 m10 bound=-0.0286 n_cand=3689 rejected
+[seed 100] g=1 epoch 8 m1 bound=-0.0172 n_cand=2500 rejected
+[seed 100] g=1 epoch 8 kept stay
+[seed 100] g=1 epoch 9 m100 bound=-0.0146 n_cand=15637 rejected
+[seed 100] g=1 epoch 9 m10 bound=-0.0247 n_cand=3538 rejected
+[seed 100] g=1 epoch 9 m1 bound=-0.0152 n_cand=2500 rejected
+[seed 100] g=1 epoch 9 kept stay
+[seed 100] g=1 select greedy=29.67 3.8s
+[seed 100] building SoftAND gamma=10
+Simulation time for 100000 samples: 0.45740604400634766 seconds
+[seed 100] g=10 learn=50000 holdout=50000
+[seed 100] g=10 reward model 4.0s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.22s
+[seed 100] g=10 m100 greedy=32.25 1.0s
+[seed 100] g=10 m10 greedy=20.76 0.8s
+[seed 100] g=10 m1 greedy=16.86 0.7s
+[seed 100] g=10 epoch 0 m1 skipped ess=0.0008
+[seed 100] g=10 epoch 0 kept m10 bound=0.0914 n_cand=9757
+[seed 100] g=10 epoch 1 m100 skipped ess=0.0027
+[seed 100] g=10 epoch 1 m10 skipped ess=0.0003
+[seed 100] g=10 epoch 1 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 1 kept stay
+[seed 100] g=10 epoch 2 m100 skipped ess=0.0007
+[seed 100] g=10 epoch 2 m10 skipped ess=0.0002
+[seed 100] g=10 epoch 2 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 2 kept stay
+[seed 100] g=10 epoch 3 m100 skipped ess=0.0004
+[seed 100] g=10 epoch 3 m10 skipped ess=0.0002
+[seed 100] g=10 epoch 3 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 3 kept stay
+[seed 100] g=10 epoch 4 m100 skipped ess=0.0005
+[seed 100] g=10 epoch 4 m10 skipped ess=0.0002
+[seed 100] g=10 epoch 4 m1 skipped ess=0.0001
+[seed 100] g=10 epoch 4 kept stay
+[seed 100] g=10 epoch 5 m100 skipped ess=0.0004
+[seed 100] g=10 epoch 5 m10 skipped ess=0.0002
+[seed 100] g=10 epoch 5 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 5 kept stay
+[seed 100] g=10 epoch 6 m100 skipped ess=0.0007
+[seed 100] g=10 epoch 6 m10 skipped ess=0.0002
+[seed 100] g=10 epoch 6 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 6 kept stay
+[seed 100] g=10 epoch 7 m100 skipped ess=0.0002
+[seed 100] g=10 epoch 7 m10 skipped ess=0.0002
+[seed 100] g=10 epoch 7 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 7 kept stay
+[seed 100] g=10 epoch 8 m100 skipped ess=0.0004
+[seed 100] g=10 epoch 8 m10 skipped ess=0.0001
+[seed 100] g=10 epoch 8 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 8 kept stay
+[seed 100] g=10 epoch 9 m100 skipped ess=0.0005
+[seed 100] g=10 epoch 9 m10 skipped ess=0.0002
+[seed 100] g=10 epoch 9 m1 skipped ess=0.0002
+[seed 100] g=10 epoch 9 kept stay
+[seed 100] g=10 select greedy=21.18 3.7s
+[seed 100] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.2220745086669922 seconds
+[seed 100] g=100 learn=50000 holdout=50000
+[seed 100] g=100 reward model 3.6s
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.31s
+[seed 100] g=100 m100 greedy=26.06 1.2s
+[seed 100] g=100 m10 greedy=20.22 0.8s
+[seed 100] g=100 m1 greedy=20.27 0.8s
+[seed 100] g=100 epoch 0 m1 skipped ess=0.0012
+[seed 100] g=100 epoch 0 kept m10 bound=0.1225 n_cand=5793
+[seed 100] g=100 epoch 1 m100 skipped ess=0.0023
+[seed 100] g=100 epoch 1 m10 skipped ess=0.0002
+[seed 100] g=100 epoch 1 m1 skipped ess=0.0001
+[seed 100] g=100 epoch 1 kept stay
+[seed 100] g=100 epoch 2 m100 skipped ess=0.0023
+[seed 100] g=100 epoch 2 m10 skipped ess=0.0001
+[seed 100] g=100 epoch 2 m1 skipped ess=0.0001
+[seed 100] g=100 epoch 2 kept stay
+[seed 100] g=100 epoch 3 m100 skipped ess=0.0028
+[seed 100] g=100 epoch 3 m10 skipped ess=0.0001
+[seed 100] g=100 epoch 3 m1 skipped ess=0.0001
+[seed 100] g=100 epoch 3 kept stay
+[seed 100] g=100 epoch 4 m100 skipped ess=0.0011
+[seed 100] g=100 epoch 4 m10 skipped ess=0.0001
+[seed 100] g=100 epoch 4 m1 skipped ess=0.0001
+[seed 100] g=100 epoch 4 kept stay
+[seed 100] g=100 epoch 5 m100 skipped ess=0.0008
+[seed 100] g=100 epoch 5 m10 skipped ess=0.0001
+[seed 100] g=100 epoch 5 m1 skipped ess=0.0001
+[seed 100] g=100 epoch 5 kept stay
+[seed 100] g=100 epoch 6 m100 skipped ess=0.0002
+[seed 100] g=100 epoch 6 m10 skipped ess=0.0001
+[seed 100] g=100 epoch 6 m1 skipped ess=0.0001
+[seed 100] g=100 epoch 6 kept stay
+[seed 100] g=100 epoch 7 m100 skipped ess=0.0004
+[seed 100] g=100 epoch 7 m10 skipped ess=0.0001
+[seed 100] g=100 epoch 7 m1 skipped ess=0.0000
+[seed 100] g=100 epoch 7 kept stay
+[seed 100] g=100 epoch 8 m100 skipped ess=0.0002
+[seed 100] g=100 epoch 8 m10 skipped ess=0.0001
+[seed 100] g=100 epoch 8 m1 skipped ess=0.0000
+[seed 100] g=100 epoch 8 kept stay
+[seed 100] g=100 epoch 9 m100 skipped ess=0.0003
+[seed 100] g=100 epoch 9 m10 skipped ess=0.0000
+[seed 100] g=100 epoch 9 m1 skipped ess=0.0000
+[seed 100] g=100 epoch 9 kept stay
+[seed 100] g=100 select greedy=20.16 3.4s
+[seed 100] wrote /home/roee/git-repos/OPC/artifacts/ocv_dr_gain_linear_mlp/seed_100.csv

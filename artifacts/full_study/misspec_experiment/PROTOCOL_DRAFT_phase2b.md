@@ -1,6 +1,6 @@
 # DRAFT — Phase-2b: CausE / BLOB hybrid & completeness
 
-**Status:** DRAFT for approval. Do **not** launch confirmatory GPU jobs until §8 is filled.  
+**Status:** LOCKED 2026-10-29 (Asia/Jerusalem). Tier-0 analysis + B1+B2 launching. B3 skipped.  
 **Inherits:** CRN, residual world (R\*, γ∈{0,0.5}), seeds, SEOI, kill language from `PROTOCOL_LOCKED.md`.  
 **Does not replace** Phase-1 identifying DiD \(D=V(\mathrm{OPC})-V(\mathrm{NLL})\). Phase-2 / 2b are **reference** contrasts.
 
@@ -161,15 +161,15 @@ Mirror hybrid protocol lightly:
 ## 8. Lock checklist (fill before launch)
 
 ```text
-approved_by:
-date:
-tier0_done: yes/no
-run_B1: yes/no
-run_B2: yes/no
-run_B3: yes/no
-seeds_B1:
+approved_by: user (chat 2026-10-29: run cause/blob + dig multi-ds)
+date: 2026-10-29
+tier0_done: in_progress
+run_B1: yes
+run_B2: yes
+run_B3: no
+seeds_B1: 300-304
 f_star: 0.5 (inherit hybrid lock; do not retune on confirmatory)
-git_sha:
+git_sha: (see git log at launch)
 ```
 
 ---

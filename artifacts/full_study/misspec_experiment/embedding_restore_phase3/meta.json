@@ -1,0 +1,23 @@
+{
+  "protocol": "embedding restore DM/DR + Phase 3",
+  "no_negative_mining": true,
+  "objectives": [
+    "nll",
+    "dm",
+    "dr"
+  ],
+  "n_train": 100000,
+  "n_ope": 20000,
+  "steps": 1500,
+  "datasets": [
+    "ml"
+  ],
+  "seeds": [
+    100
+  ],
+  "bias_configs": [
+    "w-medium.g-none.v-none",
+    "w-high.g-none.v-none",
+    "medium"
+  ]
+}

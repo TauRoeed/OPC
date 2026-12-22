@@ -1,0 +1,13 @@
+{
+  "identity_max_abs": 0.00096893310546875,
+  "assignment_row_sum_max_abs": 1.1920928955078125e-07,
+  "loss": 0.00873942207545042,
+  "grad_abs_sum": {
+    "weight": 0.12487415969371796,
+    "bias": 0.018469007685780525,
+    "centers": 0.0,
+    "offsets": 0.031227316707372665,
+    "log_tau": 0.0
+  },
+  "all_grads_nonzero": false
+}

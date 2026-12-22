@@ -1,0 +1,15 @@
+{
+  "seed": 300,
+  "units": "greedy CTR fraction; *_pt = percentage points",
+  "V_lin_lik_stock_recov_pt": 17.72852623769159,
+  "V_lin_lik_all_users_10x_pt": 19.630016109106155,
+  "delta_greedy_10x_minus_stock_pt": 1.9014898714145652,
+  "flat_all_users_10x": true,
+  "recoverability_V_lin_lik_seed300_pt": 12.63759994022017,
+  "stock_minus_recoverability_pt": 5.09092629747142,
+  "bias_none_val_minus_lik_abs_pt": 1.3772110731842147,
+  "oracle_underoptimized_suspect": true,
+  "bias_none_wellspec_ok": false,
+  "world_match_recoverability_ok": false,
+  "next": "stock_recov disagrees with recoverability pin \u2014 fix A3-0 world parity before trusting underopt. Then either recompute pins (if 10x lift >0.5pt) or nll@100k CE vs oracle."
+}

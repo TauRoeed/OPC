@@ -1,0 +1,22 @@
+{
+  "metric": "actual_reward_greedy of Optuna-selected trial (by value)",
+  "k2_hpo_binding": true,
+  "threshold_pt": 0.5,
+  "n_fail": 1,
+  "fail_cells": [
+    {
+      "seed": 100,
+      "method": "nll",
+      "N": 25000,
+      "t20": 7,
+      "t60": 31,
+      "g20_pt": 11.50418578730426,
+      "g60_pt": 12.342637455870475,
+      "d_pt": 0.8384516685662147,
+      "k2_fail": true
+    }
+  ],
+  "mean_abs_delta_pt": 0.8248510027144268,
+  "recommendation": "Phase 1: use n_trials=60 (or >=40) at least for N<=25k; 20 may under-tune nll at small N",
+  "phase1_n_trials": 60
+}

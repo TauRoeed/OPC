@@ -1,0 +1,18 @@
+{
+  "question": "Which latent distortions move ranking and OPE?",
+  "gamma": 0.0,
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "n_train": 100000,
+  "n_ope": 20000,
+  "matched_kept": 0.75,
+  "eval_temp_mult": 1.5,
+  "reward_model": "interaction logistic on the distorted bank",
+  "policies": {
+    "biased": "softmax of distorted scores at 1.5 T_log",
+    "clean_fixed": "softmax of clean scores at the same numeric temperature"
+  }
+}

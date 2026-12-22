@@ -1,0 +1,13 @@
+Phase 1 protocol — BPR v2 embedding re-run (2026-10-10)
+Same knobs as phase1_protocol.txt; seeds expanded to 100 101 102.
+
+Embeddings: BPR/embeddings rebuilt 2026-10-10 (minibatch Adagrad, item bias, bpr_meta).
+Old June-13 vectors: BPR/embeddings_pre_v2_rebuild_20261010_141247/
+
+Run tags
+  S1: run_phase1_v2emb_s1_linear   (OPC + CausE-cap + BLOB, axis-high)
+  S2: run_phase1_v2emb_s2_free     (OPC-free + CausE-warm, combined-high)
+  S3: run_phase1_v2emb_s3_mlp64    (OPC linear+mlp-64 + CausE-cap, combined-high)
+
+Class oracles: artifacts/full_study/phase1_v2emb_class_oracles/
+Report: artifacts/full_study/phase1_report/ (build_phase1_report.py)

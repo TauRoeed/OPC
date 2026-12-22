@@ -1,0 +1,28 @@
+{
+  "residual_kind": "rstar",
+  "residual_spec": "s=1,m=4,psi=tanh",
+  "gammas": [
+    0.5,
+    1.0
+  ],
+  "reward_models": [
+    "interaction",
+    "concat"
+  ],
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "biases": [
+    "none/none/none",
+    "none/none/medium",
+    "none/none/high"
+  ],
+  "logger_scales": [
+    1.0,
+    0.5
+  ],
+  "logger_temperature": "frozen at the gamma=0 world, then multiplied by logger scale",
+  "target": "softmax at 1.5 * gamma=0 logger temperature"
+}

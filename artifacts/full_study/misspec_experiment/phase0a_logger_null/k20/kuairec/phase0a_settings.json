@@ -1,0 +1,65 @@
+{
+  "datasets": [
+    "kuairec"
+  ],
+  "seeds": [
+    200,
+    201,
+    202
+  ],
+  "gammas": [
+    0.0,
+    0.25,
+    0.5,
+    0.6,
+    1.0
+  ],
+  "kinds": [
+    "rstar",
+    "nc1"
+  ],
+  "bias_configs": [
+    "high"
+  ],
+  "ctr": 0.05,
+  "residual_spec": {
+    "s": 1.0,
+    "m": 4,
+    "psi": "tanh",
+    "c": 1.0,
+    "gate_s": 0.25,
+    "tau": 1.0,
+    "s_th": 0.25,
+    "proj_tag": "default",
+    "norm": "v1",
+    "nc1_amp": 0.5,
+    "catalog_amp": 1.0,
+    "catalog_amp_mode": "none",
+    "catalog_amp_ref_nA": 3533,
+    "catalog_amp_ref_nU": 6038,
+    "phi_norm": "catalog",
+    "support_k": 1766,
+    "phi_null": "logger_topk",
+    "null_k": 20
+  },
+  "residual_spec_str": "s=1,m=4,psi=tanh,phi_null=logger_topk,null_k=20",
+  "steps": 3000,
+  "fit_users": 20000,
+  "world_options": {
+    "centering": 0.0,
+    "logging_spread": 0.5,
+    "best_ctr": 0.3,
+    "group_source": "cluster",
+    "pop_strength": 0.0,
+    "logger_greedy_share": 0.8,
+    "ctr_reference": "logger"
+  },
+  "commit": null,
+  "protocol": "misspec-DR-v1-phase0a",
+  "candidate_topk": null,
+  "catalog_amp_mode": "none",
+  "catalog_amp_ref_nA": 3533,
+  "catalog_amp_ref_nU": 6038,
+  "phi_norm": "catalog",
+  "support_k": 1766
+}

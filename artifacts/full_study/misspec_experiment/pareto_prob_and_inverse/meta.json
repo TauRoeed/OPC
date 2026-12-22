@@ -1,0 +1,4 @@
+{
+  "rule": "PSIS upper tail of logged target probabilities and of inverse logging propensities, separately",
+  "weight": "smoothed target probability times smoothed inverse logging propensity"
+}

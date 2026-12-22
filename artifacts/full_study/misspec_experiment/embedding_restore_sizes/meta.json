@@ -1,0 +1,35 @@
+{
+  "protocol": "embedding restore DM/DR + Phase 3",
+  "no_negative_mining": true,
+  "objectives": [
+    "nll",
+    "dm",
+    "dr",
+    "dm_score",
+    "dr_score"
+  ],
+  "qhat_train": {
+    "dm/dr": "interaction logistic on biased bank",
+    "dm_score/dr_score": "1-d logistic on biased logger scores"
+  },
+  "n_train": [
+    10000,
+    25000,
+    50000,
+    100000,
+    200000
+  ],
+  "n_ope": 20000,
+  "steps": 1500,
+  "datasets": [
+    "ml"
+  ],
+  "seeds": [
+    100
+  ],
+  "bias_configs": [
+    "w-medium.g-none.v-none",
+    "w-high.g-none.v-none",
+    "medium"
+  ]
+}

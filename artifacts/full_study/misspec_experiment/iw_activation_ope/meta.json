@@ -1,0 +1,27 @@
+{
+  "residual_kind": "rstar",
+  "residual_spec": "s=1,m=4,psi=tanh",
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "gammas": [
+    0.5,
+    1.0
+  ],
+  "biases": [
+    "none/none/none",
+    "none/none/medium",
+    "none/none/high"
+  ],
+  "logger_scales": [
+    1.0,
+    0.5
+  ],
+  "hinge": "activations are centered at importance weight 1",
+  "two_slope": "w>=1: 1+a_hi*(w-1); w<1: 1+a_lo*(w-1)",
+  "deadzone": "identity on [1/band, band]; leaky slopes outside from the band edge",
+  "tanh": "1 + scale * tanh((w-1)/scale)",
+  "log_upper": "identity for w<=1; 1 + tau*log(1+(w-1)/tau) for w>1"
+}

@@ -1,0 +1,8 @@
+{
+  "question": "Pareto-smooth logged target probabilities versus importance weights",
+  "tail": "upper tail, M=min(0.2 n, 3 sqrt(n))",
+  "logger_scales": [
+    1.0,
+    0.5
+  ]
+}

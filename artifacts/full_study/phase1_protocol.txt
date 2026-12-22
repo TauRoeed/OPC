@@ -1,0 +1,24 @@
+Phase 1 protocol (locked 2026-10-10)
+defaults: free/mlp screen=combined-high; CausE head=C; seed-expand if selected OPC-CausE-C CI excludes 0 at 100k
+
+Slices
+  S1 linear: OPC-linear + CausE-cap + BLOB-Pnorm (blob_l10_nq), biases warp/group/vector high
+  S2 free:   OPC-free + CausE-warm, combined-high only (reuse free_allnoise)
+  S3 mlp:    OPC linear+mlp-64 + CausE-cap-mlp, combined-high only (reuse mlp64_allnoise)
+
+Frozen knobs for NEW S1 cells
+  n=100000, val=20000, seeds 100 101, datasets ml anime
+  n_trials=20, sampler=random, stage=development, slim
+  OPC: dr, direct, harmonic:0.1, clip:10, learn-logit-scale, lr 1e-4..2e-3, epochs 5..30
+  CausE-cap: rho=0, tie=symmetric (fixed), l2 in {0,1e-5,1e-3}, cf in {0,1,10},
+             epochs {30,100,300}, lr 3e-4..3e-2, bias_init=base_rate
+  BLOB: families nq, variants L10, lr 3e-3..3e-1, epochs {10,30,100,300,1000},
+        wa-m {-1,1,3}, wb-m {-6,-3,0}, kappa-s 0.1
+
+Primary metric: gain_over_logger_greedy of CausE-C vs OPC (T secondary).
+Also report selected vs oracle-best-of-20.
+Selection mix admitted (OPC DR-LB; CausE/BLOB val NLL).
+
+Reuse ledger: artifacts/full_study/phase1_inventory.csv
+Night/express CausE grids differ (ties searched); excluded from primary S1 table.
+S1 primary = fresh co-run under this protocol.

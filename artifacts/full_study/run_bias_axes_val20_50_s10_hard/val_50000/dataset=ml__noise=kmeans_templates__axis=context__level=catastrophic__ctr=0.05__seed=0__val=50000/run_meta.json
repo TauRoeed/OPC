@@ -1,0 +1,92 @@
+{
+  "dataset": "ml",
+  "noise_mode": "kmeans_templates",
+  "noise_axis": "context",
+  "noise_level": "catastrophic",
+  "seed": 0,
+  "params": {
+    "n_users": 6038,
+    "n_actions": 3533,
+    "emb_dim": 32,
+    "n_clusters": 59,
+    "eps1": 0.7,
+    "eps2": 0.0,
+    "eps_meta": 0.0,
+    "sigma1": 1.0,
+    "sigma2": 1.0,
+    "sigma_meta": 1.0,
+    "noise_mode": "kmeans_templates",
+    "noise_axis": "context",
+    "ctr": 0.05,
+    "policy_temperature": 1.0,
+    "logging_uniform_mix": 0.0
+  },
+  "ctr": 0.05,
+  "eps1": 0.7,
+  "eps2": 0.0,
+  "eps_meta": 0.0,
+  "snr": {
+    "action": {
+      "snr_db": -12.391251077033038,
+      "cosine_retention": 0.008321314268955531,
+      "rmse": 1.399329690833433,
+      "signal_frac": 0.30000000000000004
+    },
+    "context": {
+      "snr_db": -13.632598421417512,
+      "cosine_retention": 0.05396443777459533,
+      "rmse": 1.2789831997685108,
+      "signal_frac": 0.30000000000000004
+    },
+    "eps1": 0.7,
+    "eps2": 0.0,
+    "eps_meta": 0.0,
+    "snr_db_mean": -13.011924749225276,
+    "cosine_mean": 0.03114287602177543
+  },
+  "train_sizes": [
+    5000,
+    25000,
+    50000,
+    100000
+  ],
+  "n_trials": 20,
+  "batch_size": 2048,
+  "val_size_fixed": 50000,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [],
+  "slim": true,
+  "policy_loss_types": [
+    "kl_crm"
+  ],
+  "search_use_log_trick": true,
+  "opc_use_log_trick_fixed": true,
+  "no_prop_use_log_trick_fixed": false,
+  "study_methods": [
+    "opc",
+    "no_propensity"
+  ],
+  "opc_policy_loss_types": [
+    "kl_crm"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "shared_regression_size": 50000,
+  "require_cuda": true,
+  "shared_train_val_splits": true,
+  "combined_reg_train_val_sim": true,
+  "random_logged_partition": true,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 5000,
+  "logging_uniform_mix": 0.0,
+  "optuna_selection": "ci_low",
+  "reward_model": "regression",
+  "q_error": 0.0,
+  "q_bad_value": null,
+  "rand_ctr": {}
+}

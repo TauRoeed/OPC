@@ -1,0 +1,15 @@
+Using device: cuda
+Using device: cuda
+Simulation time for 120000 samples: 0.6019160747528076 seconds
+w-medium.g-none.v-none: kept=0.752 G1=0.752 ID∩logged=0.692 | L2→a* biased=2.5390 clean=2.4554 gap=+0.0836 | cos→a* biased=0.2873 clean=0.2619 | μ̄ |bias−clean|=0.00195 corr=0.965 MAE(μ̄,π0) bias=0.08217 clean=0.08247
+Simulation time for 120000 samples: 0.2280442714691162 seconds
+w-none.g-medium.v-none: kept=0.751 G1=0.751 ID∩logged=0.564 | L2→a* biased=2.6304 clean=2.4679 gap=+0.1625 | cos→a* biased=0.3046 clean=0.2586 | μ̄ |bias−clean|=0.004201 corr=0.897 MAE(μ̄,π0) bias=0.08487 clean=0.08558
+Simulation time for 120000 samples: 0.3216395378112793 seconds
+w-none.g-none.v-medium: kept=0.751 G1=0.751 ID∩logged=0.323 | L2→a* biased=2.9996 clean=2.4435 gap=+0.5561 | cos→a* biased=0.4118 clean=0.2593 | μ̄ |bias−clean|=0.003699 corr=0.887 MAE(μ̄,π0) bias=0.1014 clean=0.1029
+
+                  bias  signal_kept  G1_biased  biased_mean_l2_to_a_star  clean_mean_l2_to_a_star  l2_gap_biased_minus_clean  biased_mean_cosdist_to_a_star  clean_mean_cosdist_to_a_star  mu_abs_diff_mean  mu_corr  mu_biased_mae_to_p0  mu_clean_mae_to_p0  knn_id_overlap_logged
+w-medium.g-none.v-none     0.751913   0.751913                  2.538952                 2.455370                   0.083582                       0.287261                      0.261924          0.001950 0.964613             0.082171            0.082471               0.692009
+w-none.g-medium.v-none     0.751436   0.751436                  2.630392                 2.467851                   0.162541                       0.304595                      0.258568          0.004201 0.897360             0.084866            0.085584               0.564400
+w-none.g-none.v-medium     0.751192   0.751192                  2.999581                 2.443504                   0.556077                       0.411816                      0.259279          0.003699 0.886645             0.101363            0.102850               0.322956
+
+Wrote artifacts/full_study/misspec_experiment/embedding_restore_pc_gt_knn/pc_gt_knn.csv

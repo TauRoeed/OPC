@@ -1,0 +1,15 @@
+Using device: cuda
+Using device: cuda
+[seed 109] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.4354588985443115 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.17s
+[seed 109] g=0 m100 true=25.45 est=25.23
+[seed 109] g=0 m10 true=26.49 est=26.48
+[seed 109] g=0 m1 true=27.30 est=27.87
+[seed 109] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.11325621604919434 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.20s
+[seed 109] g=100 m100 true=27.67 est=29.34
+[seed 109] g=100 m10 true=25.96 est=26.92
+[seed 109] g=100 m1 true=10.21 est=36.03
+[seed 109] wrote /home/roee/git-repos/OPC/artifacts/ocv_dr_intervals/seed_109.csv

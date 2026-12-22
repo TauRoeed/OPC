@@ -81,7 +81,7 @@ def test_linear_plus_mlp_formula_and_both_parts_learn():
 
 
 def test_factory_and_the_older_transform():
-    assert POLICY_TRANSFORMS == ("linear", "linear+mlp", "mlp")
+    assert POLICY_TRANSFORMS == ("linear", "linear+mlp", "mlp", "blob")
     assert isinstance(make_policy_transform("mlp", 4), SingleMLPTransform)
     assert isinstance(make_policy_transform("LINEAR", 4), GlobalLinearCorrection)
     x = torch.randn(10, 4)
@@ -89,6 +89,41 @@ def test_factory_and_the_older_transform():
     assert not torch.equal(m(x), x)  # random init: starts off the identity
     with pytest.raises(ValueError):
         make_policy_transform("quadratic", 4)
+    with pytest.raises(ValueError, match="BlobClassCFModel"):
+        make_policy_transform("blob", 4)
+
+
+def test_blob_class_starts_at_logger_and_matches_score_class():
+    """BlobClassCFModel: f = s (xᵀ M a + κ); M=I, κ=0 ⇒ logger; get_params dots match scores."""
+    from models.models import BlobClassCFModel
+
+    rng = np.random.default_rng(0)
+    U = torch.tensor(rng.normal(size=(12, 5)), dtype=torch.float32)
+    V = torch.tensor(rng.normal(size=(8, 5)), dtype=torch.float32)
+    m = BlobClassCFModel(
+        12, 8, 5,
+        initial_user_embeddings=U.clone(),
+        initial_actions_embeddings=V.clone(),
+        temperature=0.7,
+        learn_click_bias=True,
+        click_bias=-2.0,
+    )
+    with torch.no_grad():
+        prob = m(torch.arange(12))[:, :, 0]
+        torch.testing.assert_close(prob, torch.softmax(U @ V.T / 0.7, dim=1), rtol=1e-5, atol=1e-7)
+        z = m.click_logits(torch.arange(12))
+        torch.testing.assert_close(z, U @ V.T - 2.0, rtol=1e-5, atol=1e-7)
+        ex, ea = m.get_params()
+        torch.testing.assert_close(ex @ ea.T, U @ V.T, rtol=1e-5, atol=1e-7)
+        m.M.copy_(torch.randn(5, 5))
+        m.kappa.copy_(torch.randn(8))
+        want = (U @ m.M) @ V.T + m.kappa
+        torch.testing.assert_close(m._dot_scores(torch.arange(12)), want, rtol=1e-5, atol=1e-7)
+        ex, ea = m.get_params()
+        torch.testing.assert_close(ex @ ea.T, want, rtol=1e-5, atol=1e-7)
+    trainable = {n for n, p in m.named_parameters() if p.requires_grad}
+    assert trainable == {"M", "kappa", "click_bias"}
+    assert not any(n.startswith("x") or n.startswith("a") for n, p in m.named_parameters())
 
 
 @pytest.mark.parametrize("pop", [False, True])
@@ -122,9 +157,9 @@ def test_runner_passes_the_transform(tmp_path, monkeypatch):
     seen = []
     real = tt.make_policy_transform
 
-    def spy(kind, d):
+    def spy(kind, d, hidden=64):
         seen.append(kind)
-        return real(kind, d)
+        return real(kind, d, hidden=hidden)
 
     monkeypatch.setattr(tt, "make_policy_transform", spy)
     for kind in ("linear+mlp", "linear"):

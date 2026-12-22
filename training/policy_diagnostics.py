@@ -59,20 +59,28 @@ class _Truth:
         ensure_exact_env_q_cache(dataset)
         t = lambda a: torch.as_tensor(np.require(a, dtype=np.float32, requirements="W"), device=device)
         self.q_cache = dataset.get("q_x_a")
-        if self.q_cache is None:
-            env = dataset["env"]
+        self.env = dataset["env"]
+        self.use_env_q = self.q_cache is None and (
+            getattr(self.env, "residual_active", False) or type(self.env).__name__ == "ResidualBanditEnv"
+        )
+        if self.q_cache is None and not self.use_env_q:
+            env = self.env
             self.env_x, self.env_a_t = t(env.emb_x), t(env.emb_a).T.contiguous()
             self.scale, self.offset = float(env.scale), float(env.offset)
-        else:
+        elif self.q_cache is not None:
             self.q_all = t(self.q_cache)
         self.x, self.a_t = t(dataset["our_x"]), t(dataset["our_a"]).T.contiguous()
         self.temperature = max(_policy_temperature(dataset), 1e-8)
         self.mix = _logging_uniform_mix(dataset)
         self.n_actions = int(dataset["n_actions"])
+        self.device = device
 
     def q(self, u0: int, u1: int) -> torch.Tensor:
         if self.q_cache is not None:
             return self.q_all[u0:u1]
+        if self.use_env_q:
+            idx = torch.arange(u0, u1, device=self.device)
+            return self.env.q_block_torch(idx, device=self.device)
         return torch.sigmoid((self.env_x[u0:u1] @ self.env_a_t) * self.scale + self.offset)
 
     def logger_scores(self, u0: int, u1: int) -> torch.Tensor:

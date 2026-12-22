@@ -1,0 +1,6 @@
+dataset,method,train_size,run,is_winning_run,policy_rewards,ipw,reg_dm,conv_dm,conv_dr,conv_sndr,ipw_var,reg_dm_var,conv_dm_var,conv_dr_var,conv_sndr_var,action_diff_to_real,action_delta,context_diff_to_real,context_delta,val_size,selection_val_score,policy_loss,ctr,initial_reward,policy_rewards_pct_vs_initial,policy_rewards_pct_vs_ctr,ipw_pct_err_vs_truth,reg_dm_pct_err_vs_truth,conv_dm_pct_err_vs_truth,conv_dr_pct_err_vs_truth,conv_sndr_pct_err_vs_truth,weights_gini,weights_ess,weights_max_wi,weights_min_wi,actual_reward_selected
+ml,opc,100000,0,True,,,,,,,,,,,,,,,,10000.0,0.01635233055034657,kl,0.02,0.019926615552532747,,,,,,,,0.0,100000.0,1.0,1.0,0.019926615552532747
+ml,opc,5000,0,True,,,,,,,,,,,,,,,,10000.0,0.018524161823874577,kl,0.02,0.019926615552532747,,,,,,,,0.0,5000.0,1.0,1.0,0.019926615552532747
+ml,opc,25000,0,True,,,,,,,,,,,,,,,,10000.0,0.017751187979028894,kl,0.02,0.019926615552532747,,,,,,,,0.0,25000.0,1.0,1.0,0.019926615552532747
+ml,opc,50000,0,True,,,,,,,,,,,,,,,,10000.0,0.017490274700915156,kl,0.02,0.019926615552532747,,,,,,,,0.0,50000.0,1.0,1.0,0.019926615552532747
+ml,opc,100000,0,True,,,,,,,,,,,,,,,,10000.0,0.01660719929998256,kl,0.02,0.019926615552532747,,,,,,,,0.0,100000.0,1.0,1.0,0.019926615552532747

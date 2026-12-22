@@ -1,0 +1,9 @@
+{
+  "seed": 100,
+  "n_train": 100000,
+  "n_hold": 20000,
+  "gamma": 0,
+  "nuisance": "interaction logistic qhat fit on each bank",
+  "dm_restore": "affine maps trained by DM on qhat fit to the biased bank",
+  "class_oracle": "truth-trained score class on frozen logger vectors"
+}

@@ -1,0 +1,2 @@
+bias,seed,n_train,k,epochs,signal_kept,logger_greedy,bank_greedy,dr_greedy,pc_knn_greedy,pc_random_greedy,pc_knn_minus_dr,pc_random_minus_dr,pc_knn_minus_random,dataset,bias_kept_target
+w-none.g-none.v-medium,100,100000,16,10,0.7511918511751766,0.17930527755782366,0.17930527755782366,0.2146454512356498,0.21259438521590948,0.21509092959307477,-0.0020510660197403108,0.00044547835742497766,-0.0024965443771652884,ml,0.75

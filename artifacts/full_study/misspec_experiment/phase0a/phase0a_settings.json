@@ -1,0 +1,45 @@
+{
+  "datasets": [
+    "ml"
+  ],
+  "seeds": [
+    200,
+    201,
+    202
+  ],
+  "gammas": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "kinds": [
+    "rstar",
+    "nc1",
+    "pl"
+  ],
+  "bias_configs": [
+    "none",
+    "high"
+  ],
+  "ctr": 0.05,
+  "residual_spec": {
+    "s": 1.0,
+    "m": 4,
+    "psi": "tanh"
+  },
+  "steps": 3000,
+  "fit_users": 20000,
+  "world_options": {
+    "centering": 0.0,
+    "logging_spread": 0.5,
+    "best_ctr": 0.3,
+    "group_source": "cluster",
+    "pop_strength": 0.0,
+    "logger_greedy_share": 0.8,
+    "ctr_reference": "logger"
+  },
+  "commit": null,
+  "protocol": "misspec-DR-v1-phase0a"
+}

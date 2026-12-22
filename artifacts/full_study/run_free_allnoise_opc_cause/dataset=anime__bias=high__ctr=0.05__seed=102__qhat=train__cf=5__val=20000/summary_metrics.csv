@@ -1,0 +1,104 @@
+train_size,policy_rewards,ipw,reg_dm,conv_dm,conv_dr,conv_sndr,ipw_var,reg_dm_var,conv_dm_var,conv_dr_var,conv_sndr_var,action_diff_to_real,action_delta,context_diff_to_real,context_delta,actual_reward_selected,val_size,policy_rewards_greedy,ctr,initial_reward,policy_rewards_pct_vs_initial,policy_rewards_pct_vs_ctr,ipw_pct_err_vs_truth,reg_dm_pct_err_vs_truth,conv_dm_pct_err_vs_truth,conv_dr_pct_err_vs_truth,conv_sndr_pct_err_vs_truth,_learned_user_emb,_learned_item_emb,policy_loss,logit_scale,selection_val_score,policy_rewards_runs_mean,ipw_runs_mean,reg_dm_runs_mean,conv_dm_runs_mean,conv_dr_runs_mean,conv_sndr_runs_mean,ipw_var_runs_mean,reg_dm_var_runs_mean,conv_dm_var_runs_mean,conv_dr_var_runs_mean,conv_sndr_var_runs_mean,action_diff_to_real_runs_mean,action_delta_runs_mean,context_diff_to_real_runs_mean,context_delta_runs_mean,actual_reward_selected_runs_mean,_learned_user_emb_runs_mean,_learned_item_emb_runs_mean,val_size_runs_mean,ctr_runs_mean,initial_reward_runs_mean,logit_scale_runs_mean,policy_rewards_greedy_runs_mean,policy_rewards_pct_vs_initial_runs_mean,policy_rewards_pct_vs_ctr_runs_mean,ipw_pct_err_vs_truth_runs_mean,reg_dm_pct_err_vs_truth_runs_mean,conv_dm_pct_err_vs_truth_runs_mean,conv_dr_pct_err_vs_truth_runs_mean,conv_sndr_pct_err_vs_truth_runs_mean,method,cause_prediction,cause_variant,cause_rho,logger_greedy,uniform_value,gain_over_logger,gain_over_logger_greedy,selection_metric,val_nll,val_mse,val_auc,selected_trial,lr,epochs,l2_pen,cf_pen,alpha,n_finite_trials,n_trials,oracle_selected_value_greedy,oracle_selected_value,cause_dim,cause_optimizer,cause_train_device,cause_tie,cause_batch_size,cause_sampler,stage,n_total,n_control,n_treatment,control_policy,treatment_policy,uniform_pscore,control_rows,control_reward_sum,control_expected_reward_sum,treatment_rows,treatment_reward_sum,treatment_expected_reward_sum,replaced_warm_rows,replaced_warm_reward_sum,replaced_warm_expected_reward_sum,treatment_rows_per_item,treatment_items_covered,treatment_users,collection_reward_sum,collection_expected_reward_sum,opc_collection_reward_sum,exploration_cost_expected,exploration_cost_realised,cause_family,cause_bias_init,dataset,seed,noise_mode,noise_axis,noise_component,noise_level,bias_warp,bias_group,bias_vector,signal_kept,logging_temperature,pop_strength,logger_pop_strength,logger_greedy_share,logger_sharpness,logger_greedy_ctr,reward_features,train_weights,select_weights,policy_transform,transform_hidden,learn_logit_scale,train_weight_mode,train_weight_param,select_weight_mode,select_weight_param,reward_data,crossfit_folds,post_temper,policy_loss_types,sn_scope,sampler,opc_gradient,val_size_config,arm_config_key
+0,0.14773320772703022,,,,,,,,,,,,,,,0.14773320772703022,20000.0,0.18531653060015785,0.05,0.14773320772703022,0.0,195.4664154540604,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,opc,,,,,,,,,,,,,,,,,,,,,,,,,,,,development,,,,,,,,,,,,,,,,,,,,,,,,,,anime,102,representation_bias,both,combined,high,high,high,high,0.5000000000000041,0.12035805613249484,0.0,0.0,0.8,15.765278959394943,0.1880108267068863,interaction,harmonic:0.1,clip:10,free,64,True,harmonic,0.1,clip,10.0,train,5,False,dr,batch,random,direct,20000.0,cfg-e9178dedaa17
+25000,0.1981058536239195,,,,,,,,,,,,,,,0.1981058536239195,20000.0,0.19848858989405055,0.05,0.14773320772703022,34.09703659177555,296.21170724783894,,,,,,"[[-1.6633905   0.7769667  -0.38581032 ... -0.2429749  -0.37906128
+  -0.16281271]
+ [-0.8518836   1.3685392  -0.779795   ...  1.1136894  -0.49297133
+  -0.5304546 ]
+ [-0.6015331   0.50453115  0.19564271 ...  0.3521056  -0.6935752
+  -0.64423716]
+ ...
+ [-0.7021438   1.0882508  -2.3733     ...  0.6343023  -0.13159487
+  -1.1499579 ]
+ [-0.1639558   0.5704394   0.84594977 ... -0.10636139 -1.5329728
+  -0.6895667 ]
+ [-0.6459822   0.8544561  -0.04940273 ... -0.6029556  -0.654316
+  -0.2486941 ]]","[[-0.63722277  1.5266527   0.7249403  ... -0.44181883  1.2155693
+  -0.42555735]
+ [-0.47380245  1.6261696  -0.01878671 ... -1.3164129   0.46416834
+  -0.04940723]
+ [-0.27191243  1.6039363   0.5448818  ... -1.1442292   0.7523182
+  -0.14178808]
+ ...
+ [ 0.02029665 -0.12244766  0.29571286 ...  0.20485647  0.2451339
+   0.13395037]
+ [ 0.37834495 -0.01035457  0.07585561 ...  0.32474408  0.04437452
+  -0.2091393 ]
+ [ 0.02663207  0.14135727 -0.426842   ...  0.25089207 -0.3120778
+   0.2597032 ]]",dr,5.9391770362854,0.18829554237951854,0.1981058536239195,,,,,,,,,,,,,,,0.1981058536239195,"[[-1.6633905   0.7769667  -0.38581032 ... -0.2429749  -0.37906128
+  -0.16281271]
+ [-0.8518836   1.3685392  -0.779795   ...  1.1136894  -0.49297133
+  -0.5304546 ]
+ [-0.6015331   0.50453115  0.19564271 ...  0.3521056  -0.6935752
+  -0.64423716]
+ ...
+ [-0.7021438   1.0882508  -2.3733     ...  0.6343023  -0.13159487
+  -1.1499579 ]
+ [-0.1639558   0.5704394   0.84594977 ... -0.10636139 -1.5329728
+  -0.6895667 ]
+ [-0.6459822   0.8544561  -0.04940273 ... -0.6029556  -0.654316
+  -0.2486941 ]]","[[-0.63722277  1.5266527   0.7249403  ... -0.44181883  1.2155693
+  -0.42555735]
+ [-0.47380245  1.6261696  -0.01878671 ... -1.3164129   0.46416834
+  -0.04940723]
+ [-0.27191243  1.6039363   0.5448818  ... -1.1442292   0.7523182
+  -0.14178808]
+ ...
+ [ 0.02029665 -0.12244766  0.29571286 ...  0.20485647  0.2451339
+   0.13395037]
+ [ 0.37834495 -0.01035457  0.07585561 ...  0.32474408  0.04437452
+  -0.2091393 ]
+ [ 0.02663207  0.14135727 -0.426842   ...  0.25089207 -0.3120778
+   0.2597032 ]]",20000.0,0.05,0.14773320772703022,5.9391770362854,0.19848858989405055,34.09703659177555,296.21170724783894,,,,,,opc,,,,,,,,,,,,,,,,,,,,,,,,,,,,development,,,,,,,,,,,,,,,,,,,,,,,,,,anime,102,representation_bias,both,combined,high,high,high,high,0.5000000000000041,0.12035805613249484,0.0,0.0,0.8,15.765278959394943,0.1880108267068863,interaction,harmonic:0.1,clip:10,free,64,True,harmonic,0.1,clip,10.0,train,5,False,dr,batch,random,direct,20000.0,cfg-e9178dedaa17
+100000,0.2075525469227616,,,,,,,,,,,,,,,0.2075525469227616,20000.0,0.20765404942785112,0.05,0.14773320772703022,40.49146438779075,315.1050938455232,,,,,,"[[-1.9558895   0.8554697  -0.40250993 ... -0.30748287 -0.39162683
+  -0.12133512]
+ [-1.0211316   1.6126276  -0.8584536  ...  1.2452188  -0.5232359
+  -0.64394116]
+ [-0.69277734  0.58106154  0.225319   ...  0.40551513 -0.798781
+  -0.74195904]
+ ...
+ [-0.80864924  1.2533232  -2.7332969  ...  0.7305172  -0.15155599
+  -1.3243905 ]
+ [-0.3840442   0.76878476  0.76961267 ...  0.09102526 -1.6728776
+  -0.9452614 ]
+ [-0.6852283   0.82899415 -0.22372851 ... -0.6036976  -0.6826967
+  -0.3909405 ]]","[[-0.64183396  1.5612135   0.7286344  ... -0.41002434  1.1501504
+  -0.4476338 ]
+ [-0.46262306  1.6254255  -0.02040526 ... -1.303382    0.4490379
+  -0.06822571]
+ [-0.23398837  1.6633581   0.5254974  ... -1.065471    0.7690375
+  -0.18506336]
+ ...
+ [ 0.03609231 -0.12316193  0.27863827 ...  0.18166699  0.24032213
+   0.1231145 ]
+ [ 0.4081958  -0.03828973  0.1060816  ...  0.27927646  0.04058183
+  -0.18557546]
+ [ 0.03447289  0.1329402  -0.42067695 ...  0.24205628 -0.30800095
+   0.20959537]]",dr,6.8400678634643555,0.20087032286057585,0.2075525469227616,,,,,,,,,,,,,,,0.2075525469227616,"[[-1.9558895   0.8554697  -0.40250993 ... -0.30748287 -0.39162683
+  -0.12133512]
+ [-1.0211316   1.6126276  -0.8584536  ...  1.2452188  -0.5232359
+  -0.64394116]
+ [-0.69277734  0.58106154  0.225319   ...  0.40551513 -0.798781
+  -0.74195904]
+ ...
+ [-0.80864924  1.2533232  -2.7332969  ...  0.7305172  -0.15155599
+  -1.3243905 ]
+ [-0.3840442   0.76878476  0.76961267 ...  0.09102526 -1.6728776
+  -0.9452614 ]
+ [-0.6852283   0.82899415 -0.22372851 ... -0.6036976  -0.6826967
+  -0.3909405 ]]","[[-0.64183396  1.5612135   0.7286344  ... -0.41002434  1.1501504
+  -0.4476338 ]
+ [-0.46262306  1.6254255  -0.02040526 ... -1.303382    0.4490379
+  -0.06822571]
+ [-0.23398837  1.6633581   0.5254974  ... -1.065471    0.7690375
+  -0.18506336]
+ ...
+ [ 0.03609231 -0.12316193  0.27863827 ...  0.18166699  0.24032213
+   0.1231145 ]
+ [ 0.4081958  -0.03828973  0.1060816  ...  0.27927646  0.04058183
+  -0.18557546]
+ [ 0.03447289  0.1329402  -0.42067695 ...  0.24205628 -0.30800095
+   0.20959537]]",20000.0,0.05,0.14773320772703022,6.8400678634643555,0.20765404942785112,40.49146438779075,315.1050938455232,,,,,,opc,,,,,,,,,,,,,,,,,,,,,,,,,,,,development,,,,,,,,,,,,,,,,,,,,,,,,,,anime,102,representation_bias,both,combined,high,high,high,high,0.5000000000000041,0.12035805613249484,0.0,0.0,0.8,15.765278959394943,0.1880108267068863,interaction,harmonic:0.1,clip:10,free,64,True,harmonic,0.1,clip,10.0,train,5,False,dr,batch,random,direct,20000.0,cfg-e9178dedaa17
+25000,0.0488955807767733,,,,,,,,,,,,,,,,20000.0,0.211414843889418,0.05,0.14773320772703022,,,,,,,,,,,,0.4029733234209678,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,causewarm_c_r000,c,prod,0.0,0.18531653060015785,0.04553316621398117,-0.09883762695025691,0.026098313289260155,val_nll,0.4029733234209678,0.12293258039013538,0.6649614236247171,14.0,0.01633119288248077,30.0,0.001,0.0,0.8338606953620911,20.0,20.0,0.21284495142205428,0.048208494877413244,32.0,momentum_decay,cuda,symmetric,512.0,random,development,25000.0,25000.0,0.0,warm_logger,uniform,9.256687957048968e-05,25000.0,3679.0,3671.7334396899637,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3679.0,3671.7334396899637,3679.0,0.0,0.0,warm,base_rate,anime,102,representation_bias,both,combined,high,high,high,high,0.5000000000000041,0.12035805613249484,0.0,0.0,0.8,15.765278959394943,0.1880108267068863,interaction,harmonic:0.1,clip:10,free,64,True,harmonic,0.1,clip,10.0,train,5,False,dr,batch,random,direct,20000.0,cfg-7ce8b0bc3ed2
+100000,0.04893953787328534,,,,,,,,,,,,,,,,20000.0,0.21429775620251412,0.05,0.14773320772703022,,,,,,,,,,,,0.40102188183876986,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,causewarm_c_r000,c,prod,0.0,0.18531653060015785,0.04553316621398117,-0.09879366985374488,0.028981225602356275,val_nll,0.40102188183876986,0.1221345393812845,0.660042013922849,11.0,0.01027625945432984,30.0,0.001,1.0,1.1975926160812378,20.0,20.0,0.21456499294365944,0.0478715359861287,32.0,momentum_decay,cuda,symmetric,512.0,random,development,100000.0,100000.0,0.0,warm_logger,uniform,9.256687957048968e-05,100000.0,14786.0,14735.49320585668,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,14786.0,14735.49320585668,14786.0,0.0,0.0,warm,base_rate,anime,102,representation_bias,both,combined,high,high,high,high,0.5000000000000041,0.12035805613249484,0.0,0.0,0.8,15.765278959394943,0.1880108267068863,interaction,harmonic:0.1,clip:10,free,64,True,harmonic,0.1,clip,10.0,train,5,False,dr,batch,random,direct,20000.0,cfg-7ce8b0bc3ed2
+25000,0.04938927907790468,,,,,,,,,,,,,,,,20000.0,0.18529417774953733,0.05,0.14773320772703022,,,,,,,,,,,,0.4042330019051951,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,causewarm_t_r000,t,prod,0.0,0.18531653060015785,0.04553316621398117,-0.09834392864912554,-2.2352850620521725e-05,val_nll,0.4042330019051951,0.12330618888400031,0.6604756562101975,11.0,0.0020057033835017553,300.0,1e-05,0.0,0.7456121444702148,20.0,20.0,0.18630103316008761,0.04833412183399622,32.0,momentum_decay,cuda,symmetric,512.0,random,development,25000.0,25000.0,0.0,warm_logger,uniform,9.256687957048968e-05,25000.0,3679.0,3671.7334396899637,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3679.0,3671.7334396899637,3679.0,0.0,0.0,warm,base_rate,anime,102,representation_bias,both,combined,high,high,high,high,0.5000000000000041,0.12035805613249484,0.0,0.0,0.8,15.765278959394943,0.1880108267068863,interaction,harmonic:0.1,clip:10,free,64,True,harmonic,0.1,clip,10.0,train,5,False,dr,batch,random,direct,20000.0,cfg-7ce8b0bc3ed2
+100000,0.048966846043723866,,,,,,,,,,,,,,,,20000.0,0.18942607676298953,0.05,0.14773320772703022,,,,,,,,,,,,0.4025959125929485,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,causewarm_t_r000,t,prod,0.0,0.18531653060015785,0.04553316621398117,-0.09876636168330635,0.004109546162831684,val_nll,0.4025959125929485,0.12243029376344787,0.6545995744794081,6.0,0.0011528241205031483,300.0,0.001,10.0,1.3247138261795044,20.0,20.0,0.2073607761166495,0.047742817675739214,32.0,momentum_decay,cuda,symmetric,512.0,random,development,100000.0,100000.0,0.0,warm_logger,uniform,9.256687957048968e-05,100000.0,14786.0,14735.49320585668,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,14786.0,14735.49320585668,14786.0,0.0,0.0,warm,base_rate,anime,102,representation_bias,both,combined,high,high,high,high,0.5000000000000041,0.12035805613249484,0.0,0.0,0.8,15.765278959394943,0.1880108267068863,interaction,harmonic:0.1,clip:10,free,64,True,harmonic,0.1,clip,10.0,train,5,False,dr,batch,random,direct,20000.0,cfg-7ce8b0bc3ed2

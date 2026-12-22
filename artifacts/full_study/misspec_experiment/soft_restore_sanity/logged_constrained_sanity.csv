@@ -1,0 +1,7 @@
+bias,model,k,penalty,frozen_prototypes,G1,G1_biased
+w-medium.g-none.v-none,soft_nll_constrained,64,0.1,True,0.959,0.931
+w-none.g-medium.v-none,soft_nll_constrained,64,0.1,True,0.9,0.931
+medium,soft_nll_constrained,64,0.1,True,0.793,0.75
+w-medium.g-none.v-none,soft_nll_constrained,64,0.01,True,0.886,0.931
+w-none.g-medium.v-none,soft_nll_constrained,64,0.01,True,0.814,0.931
+medium,soft_nll_constrained,64,0.01,True,0.712,0.75

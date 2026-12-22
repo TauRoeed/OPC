@@ -1,0 +1,45 @@
+{
+  "mode": "na_025",
+  "A1_anime_gap": false,
+  "A2_kuai_unlock": false,
+  "A3_ml_sanity": true,
+  "A4_nc1_null": false,
+  "adopt_C3": false,
+  "passers": [
+    "ml"
+  ],
+  "per_dataset": {
+    "anime": {
+      "full_ddp": 2.68950777842063,
+      "camp_ddp": 3.859623170670977,
+      "delta": 1.1701153922503469,
+      "amp": 1.3223614641259236,
+      "G2_full": false,
+      "G2_camp": true
+    },
+    "kuairand": {
+      "full_ddp": 3.314019612740593,
+      "camp_ddp": 3.835703974794589,
+      "delta": 0.5216843620539962,
+      "amp": 1.2102276399610492,
+      "G2_full": false,
+      "G2_camp": true
+    },
+    "kuairec": {
+      "full_ddp": 5.185503625806514,
+      "camp_ddp": 7.130166511418355,
+      "delta": 1.9446628856118409,
+      "amp": 1.3164463638209656,
+      "G2_full": true,
+      "G2_camp": true
+    },
+    "ml": {
+      "full_ddp": 6.526722030534231,
+      "camp_ddp": 6.526722030534231,
+      "delta": 0.0,
+      "amp": 1.0,
+      "G2_full": true,
+      "G2_camp": true
+    }
+  }
+}

@@ -1,0 +1,19 @@
+Using device: cuda
+Using device: cuda
+[seed 103] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.5781245231628418 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.18s
+[seed 103] g=0 init greedy=30.42 score=0.242 via m1 ess=1.000
+[seed 103] g=0 nll_lr1e-4_e10 greedy=7.03 score=0.046 via raw ess=0.002
+[seed 103] g=0 nll_lr1e-3_e1 greedy=12.89 score=0.079 via raw ess=0.004
+[seed 103] g=0 nll_lr1e-3_e10 greedy=21.19 score=0.061 via raw ess=0.003
+[seed 103] g=0 nll_lr1e-2_e10 greedy=22.56 score=0.081 via raw ess=0.005
+[seed 103] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.13487696647644043 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.22s
+[seed 103] g=100 init greedy=5.67 score=0.052 via m1 ess=1.000
+[seed 103] g=100 nll_lr1e-4_e10 greedy=8.40 score=0.025 via raw ess=0.000
+[seed 103] g=100 nll_lr1e-3_e1 greedy=6.38 score=0.030 via raw ess=0.000
+[seed 103] g=100 nll_lr1e-3_e10 greedy=18.48 score=0.050 via raw ess=0.000
+[seed 103] g=100 nll_lr1e-2_e10 greedy=39.75 score=0.090 via raw ess=0.000
+[seed 103] wrote /home/roee/git-repos/OPC/artifacts/ocv_nll_select/seed_103.csv

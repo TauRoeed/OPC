@@ -1,0 +1,55 @@
+Using device: cuda
+Using device: cuda
+[seed 103] building SoftAND gamma=0
+Simulation time for 100000 samples: 0.5780949592590332 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.17s
+[seed 103] g=0 init greedy=30.42 soft=24.37 ocv=0.242 via m1 slice=0.50
+[seed 103] g=0 linear_e10 greedy=3.88 soft=2.91 ocv=0.009 via raw slice=0.81
+[seed 103] g=0 mlp_e1 greedy=13.50 soft=8.69 ocv=0.082 via m1 slice=0.33
+[seed 103] g=0 mlp_e3 greedy=3.64 soft=2.46 ocv=0.018 via m1 slice=0.72
+[seed 103] g=0 mlp_e10 greedy=21.61 soft=7.27 ocv=0.061 via raw slice=0.59
+[seed 103] g=0 mlp_wd_e10 greedy=23.12 soft=8.48 ocv=0.071 via raw slice=0.60
+[seed 103] g=0 mlp_wd_strong_e10 greedy=26.83 soft=13.56 ocv=0.127 via raw slice=0.52
+[seed 103] g=0 mlp_hi_e1 greedy=12.18 soft=5.44 ocv=0.040 via raw slice=0.65
+[seed 103] g=0 mlp_hi_e10 greedy=19.34 soft=6.79 ocv=0.064 via m1 slice=0.30
+[seed 103] g=0 mlp_hi_wd_e10 greedy=26.38 soft=9.84 ocv=0.096 via m1 slice=0.34
+[seed 103] building SoftAND gamma=1
+Simulation time for 100000 samples: 0.15448784828186035 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.25s
+[seed 103] g=1 init greedy=26.53 soft=21.37 ocv=0.217 via m1 slice=0.50
+[seed 103] g=1 linear_e10 greedy=4.12 soft=2.79 ocv=0.026 via m1 slice=0.14
+[seed 103] g=1 mlp_e1 greedy=11.44 soft=7.36 ocv=0.077 via m1 slice=0.24
+[seed 103] g=1 mlp_e3 greedy=4.77 soft=2.69 ocv=0.028 via m1 slice=0.30
+[seed 103] g=1 mlp_e10 greedy=20.66 soft=7.65 ocv=0.083 via m1 slice=0.25
+[seed 103] g=1 mlp_wd_e10 greedy=21.93 soft=8.14 ocv=0.090 via m1 slice=0.23
+[seed 103] g=1 mlp_wd_strong_e10 greedy=25.21 soft=12.65 ocv=0.133 via m1 slice=0.24
+[seed 103] g=1 mlp_hi_e1 greedy=8.63 soft=4.64 ocv=0.047 via m1 slice=0.10
+[seed 103] g=1 mlp_hi_e10 greedy=22.13 soft=10.21 ocv=0.099 via m1 slice=0.20
+[seed 103] g=1 mlp_hi_wd_e10 greedy=25.42 soft=10.32 ocv=0.110 via m1 slice=0.18
+[seed 103] building SoftAND gamma=10
+Simulation time for 100000 samples: 0.24361896514892578 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.30s
+[seed 103] g=10 init greedy=12.77 soft=11.52 ocv=0.117 via m1 slice=0.49
+[seed 103] g=10 linear_e10 greedy=9.20 soft=5.26 ocv=0.060 via raw slice=0.89
+[seed 103] g=10 mlp_e1 greedy=7.44 soft=5.58 ocv=0.047 via m1 slice=0.44
+[seed 103] g=10 mlp_e3 greedy=4.74 soft=3.35 ocv=0.026 via m1 slice=0.68
+[seed 103] g=10 mlp_e10 greedy=25.39 soft=18.40 ocv=0.208 via m1 slice=0.05
+[seed 103] g=10 mlp_wd_e10 greedy=24.49 soft=18.55 ocv=0.206 via m1 slice=0.05
+[seed 103] g=10 mlp_wd_strong_e10 greedy=21.37 soft=15.86 ocv=0.156 via m1 slice=0.13
+[seed 103] g=10 mlp_hi_e1 greedy=17.12 soft=10.63 ocv=0.103 via m1 slice=0.06
+[seed 103] g=10 mlp_hi_e10 greedy=41.81 soft=39.01 ocv=0.395 via m100 slice=0.05
+[seed 103] g=10 mlp_hi_wd_e10 greedy=38.75 soft=33.96 ocv=0.260 via m1 slice=0.16
+[seed 103] building SoftAND gamma=100
+Simulation time for 100000 samples: 0.2000129222869873 seconds
+[q_x_a] cached exact env rewards 6038x3533 (85.3 MB) in 0.23s
+[seed 103] g=100 init greedy=5.67 soft=5.28 ocv=0.052 via m1 slice=0.50
+[seed 103] g=100 linear_e10 greedy=6.65 soft=5.42 ocv=0.021 via raw slice=0.92
+[seed 103] g=100 mlp_e1 greedy=6.15 soft=5.23 ocv=0.035 via m1 slice=0.34
+[seed 103] g=100 mlp_e3 greedy=2.85 soft=3.22 ocv=0.020 via raw slice=0.71
+[seed 103] g=100 mlp_e10 greedy=19.35 soft=12.18 ocv=0.128 via m1 slice=0.09
+[seed 103] g=100 mlp_wd_e10 greedy=18.54 soft=11.96 ocv=0.063 via raw slice=0.79
+[seed 103] g=100 mlp_wd_strong_e10 greedy=15.86 soft=9.27 ocv=0.091 via m1 slice=0.21
+[seed 103] g=100 mlp_hi_e1 greedy=9.68 soft=6.45 ocv=0.055 via m1 slice=0.12
+[seed 103] g=100 mlp_hi_e10 greedy=44.25 soft=42.26 ocv=0.322 via m1 slice=0.18
+[seed 103] g=100 mlp_hi_wd_e10 greedy=31.68 soft=27.74 ocv=0.226 via m1 slice=0.05
+[seed 103] wrote /home/roee/git-repos/OPC/artifacts/ocv_nll_grid_ocv/seed_103.csv

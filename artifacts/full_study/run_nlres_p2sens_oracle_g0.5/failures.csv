@@ -1,0 +1,6 @@
+run_key,error
+dataset=ml__bias=high__ctr=0.05__seed=300__rg=0.5__rk=rstar__qhat=train__cf=5__val=20000,"ValueError(""reward_data='train' fits the regression reward model; other reward models use no data"")"
+dataset=ml__bias=high__ctr=0.05__seed=302__rg=0.5__rk=rstar__qhat=train__cf=5__val=20000,"ValueError(""reward_data='train' fits the regression reward model; other reward models use no data"")"
+dataset=ml__bias=high__ctr=0.05__seed=301__rg=0.5__rk=rstar__qhat=train__cf=5__val=20000,"ValueError(""reward_data='train' fits the regression reward model; other reward models use no data"")"
+dataset=ml__bias=high__ctr=0.05__seed=303__rg=0.5__rk=rstar__qhat=train__cf=5__val=20000,"ValueError(""reward_data='train' fits the regression reward model; other reward models use no data"")"
+dataset=ml__bias=high__ctr=0.05__seed=304__rg=0.5__rk=rstar__qhat=train__cf=5__val=20000,"ValueError(""reward_data='train' fits the regression reward model; other reward models use no data"")"

@@ -1,0 +1,9 @@
+{
+  "A1": false,
+  "passers": [],
+  "gamma_star_by_ds": {
+    "kuairand": null,
+    "kuairec": null
+  },
+  "recommendation": "stop_keep_fractional_default"
+}

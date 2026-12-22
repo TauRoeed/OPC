@@ -1,0 +1,206 @@
+% Phone portrait --- off-policy cookbook (ETO vs DR) for the residual chamber.
+% Compile from this directory:
+%   pdflatex NOTE_offpolicy_cookbook_phone.tex && pdflatex NOTE_offpolicy_cookbook_phone.tex
+\documentclass[11pt]{article}
+
+\usepackage[
+  paperwidth=108mm,
+  paperheight=192mm,
+  top=7mm,bottom=9mm,left=6.5mm,right=6.5mm
+]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{needspace}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\setlist[itemize]{leftmargin=1.05em,itemsep=0.15em,topsep=0.15em}
+\pagestyle{plain}
+
+\newcommand{\phonesection}[1]{\Needspace{7\baselineskip}\section*{#1}}
+\newcommand{\phonesub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
+\newcommand{\why}[1]{\par{\footnotesize\color{blue!35!black}\textit{Why this matters:} #1\par}}
+\newcommand{\take}[1]{\par{\footnotesize\color{black!75}\textbf{Takeaway.} #1\par}}
+\newcommand{\stag}[1]{\texttt{[#1]}}
+
+\title{\textbf{Off-policy cookbook}\\[0.15em]
+\large When to spend on ETO vs DR\\
+--- and how to pick the next model\\[0.1em]
+\normalsize Phone note --- after SNIPS triage + F4}
+\author{OPC misspec program}
+\date{12 Dec 2026 (Asia/Jerusalem)}
+
+\begin{document}
+\maketitle
+
+{\footnotesize\raggedright
+\textbf{Stage.} Protocol draft
+\texttt{PROTOCOL\_DRAFT\_offpolicy\_cookbook.md}
+(3-model consult; \textbf{not LOCKED} yet).
+Triage evidence: \texttt{dm\_opc\_triage\_*}.
+Capacity loop: \texttt{cookbook\_f4\_SUMMARY.md}
+\stag{PASS} on mlp-ETO $>$ lin-OPC.
+Gaps in CTR percentage points (pp).
+Known \(\pi_0\) only --- not a propensity cookbook.
+\par}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{1. What this book answers}
+
+You have logged clicks from a \emph{known} logging policy \(\pi_0\)
+and a score class \(\mathcal{F}\). Two ways to spend the next dollar:
+\begin{itemize}
+  \item \textbf{ETO / DM} --- fit \(\hat q\), ship a sharp/greedy policy;
+        widen capacity if needed.
+  \item \textbf{DR / OPC} --- optimize a doubly robust value in the same head.
+\end{itemize}
+Logged NLL is an ETO sibling, not a third ship arm in the OPE duel.
+
+\why{DR when ETO suffices buys variance for nothing. ETO under misspec
+leaves value on the table (Paper~B, \(R^\star\)). The cookbook routes
+\emph{effort}; held-out SNIPS makes the \emph{ship} call.}
+
+\take{Always fit DM. Duel OPC. Then either keep DR or climb an ETO ladder
+--- and re-duel after every widen.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{2. Safe wording}
+
+\textbf{Not:} ``DM won \(\Rightarrow\) drop off-policy forever /
+NLL is fine / well-spec proved.''
+
+\textbf{Yes:} ``DM win on held-out SNIPS+ESS \(\Rightarrow\)
+\emph{prioritize the ETO track next}: defer DR \emph{training} on this
+head; keep \(\pi_0\) logging and OPE gating; re-check DR (or A/B) after
+capacity plateaus or traffic shifts.''
+
+False-DM under hybrid ESS \(\approx\)\,33\% of DM ships --- routing is
+noisy. Use ABSTAIN + CONFIRM.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{3. The flowchart}
+
+{\footnotesize
+\begin{enumerate}[leftmargin=1.2em,itemsep=0.2em]
+  \item \(\pi_0\) known? Catastrophic weight tails? Else \textbf{STOP}
+        (propensity problem).
+  \item Split logs: TRAIN / SELECT / CONFIRM.
+  \item Fit DM and OPC in the \emph{same} \(\mathcal{F}\) on TRAIN.
+  \item SELECT SNIPS duel \(\{\mathrm{DM},\mathrm{OPC}\}\) only.
+        Hybrid ESS \emph{trust}: greedy-inf if ESS/\(N\ge0.02\)
+        (or abs.\ ESS\(\ge200\)), else soft clip{:}10.
+        If \(|\Delta|\le z\cdot\mathrm{se}\) \(\to\) \textbf{ABSTAIN}
+        (default DM + A/B flag). NLL out of this duel.
+  \item CONFIRM: if sign flips \(\to\) ABSTAIN.
+  \item \textbf{OPC wins} \(\to\) REGIME{=}DR. Still allow \emph{one}
+        mlp64 widen + re-duel (SoftAND \(\gamma{=}2\) flip).
+  \item \textbf{DM wins} \(\to\) split:
+        \begin{itemize}
+          \item \(\Delta_{\mathrm{ETO}}=\mathrm{SNIPS}(\mathrm{DM})
+                -\mathrm{SNIPS}(\mathrm{NLL})\) large \(\to\)
+                \textbf{HYGIENE}: ship DM; do not widen yet.
+          \item else \textbf{CAPACITY}: ladder
+                linear\(\to\)mlp64\(\to\)mlp256; supervised HPO only;
+                \(\le\)4 OPE candidates; re-duel OPC each rung.
+        \end{itemize}
+  \item Hard ships with SNIPS CI covering 0 \(\to\) A/B. ESS never votes.
+\end{enumerate}
+\par}
+
+{\footnotesize
+\textbf{One line:} weights \(\to\) DM+OPC \(\to\) SNIPS+ESS trust
+\(\to\) ABSTAIN? \(\to\) hygiene / capacity / DR \(\to\) re-duel
+\(\to\) A/B if tied.
+\par}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{4. How to pick the new model}
+
+After a confirmed DM win that is \emph{not} hygiene:
+\begin{enumerate}[leftmargin=1.2em]
+  \item Freeze SELECT holdout + hybrid scorer + ship margin.
+  \item Check \(\Delta_{\mathrm{ETO}}\) before adding parameters.
+  \item Fixed ladder \(\le\)3 rungs; \(\le\)4 candidates enter OPE.
+  \item Inner-HPO on likelihood/calibration --- \textbf{never} SNIPS.
+  \item Duel champions + OPC; CONFIRM; stop on plateau or OPC win.
+  \item Post-capacity DR re-check; low ESS / overlap \(\to\) A/B.
+\end{enumerate}
+
+\take{Do not open-ended HPO on SNIPS (winner's curse). Matched policy
+head for the OPC twin at every rung.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{5. Evidence (chamber)}
+
+\phonesub{Stage-1 triage (120 runs, F+N)}
+Hybrid ESS DM-vs-OPC: hit2 \(\approx\)\,74\%, mean regret vs 3-arm oracle
+\(\approx\)\,\(+0.45\)\,pp --- beats always-OPC (\(+0.61\)) and always-DM
+(\(+1.11\)).
+
+{\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+panel & DM ships & hit2 & mean reg3 \\
+\midrule
+F misspec & 23\% & 83\% & \(+0.09\) \\
+N noise   & 94\% & 62\% & \(+0.96\) \\
+\bottomrule
+\end{tabular}
+}
+
+\phonesub{F4 SoftAND \(\gamma{=}2\) capacity}
+Archived NLL-proxy: mlp-NLL \(>\) lin-OPC \textbf{10/10} / \textbf{40/40}
+\stag{PASS}. Fresh \(\{\mathrm{nll},\mathrm{opc},\mathrm{dm}\}\) rerun:
+mlp-NLL \(>\) lin-OPC \textbf{10/10}; \textbf{mlp-DM does not}
+(DM flat under mlp; menu stays OPC). Capacity ladder must include the
+\textbf{NLL twin}, not only DM.
+Linear @100k is \emph{not} reliably DR (re-entrant SoftAND) --- still
+allow one widen + re-duel.
+
+\phonesub{Killed patches}
+DM soft-optimism \(\lambda\) and bootstrap LCB: LOO \stag{FAIL}. Keep
+hybrid ESS point rule; do not ``fix'' soft SNIPS with monotone pessimism.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{6. What not to claim}
+
+\begin{itemize}
+  \item New DR consistency theorem; ``DR fixes confounding.''
+  \item ESS / Kish \(\rho\) as a regime dial (trust only).
+  \item DM-win \(\Rightarrow\) ship NLL; widen ETO cures \(R^\star\).
+  \item NLL excluded because it loses CTR --- excluded for greedy-SNIPS
+        ESS collapse.
+  \item SNIPS replaces online A/B; universal \(N^\star\); SoftAND-null
+        novelty.
+  \item Unknown / estimated \(\pi_0\); slate / nonstationarity.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\phonesection{7. Lock status}
+
+\textbf{DRAFT.} Consults folded; F4 capacity claim \stag{PASS}.
+Before \texttt{PROTOCOL\_LOCKED\_*}: ABSTAIN+HYGIENE in the runner,
+q90 post-action regret (F vs N), false-DM toward \(\le\)15\% or more
+ABSTAIN.
+
+\take{Engineering cookbook + residual-chamber stress tests --- not a
+new OPE method. Ship by SNIPS; route by the flowchart above.}
+
+{\footnotesize
+Sources:
+\texttt{PROTOCOL\_DRAFT\_offpolicy\_cookbook.md},
+\texttt{dm\_opc\_triage\_SUMMARY.md},
+\texttt{cookbook\_f4\_SUMMARY.md},
+\texttt{NOTE\_usage\_regime\_phone.pdf}.
+\par}
+
+\end{document}

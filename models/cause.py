@@ -380,29 +380,45 @@ def warm_start_(model: CausEModel, user_vectors: np.ndarray, item_vectors: np.nd
 
 class CausELinModel(nn.Module):
     """CausE-capacity-matched (docs/cause_fair_comparison_25k.md §1.3): CausE's control / treatment objective on OPC's
-    correction family. The source vectors X (users), A (items) are frozen buffers; trained are one
-    ``GlobalLinearCorrection`` (OPC's (I + D)x + b) for the users, one for the control items and one for the treatment
-    items, a global bias b and the scale alpha:
-        z(i, k) = alpha * <(I + D_u) x_i + b_u, theta_k> + b,   theta_k = (I + D_c) a_k + b_c       (k < n_items)
-                                                               theta_k = (I + D_t) a_j + b_t, j = k - n_items
-    Item rows follow the prod layout (control j, treatment j + n_items), so the data, the tie and the predictions are
-    those of CausE-prod. No per-user or per-item biases (OPC's class has none)."""
+    correction family. The source vectors X (users), A (items) are frozen buffers; trained are one map for the users,
+    one for the control items and one for the treatment items, a global bias b and the scale alpha.
+
+    ``transform='linear'`` (default) is OPC's ``(I + D)x + b``. ``transform='linear+mlp'`` is the same plus an MLP
+    residual, ``(I + D)x + b + MLP(x)``, shared by every id on that side (``models.models.LinearPlusMLPCorrection``).
+    Both start at the identity. The scored policy of one prediction uses two of the three maps (users and that
+    prediction's item map), the same class as OPC's two transforms.
+        z(i, k) = alpha * <f_u(x_i), theta_k> + b,   theta_k = f_c(a_k)            (k < n_items)
+                                                      theta_k = f_t(a_j), j = k - n_items
+    Item rows follow the prod layout, so the data, the tie and the predictions are those of CausE-prod. No per-user
+    or per-item biases (OPC's class has none)."""
 
     variant = "lin"
 
-    def __init__(self, user_vectors: np.ndarray, item_vectors: np.ndarray, *, alpha_init: float = ALPHA_INIT):
+    def __init__(self, user_vectors: np.ndarray, item_vectors: np.ndarray, *, alpha_init: float = ALPHA_INIT,
+                 transform: str = "linear", hidden: int = 64):
         super().__init__()
-        from models.models import GlobalLinearCorrection
+        from models.models import GlobalLinearCorrection, make_policy_transform
 
+        kind = str(transform).lower()
+        if kind not in ("linear", "linear+mlp"):
+            raise ValueError(f"CausE-cap transform must be 'linear' or 'linear+mlp', got {transform!r}")
         x = torch.as_tensor(np.asarray(user_vectors, dtype=np.float32))
         a = torch.as_tensor(np.asarray(item_vectors, dtype=np.float32))
         self.register_buffer("X", x)
         self.register_buffer("A", a)
         self.n_users, self.n_items, self.dim = int(x.shape[0]), int(a.shape[0]), int(x.shape[1])
         self.tie_offset = self.n_items
-        self.user_map = GlobalLinearCorrection(self.dim)
-        self.control_map = GlobalLinearCorrection(self.dim)
-        self.treatment_map = GlobalLinearCorrection(self.dim)
+        self.transform_kind = kind
+        self.hidden = int(hidden)
+
+        def make_map():
+            if kind == "linear":
+                return GlobalLinearCorrection(self.dim)
+            return make_policy_transform(kind, self.dim, hidden=self.hidden)
+
+        self.user_map = make_map()
+        self.control_map = make_map()
+        self.treatment_map = make_map()
         self.global_bias = nn.Parameter(torch.zeros(1))
         self.alpha = nn.Parameter(torch.tensor(float(alpha_init)))
 
@@ -424,7 +440,9 @@ class CausELinModel(nn.Module):
         return ((self.control_map(a) - t).abs().sum(dim=-1) * control).mean()
 
     def l2(self) -> torch.Tensor:
-        """½ of the squared norms of the three maps (D and b of each); b and alpha unpenalized, as in CausE."""
+        """½ of the squared norms of the three maps (every trained weight of each); the click bias and alpha
+        stay unpenalized, as in CausE. On ``linear+mlp`` that includes the MLP weights, so the penalty still
+        pulls the correction toward the identity."""
         return 0.5 * sum(p.pow(2).sum() for m in (self.user_map, self.control_map, self.treatment_map)
                          for p in m.parameters())
 
@@ -569,45 +587,79 @@ class CausEBatchModel(nn.Module):
 
 class CausELinBatchModel(nn.Module):
     """K ``CausELinModel`` trials trained together (``CausEBatchModel``'s layout: every parameter has a leading trial
-    axis, so ``CausEBatchOptimizer`` and ``fit_cause_batch`` apply unchanged). The frozen source vectors are shared."""
+    axis, so ``CausEBatchOptimizer`` and ``fit_cause_batch`` apply unchanged). The frozen source vectors are shared.
+
+    ``linear`` stacks each map's D and b. ``linear+mlp`` also stacks the MLP weights; the residual is
+    ``GELU(x W1^T + b1) W2^T + b2``, the same as ``LinearPlusMLPCorrection``."""
+
+    _LINEAR_KEYS = ("D", "b")
+    _MLP_KEYS = ("D", "b", "W1", "b1", "W2", "b2")
 
     def __init__(self, models: list[CausELinModel]):
         super().__init__()
         first = models[0]
         self.K = len(models)
         self.variant = "lin"
+        self.transform_kind = str(getattr(first, "transform_kind", "linear"))
+        self.hidden = int(getattr(first, "hidden", 0))
+        if self.transform_kind not in ("linear", "linear+mlp"):
+            raise ValueError(f"batched CausE-cap supports linear and linear+mlp, got {self.transform_kind!r}")
         self.n_users, self.n_items, self.dim, self.tie_offset = first.n_users, first.n_items, first.dim, first.n_items
         self.register_buffer("X", first.X)
         self.register_buffer("A", first.A)
-        stack = lambda get: nn.Parameter(torch.stack([get(m).detach() for m in models]).clone())
-        self.D_u, self.b_u = stack(lambda m: m.user_map.delta), stack(lambda m: m.user_map.bias)
-        self.D_c, self.b_c = stack(lambda m: m.control_map.delta), stack(lambda m: m.control_map.bias)
-        self.D_t, self.b_t = stack(lambda m: m.treatment_map.delta), stack(lambda m: m.treatment_map.bias)
+
+        def parts(mod):
+            if self.transform_kind == "linear":
+                return (mod.delta, mod.bias)
+            return (mod.linear.delta, mod.linear.bias, mod.mlp[0].weight, mod.mlp[0].bias,
+                    mod.mlp[2].weight, mod.mlp[2].bias)
+
+        keys = self._LINEAR_KEYS if self.transform_kind == "linear" else self._MLP_KEYS
+        for side, name in (("u", "user_map"), ("c", "control_map"), ("t", "treatment_map")):
+            grouped = list(zip(*[parts(getattr(m, name)) for m in models]))
+            for key, tensors in zip(keys, grouped):
+                setattr(self, f"{key}_{side}", nn.Parameter(torch.stack([t.detach() for t in tensors]).clone()))
         self.global_bias = nn.Parameter(torch.cat([m.global_bias.detach() for m in models]).clone())
         self.alpha = nn.Parameter(torch.stack([m.alpha.detach() for m in models]).clone())
+
+    def _keys(self) -> tuple[str, ...]:
+        return self._LINEAR_KEYS if self.transform_kind == "linear" else self._MLP_KEYS
+
+    def _map_params(self, side: str) -> tuple[torch.Tensor, ...]:
+        return tuple(getattr(self, f"{key}_{side}") for key in self._keys())
 
     @staticmethod
     def _map(x: torch.Tensor, d: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
         """x [B, d] -> [K, B, d]: x + x D_k^T + b_k for every trial k (GlobalLinearCorrection's x + F.linear(x, D, b))."""
         return x[None] + torch.einsum("bd,ked->kbe", x, d) + b[:, None, :]
 
+    def _correct(self, x: torch.Tensor, side: str) -> torch.Tensor:
+        if self.transform_kind == "linear":
+            d, b = self._map_params(side)
+            return self._map(x, d, b)
+        d, b, w1, b1, w2, b2 = self._map_params(side)
+        hidden = F.gelu(torch.einsum("bd,khd->kbh", x, w1) + b1[:, None, :])
+        mlp = torch.einsum("kbh,kdh->kbd", hidden, w2) + b2[:, None, :]
+        return self._map(x, d, b) + mlp
+
     def logits(self, users: torch.Tensor, rows: torch.Tensor) -> torch.Tensor:
         treat = rows >= self.n_items
         a = self.A[torch.where(treat, rows - self.n_items, rows)]
-        theta = torch.where(treat[None, :, None], self._map(a, self.D_t, self.b_t), self._map(a, self.D_c, self.b_c))
-        u = self._map(self.X[users], self.D_u, self.b_u)
+        theta = torch.where(treat[None, :, None], self._correct(a, "t"), self._correct(a, "c"))
+        u = self._correct(self.X[users], "u")
         return self.alpha[:, None] * (u * theta).sum(dim=-1) + self.global_bias[:, None]
 
     def tie(self, rows: torch.Tensor, *, symmetric: bool = False) -> torch.Tensor:
         control = rows < self.n_items
         a = self.A[torch.where(control, rows, rows - self.n_items)]
-        t = self._map(a, self.D_t, self.b_t)
+        t = self._correct(a, "t")
         t = t if symmetric else t.detach()
-        return ((self._map(a, self.D_c, self.b_c) - t).abs().sum(dim=-1) * control[None, :]).mean(dim=-1)
+        return ((self._correct(a, "c") - t).abs().sum(dim=-1) * control[None, :]).mean(dim=-1)
 
     def l2(self) -> torch.Tensor:
         k = self.K
-        return 0.5 * sum(p.reshape(k, -1).pow(2).sum(1) for p in (self.D_u, self.b_u, self.D_c, self.b_c, self.D_t, self.b_t))
+        params = [getattr(self, f"{key}_{side}") for side in ("u", "c", "t") for key in self._keys()]
+        return 0.5 * sum(p.reshape(k, -1).pow(2).sum(1) for p in params)
 
     def loss(self, users, rows, labels, *, l2_pen: torch.Tensor, cf_pen: torch.Tensor, symmetric: bool = False,
              use_l2: bool = True, use_tie: bool = True):
@@ -623,10 +675,19 @@ class CausELinBatchModel(nn.Module):
     @torch.no_grad()
     def trial_model(self, k: int, template: CausELinModel) -> CausELinModel:
         m = template
-        for mod, d, b in ((m.user_map, self.D_u, self.b_u), (m.control_map, self.D_c, self.b_c),
-                          (m.treatment_map, self.D_t, self.b_t)):
-            mod.delta.copy_(d[k])
-            mod.bias.copy_(b[k])
+        for mod, side in ((m.user_map, "u"), (m.control_map, "c"), (m.treatment_map, "t")):
+            if self.transform_kind == "linear":
+                d, b = self._map_params(side)
+                mod.delta.copy_(d[k])
+                mod.bias.copy_(b[k])
+            else:
+                d, b, w1, b1, w2, b2 = self._map_params(side)
+                mod.linear.delta.copy_(d[k])
+                mod.linear.bias.copy_(b[k])
+                mod.mlp[0].weight.copy_(w1[k])
+                mod.mlp[0].bias.copy_(b1[k])
+                mod.mlp[2].weight.copy_(w2[k])
+                mod.mlp[2].bias.copy_(b2[k])
         m.global_bias.copy_(self.global_bias[k:k + 1])
         m.alpha.copy_(self.alpha[k])
         return m
@@ -635,8 +696,9 @@ class CausELinBatchModel(nn.Module):
     def trial_finite(self) -> torch.Tensor:
         k = self.K
         ok = torch.isfinite(self.alpha) & torch.isfinite(self.global_bias)
-        for p in (self.D_u, self.b_u, self.D_c, self.b_c, self.D_t, self.b_t):
-            ok &= torch.isfinite(p.reshape(k, -1)).all(dim=1)
+        for side in ("u", "c", "t"):
+            for p in self._map_params(side):
+                ok &= torch.isfinite(p.reshape(k, -1)).all(dim=1)
         return ok
 
 

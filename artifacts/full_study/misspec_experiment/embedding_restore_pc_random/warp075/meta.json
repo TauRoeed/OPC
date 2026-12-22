@@ -1,0 +1,13 @@
+{
+  "metric": "greedy V: DR vs PC kNN vs PC random items",
+  "k": 16,
+  "epochs": 10,
+  "n_train": 100000,
+  "bias_configs": [
+    "w-medium.g-none.v-none"
+  ],
+  "seeds": [
+    100
+  ],
+  "bias_kept_target": 0.75
+}

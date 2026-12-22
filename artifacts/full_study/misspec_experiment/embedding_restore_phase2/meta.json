@@ -1,0 +1,29 @@
+{
+  "protocol": "PROTOCOL_DRAFT_embedding_restore.md Phase 2",
+  "class": "global affine (I+D)z+b per side",
+  "primary_metric": "G1/G2 mean user score-corr vs clean",
+  "objectives": [
+    "nll",
+    "ipw"
+  ],
+  "n_logs": [
+    25000,
+    100000
+  ],
+  "steps": 2500,
+  "lr": 0.003,
+  "clip": 20.0,
+  "datasets": [
+    "ml"
+  ],
+  "seeds": [
+    100
+  ],
+  "bias_configs": [
+    "w-medium.g-none.v-none",
+    "w-high.g-none.v-none",
+    "medium"
+  ],
+  "emb_dir": "BPR/embeddings_mlsize",
+  "n_rows": 12
+}

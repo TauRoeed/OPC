@@ -1,0 +1,39 @@
+{
+  "nll_can_overfit_tiny_batch": true,
+  "pass": true,
+  "rows": [
+    {
+      "cap": "linear",
+      "n": 64,
+      "steps": 300,
+      "min_train_nll": 2.9914377591921948e-05,
+      "final_train_nll": 2.9914377591921948e-05,
+      "H_ybar": 0.5941300227248385,
+      "train_over_H": 5.034988377582174e-05,
+      "memorized": true,
+      "n_params": 546
+    },
+    {
+      "cap": "mlp64",
+      "n": 64,
+      "steps": 300,
+      "min_train_nll": 6.862923783046426e-06,
+      "final_train_nll": 6.862923783046426e-06,
+      "H_ybar": 0.5941300227248385,
+      "train_over_H": 1.1551215256840969e-05,
+      "memorized": true,
+      "n_params": 4802
+    },
+    {
+      "cap": "mlp256",
+      "n": 64,
+      "steps": 300,
+      "min_train_nll": 2.4944415599748027e-06,
+      "final_train_nll": 2.4944415599748027e-06,
+      "H_ybar": 0.5941300227248385,
+      "train_over_H": 4.198477546269467e-06,
+      "memorized": true,
+      "n_params": 17474
+    }
+  ]
+}

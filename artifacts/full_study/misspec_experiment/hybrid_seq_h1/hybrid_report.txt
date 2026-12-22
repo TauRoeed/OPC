@@ -1,0 +1,44 @@
+### SoftAND* ###
+hybrid=hybrid_seq_f0.5
+gamma=0 mean greedy CTR pt: hybrid_seq_f0.5=18.23, nll=18.49, nll_dr=16.99, opc=17.34
+  V(H)-V(nll): -0.26 pt  CI[-0.77,+0.25]  signs 3/10
+  V(H)-V(opc): +0.88 pt  CI[+0.29,+1.48]  signs 9/10
+  V(H)-V(nll_dr): +1.24 pt  CI[-1.28,+3.76]  signs 4/10
+  G_well (>= -0.5 vs NLL)? True
+  G_dominate (within 0.3 of max NLL/OPC)? True
+  G_kill (beat nll_dr by >=0.3)? True
+
+gamma=0.5 mean greedy CTR pt: hybrid_seq_f0.5=18.97, nll=18.73, nll_dr=17.13, opc=17.67
+  V(H)-V(nll): +0.24 pt  CI[-0.39,+0.87]  signs 5/10
+  V(H)-V(opc): +1.30 pt  CI[+0.62,+1.97]  signs 9/10
+  V(H)-V(nll_dr): +1.84 pt  CI[-0.45,+4.13]  signs 6/10
+  G_misspec? False
+  G_dominate (within 0.3 of max NLL/OPC)? True
+  G_kill (beat nll_dr by >=0.3)? True
+
+gamma=100 mean greedy CTR pt: hybrid_seq_f0.5=21.79, nll=18.01, nll_dr=18.01, opc=20.63
+  V(H)-V(nll): +3.78 pt  CI[+1.30,+6.26]  signs 9/10
+  V(H)-V(opc): +1.17 pt  CI[-0.53,+2.86]  signs 5/10
+  V(H)-V(nll_dr): +3.78 pt  CI[+1.30,+6.26]  signs 9/10
+  G_misspec? True
+  G_dominate (within 0.3 of max NLL/OPC)? True
+  G_kill (beat nll_dr by >=0.3)? True
+
+### R* ###
+hybrid=hybrid_seq_f0.5
+gamma=0 mean greedy CTR pt: hybrid_seq_f0.5=17.91, nll=18.06, nll_dr=14.10, opc=16.99
+  V(H)-V(nll): -0.15 pt  CI[-0.58,+0.28]  signs 4/10
+  V(H)-V(opc): +0.92 pt  CI[+0.31,+1.53]  signs 9/10
+  V(H)-V(nll_dr): +3.81 pt  CI[+0.39,+7.24]  signs 5/10
+  G_well (>= -0.5 vs NLL)? True
+  G_dominate (within 0.3 of max NLL/OPC)? True
+  G_kill (beat nll_dr by >=0.3)? True
+
+gamma=0.5 mean greedy CTR pt: hybrid_seq_f0.5=19.50, nll=17.96, nll_dr=14.57, opc=18.42
+  V(H)-V(nll): +1.54 pt  CI[+0.45,+2.64]  signs 8/10
+  V(H)-V(opc): +1.08 pt  CI[+0.12,+2.04]  signs 8/10
+  V(H)-V(nll_dr): +4.93 pt  CI[+1.39,+8.48]  signs 8/10
+  G_misspec? True
+  G_dominate (within 0.3 of max NLL/OPC)? True
+  G_kill (beat nll_dr by >=0.3)? True
+

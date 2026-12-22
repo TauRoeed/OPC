@@ -472,6 +472,30 @@ class DMPolicyLoss(_BanditPolicyLossBase):
         return -dm_surrogate(scores, policy_prob, use_log_trick=self.use_log_trick, log_eps=self.log_eps).mean()
 
 
+class LoggedNLLPolicyLoss(_BanditPolicyLossBase):
+    """Logged logistic NLL on click logits (matched-capacity likelihood baseline).
+
+    Needs ``click_logits`` (B × n_actions) from the model: BCEWithLogits(f(u, a_logged), r).
+    Does not use q_hat or propensities.
+    """
+
+    needs_qhat = False
+    needs_click_logits = True
+
+    def forward(self, pscore, scores, policy_prob, original_policy_rewards, original_policy_actions,
+                click_logits=None):
+        _ = pscore, scores, policy_prob
+        if click_logits is None:
+            raise RuntimeError("LoggedNLLPolicyLoss needs click_logits from the model")
+        if click_logits.dim() == 3 and click_logits.shape[-1] == 1:
+            click_logits = click_logits.squeeze(-1)
+        n = original_policy_actions.shape[0]
+        idx = torch.arange(n, device=click_logits.device)
+        z = click_logits[idx, original_policy_actions.long()].squeeze()
+        y = original_policy_rewards.reshape_as(z).to(z.dtype)
+        return torch.nn.functional.binary_cross_entropy_with_logits(z, y)
+
+
 class KLPolicyLoss(_BanditPolicyLossBase):
     """SNDR PG + batch MC KL toward logging policy (logged actions only)."""
 

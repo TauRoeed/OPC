@@ -1,0 +1,13 @@
+{
+  "hypotheses": {
+    "H1_weak_projectable_gap": "ddp_mean at \u03b3* much smaller than ml \u2192 less room for DR vs NLL",
+    "H2_level_ceiling": "learners already near V_lik; residual gain mostly outside linear class",
+    "H3_catalog_dilution": "softT1_topK lower / larger nA \u2192 identifying signal diluted",
+    "H4_ESS_logging": "pathological ESS (kuairec) or different T_log changes IPW variance",
+    "H5_gamma_mismatch": "anime \u03b3*=0.6 not matched to ml's identifying regime"
+  },
+  "notes": [
+    "anime: ddp_mean=3.39 vs ml=6.53; base_ddp=3.20 vs ml=5.10",
+    "myket: ddp_mean=5.10 vs ml=6.53; base_ddp=4.65 vs ml=5.10"
+  ]
+}

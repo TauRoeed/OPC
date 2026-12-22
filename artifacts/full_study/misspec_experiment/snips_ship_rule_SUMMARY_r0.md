@@ -1,0 +1,33 @@
+# SNIPS ship-rule results
+
+Retrain winning HPO configs; select among {nll,opc,dm} by held-out SNIPS (clip:10).
+Oracle = argmax true greedy CTR of retrained policies.
+
+| cell | bias | n | SNIPS hit% | IPS hit% | always-NLL% | always-DM% | always-OPC% | mean regret SNIPS | NLL | DM | OPC |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| F1_g0_n6250 | none | 6250 | 0% | 100% | 0% | 0% | 100% | +1.14 | +10.18 | +1.14 | +0.00 |
+| F1_g0_n25k | none | 25000 | 67% | 100% | 0% | 67% | 33% | +0.03 | +10.51 | +0.03 | +0.48 |
+| F1_g0_n100k | none | 100000 | 0% | 67% | 0% | 100% | 0% | +0.74 | +2.19 | +0.00 | +0.74 |
+| F2_st_g0.5 | none | 100000 | 67% | 67% | 33% | 0% | 67% | +0.23 | +0.61 | +2.02 | +0.23 |
+| F2_rstar_g1.0 | none | 100000 | 100% | 67% | 0% | 0% | 100% | +0.00 | +2.50 | +3.30 | +0.00 |
+| F3_softand_g0.5 | none | 100000 | 100% | 33% | 0% | 0% | 100% | +0.00 | +0.96 | +1.52 | +0.00 |
+| F3_rstar_g0.75 | none | 100000 | 100% | 67% | 0% | 0% | 100% | +0.00 | +2.06 | +1.99 | +0.00 |
+
+## Overall (all cells × seeds)
+
+- SNIPS match oracle: 61.9%
+- IPS match oracle: 71.4%
+- always-DM match: 23.8%
+- always-OPC match: 71.4%
+- always-NLL match: 4.8%
+- mean regret pp: SNIPS=+0.307, DM=+1.429, OPC=+0.207, NLL=+4.145
+
+## SNIPS pick | oracle (counts)
+
+| oracle \ snips | nll | opc | dm |
+|---|---|---|---|
+| nll | 0 | 1 | 0 |
+| opc | 0 | 11 | 4 |
+| dm | 0 | 3 | 2 |
+
+Wrote `artifacts/full_study/misspec_experiment/snips_ship_rule_long.csv`.

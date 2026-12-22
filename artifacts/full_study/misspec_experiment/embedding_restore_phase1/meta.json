@@ -1,0 +1,22 @@
+{
+  "protocol": "PROTOCOL_DRAFT_embedding_restore.md Phase 1",
+  "class": "global affine (I+D)z+b / unrestricted Ax+b",
+  "datasets": [
+    "ml"
+  ],
+  "seeds": [
+    100
+  ],
+  "bias_configs": [
+    "none",
+    "w-medium.g-none.v-none",
+    "w-none.g-medium.v-none",
+    "w-none.g-none.v-medium",
+    "medium",
+    "w-high.g-none.v-none",
+    "w-none.g-none.v-high",
+    "high"
+  ],
+  "emb_dir": "BPR/embeddings_mlsize",
+  "n_rows": 8
+}

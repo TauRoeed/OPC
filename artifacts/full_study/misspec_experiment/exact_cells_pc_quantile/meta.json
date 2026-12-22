@@ -1,0 +1,12 @@
+{
+  "cells": "same seeds, biases, and logger scales as the Pareto probability checks",
+  "ks": [
+    16,
+    64
+  ],
+  "quantiles": [
+    0.9,
+    0.95,
+    0.99
+  ]
+}

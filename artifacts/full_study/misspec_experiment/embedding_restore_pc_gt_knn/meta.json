@@ -1,0 +1,19 @@
+{
+  "metric": "logged-action neighborhood distance to clean a* + \u03bc\u0304 biased vs clean graph",
+  "k": 16,
+  "n_ope": 20000,
+  "bias_kept_target": 0.75,
+  "bias_configs": [
+    "w-medium.g-none.v-none",
+    "w-none.g-medium.v-none",
+    "w-none.g-none.v-medium"
+  ],
+  "seeds": [
+    100
+  ],
+  "datasets": [
+    "ml"
+  ],
+  "distance_space": "clean item embeddings",
+  "exclude_self_in_primary_distance": true
+}

@@ -1,0 +1,14 @@
+{
+  "graphs": [
+    "biased item cosine kNN",
+    "uniform random items, self included"
+  ],
+  "target": "fixed 1.5 * study logger temperature",
+  "logger_scales": [
+    1.0,
+    0.75,
+    0.5,
+    0.35
+  ],
+  "same_logs_as": "sharper_logger_pc_clip"
+}

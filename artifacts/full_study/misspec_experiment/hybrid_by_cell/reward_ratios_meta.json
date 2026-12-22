@@ -1,0 +1,54 @@
+{
+  "gammas": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    2.0,
+    4.0,
+    10.0,
+    100.0
+  ],
+  "seeds": [
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319
+  ],
+  "n_pairs": 50000,
+  "bias": "high",
+  "families": [
+    {
+      "kind": "rstar",
+      "label": "R*",
+      "spec": "s=1,m=4,psi=tanh"
+    },
+    {
+      "kind": "softand",
+      "label": "SoftAND*",
+      "spec": "m=4,c=1,gate_s=0.25,proj_tag=default,norm=v2"
+    },
+    {
+      "kind": "softthresh",
+      "label": "SoftThresh\u03c41.5",
+      "spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+    }
+  ]
+}

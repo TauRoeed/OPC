@@ -1,0 +1,31 @@
+{
+  "scope": "gamma=0 high-bias affine_bilinear likelihood",
+  "seeds": [
+    300,
+    301,
+    302
+  ],
+  "recoverability_V_lin_lik_pt": {
+    "300": 12.63759994022017,
+    "301": 14.139102881319895,
+    "302": 12.382107412857168
+  },
+  "stock_2k_15k_pt": {
+    "300": 17.72852623769159,
+    "301": 19.16136497425331,
+    "302": 16.907396214011712
+  },
+  "strong_20k_all_pt": {
+    "300": 19.630016109106155,
+    "301": 20.990254998611587,
+    "302": 19.019290549752572
+  },
+  "mean_old_pt": 13.052936744799078,
+  "mean_strong_pt": 19.879853885823437,
+  "mean_delta_strong_minus_old_pt": 6.82691714102436,
+  "replace_recoverability_pin": true,
+  "legacy_nll_100k_mean_pt": 18.54,
+  "legacy_nll_beats_strong_pin": false,
+  "huge_N_A3_needed_for_F2": false,
+  "next": "Replace V_lin_lik pins with strong_20k_all. Proceed A2/A4 then Phase 1; no huge-N A3 for F2."
+}

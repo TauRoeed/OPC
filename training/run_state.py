@@ -30,7 +30,15 @@ import numpy as np
 import pandas as pd
 
 # arms trained by training/trainer_trials.py (one summary label each, the method's name) and their log-file prefixes
-OPC_FAMILY_ARMS = {"opc": "opc", "no_propensity": "no_prop", "dm": "dm", "tempered_logger": "tempered_logger"}
+OPC_FAMILY_ARMS = {
+    "opc": "opc", "no_propensity": "no_prop", "dm": "dm", "tempered_logger": "tempered_logger",
+    "nll": "nll", "nll_dr": "nll_dr",
+    # NLL→DR sequential hybrid (epoch fraction in the name)
+    "hybrid_seq_f0.25": "hybrid_seq_f0.25",
+    "hybrid_seq_f0.5": "hybrid_seq_f0.5",
+    "hybrid_seq_f0.75": "hybrid_seq_f0.75",
+    "hybrid_seq_adapt": "hybrid_seq_adapt",
+}
 TRIAL_KEY = ("method", "train_size", "run", "trial_number")
 RUN_KEY = ("method", "train_size", "run")
 ROW_KEY = ("method", "train_size")  # summary rows and the per-label trial files of the CausE and BLOB arms
@@ -39,13 +47,14 @@ PAIRED_COLUMN = "opc_vs_noprop_pct"  # training.metrics_utils.add_paired_method_
 # settings that determine every arm's results; the folder name holds dataset, bias, CTR, seed, the non-default world
 # options, the reward-model data, cross-fitting and a fixed validation size
 COMMON_SETTINGS = ("sampler", "stage", "val_size", "val_frac", "val_min", "val_max", "shared_regression_size",
-                   "logging_uniform_mix", "world_options", "reward_data", "crossfit_folds", "deterministic",
-                   "cpu_threads")
+                   "nested_train_prefixes", "logging_uniform_mix", "world_options", "reward_data", "crossfit_folds",
+                   "deterministic", "cpu_threads")
 # ... and those of the arms trained by trainer_trials (one set for all four: conservative for the simpler arms)
 OPC_FAMILY_SETTINGS = ("policy_loss_types", "opc_gradient", "train_weights", "sn_scope", "select_weights",
-                       "policy_transform", "learn_logit_scale", "post_temper", "search_space", "optuna_selection",
-                       "optuna_batch_sizes", "batch_size", "reward_model", "reward_features", "slim",
-                       "policy_reward_mode", "policy_reward_mc_sim")
+                       "policy_transform", "transform_hidden", "learn_logit_scale", "learn_click_bias", "post_temper",
+                       "search_space", "optuna_selection", "optuna_batch_sizes", "batch_size", "reward_model",
+                       "reward_features", "slim", "policy_reward_mode", "policy_reward_mc_sim",
+                       "hybrid_nll_frac", "hybrid_adapt")
 # arm options that do not change a label's results: hardware, which other labels run, logging and saved files
 CAUSE_UNKEYED = ("device", "rhos", "variants", "n_trials", "policy_dir")
 BLOB_UNKEYED = ("device", "variants", "families", "n_trials", "policy_dir", "pick_diagnostics")
@@ -67,12 +76,14 @@ def arm_labels(method: str, cause_options: dict | None = None, blob_options: dic
             preds = [p for v in o["variants"] for p, (pv, _side) in CAUSE_PREDICTIONS.items() if pv == v]
         else:
             preds = list(FAMILY_PREDICTIONS)
-        return tuple(cause_method_label(p, r, family) for r in o["rhos"] for p in preds)
+        drft = bool(o.get("dr_finetune"))
+        return tuple(cause_method_label(p, r, family, dr_finetune=drft) for r in o["rhos"] for p in preds)
     if method == "blob":
         from training.blob_trials import BLOB_DEFAULTS, blob_method_label
 
         o = {**BLOB_DEFAULTS, **(blob_options or {})}
-        return tuple(blob_method_label(f, v) for v in o["variants"] for f in o["families"])
+        drft = bool(o.get("dr_finetune"))
+        return tuple(blob_method_label(f, v, dr_finetune=drft) for v in o["variants"] for f in o["families"])
     raise ValueError(f"unknown study method {method!r}")
 
 
@@ -95,10 +106,27 @@ def arm_config(method: str, cfg: dict) -> dict:
     from training.trainer_trials import resolve_search_space
 
     out = {k: cfg.get(k) for k in COMMON_SETTINGS}
+    # Historical arm_config_key hashes omitted this field when off. New runners pass False
+    # explicitly; drop the default so --skip-completed still matches pre-flag folders.
+    if out.get("nested_train_prefixes"):
+        out["nested_train_prefixes"] = True
+    else:
+        out.pop("nested_train_prefixes", None)
     n_trials = int(cfg["n_trials"])
     if method in OPC_FAMILY_ARMS:
         out.update({k: cfg.get(k) for k in OPC_FAMILY_SETTINGS})
         out["search_space"] = resolve_search_space(cfg.get("search_space"))
+        if str(method).startswith("hybrid_seq_f"):
+            out["hybrid_nll_frac"] = float(str(method).split("_f", 1)[1])
+            out["learn_click_bias"] = True
+            out["policy_loss_types"] = ("dr",)
+            out["optuna_selection"] = "ci_low"
+        elif str(method) == "hybrid_seq_adapt":
+            out["hybrid_adapt"] = dict(cfg.get("hybrid_adapt") or {"patience": 2, "f_min": 0.25, "f_max": 0.75})
+            out["hybrid_nll_frac"] = None
+            out["learn_click_bias"] = True
+            out["policy_loss_types"] = ("dr",)
+            out["optuna_selection"] = "ci_low"
     elif method == "cause":
         from training.cause_trials import CAUSE_DEFAULTS
 

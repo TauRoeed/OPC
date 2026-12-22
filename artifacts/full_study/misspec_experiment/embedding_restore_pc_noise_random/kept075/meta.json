@@ -1,0 +1,22 @@
+{
+  "metric": "vector-noise PC OPE |error| vs DR, biased graph vs clean graph",
+  "k": 16,
+  "n_train": 100000,
+  "n_ope": 20000,
+  "bias_kept_target": 0.75,
+  "bias_configs": [
+    "w-none.g-none.v-medium"
+  ],
+  "seeds": [
+    100
+  ],
+  "datasets": [
+    "ml"
+  ],
+  "policies": [
+    "logger",
+    "eval_1.5T"
+  ],
+  "qhat": "interaction logistic on biased bank; clean-q diagnostic also recorded",
+  "residual_gamma": 0.0
+}

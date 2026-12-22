@@ -1,0 +1,725 @@
+{
+  "dataset": "kuairand",
+  "bias": {
+    "warp": "high",
+    "group": "high",
+    "vector": "high"
+  },
+  "bias_label": "high",
+  "noise_mode": "representation_bias",
+  "noise_axis": "both",
+  "noise_component": "combined",
+  "noise_level": "high",
+  "seed": 333,
+  "deterministic": true,
+  "cpu_threads": 4,
+  "params": {
+    "bias": "high",
+    "ctr": 0.05,
+    "logging_uniform_mix": 0.0,
+    "centering": 0.0,
+    "logging_spread": 0.5,
+    "best_ctr": 0.3,
+    "group_source": "cluster",
+    "pop_strength": 0.0,
+    "logger_greedy_share": 0.8,
+    "ctr_reference": "logger",
+    "residual_gamma": 1.0,
+    "residual_kind": "softthresh",
+    "residual_spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+  },
+  "ctr": 0.05,
+  "world": {
+    "config": {
+      "centering": 0.0,
+      "pop_strength": 0.0,
+      "logging_spread": 0.5,
+      "target_ctr": 0.05,
+      "ctr_reference": "logger",
+      "reference_bias": [
+        "medium",
+        "medium",
+        "medium"
+      ],
+      "best_ctr": 0.3,
+      "group_source": "cluster",
+      "calib_rows": 50000,
+      "temp_users": 300,
+      "ctr_users": 1000,
+      "ctr_samples_per_user": 2048,
+      "strict": true
+    },
+    "taste_dim": 32,
+    "popularity": {
+      "item_bias": false,
+      "pop_strength": 0.0
+    },
+    "eps_table": {
+      "warp": {
+        "none": 0.0,
+        "low": 0.20605224390755872,
+        "medium": 0.2955219397367236,
+        "high": 0.3900828349541887
+      },
+      "group": {
+        "none": 0.0,
+        "low": 0.21866206024235937,
+        "medium": 0.3094488698677577,
+        "high": 0.4020166661865237
+      },
+      "vector": {
+        "none": 0.0,
+        "low": 0.21673907064001818,
+        "medium": 0.3060543563450648,
+        "high": 0.39715880122770386
+      }
+    },
+    "per_type_signal_kept": {
+      "low": 0.9663872494426166,
+      "medium": 0.9175931674108648,
+      "high": 0.8288573044450988
+    },
+    "level_signal_kept": {
+      "none": 1.0,
+      "low": 0.8999999999569622,
+      "medium": 0.7500000000000545,
+      "high": 0.49999999999999883
+    },
+    "logging_temperature": 0.25222851596618256,
+    "clean_logger_effective_items": 3789.5000000060536,
+    "alpha": 0.7777054551835741,
+    "b": -4.034841226593436,
+    "score_mean": -0.08225183709567607,
+    "score_sd": 1.2846762192453145,
+    "scale": 0.6053707880110357,
+    "offset": -3.985048367155471,
+    "reference_ctr": 0.04999999999999999,
+    "best_item_ctr": 0.6537106347234269,
+    "uniform_ctr": 0.023923074853298122,
+    "groups": {
+      "users": "cluster",
+      "items": "cluster",
+      "n_user_groups": 64,
+      "n_item_groups": 64
+    },
+    "bias": {
+      "warp": "high",
+      "group": "high",
+      "vector": "high"
+    },
+    "bias_label": "high",
+    "eps": {
+      "warp": 0.3900828349541887,
+      "group": 0.4020166661865237,
+      "vector": 0.39715880122770386
+    },
+    "signal_kept": 0.49999999999999883,
+    "pop_strength": 0.0,
+    "logger_pop_strength": 0.0,
+    "logging_ctr": 0.11872871507270555,
+    "logging_uniform_mix": 0.0,
+    "spread_temperature": 1.0610065059237026,
+    "logger_greedy_share": 0.8,
+    "logger_sharpness": 4.206528757699849,
+    "logger_greedy_ctr": 0.1489490419626236,
+    "spread_logger_ctr": 0.11884378822323499,
+    "logger_softmax_ctr": 0.11884378822323499,
+    "logger_share_achieved": 0.7978821928445633,
+    "logger_effective_items": 192.05788269542822,
+    "residual_gamma": 1.0,
+    "residual_kind": "softthresh",
+    "residual_spec": {
+      "s": 1.0,
+      "m": 4,
+      "psi": "tanh",
+      "c": 1.0,
+      "gate_s": 0.25,
+      "tau": 1.5,
+      "s_th": 0.25,
+      "proj_tag": "default",
+      "norm": "v2",
+      "nc1_amp": 0.5,
+      "catalog_amp": 1.0,
+      "catalog_amp_mode": "none",
+      "catalog_amp_ref_nA": 3533,
+      "catalog_amp_ref_nU": 6038,
+      "phi_norm": "catalog",
+      "support_k": 1766,
+      "head_ref_sd": 1.0,
+      "phi_null": "none",
+      "null_k": 200
+    },
+    "vector_rms": {
+      "users": {
+        "clean": 0.3082161545753479,
+        "biased": 0.3082161301778934
+      },
+      "items": {
+        "clean": 0.43748101592063904,
+        "biased": 0.43748101070422346
+      }
+    },
+    "cosine_to_clean": {
+      "users": 0.5739245250790598,
+      "items": 0.579115735313179
+    }
+  },
+  "bpr": {
+    "status": "ok",
+    "meta_file": "BPR/embeddings/kuairand_bpr_meta.json",
+    "differences": {},
+    "created_at": "2026-10-10T14:14:41+00:00",
+    "git_commit": "9445a12703ccfce20241f69fdedd6c6a0d1d4908",
+    "data_fingerprint": "14b96d8ef8c49e4b",
+    "epochs_trained": 10,
+    "validation": {
+      "users": 5000,
+      "k": 20,
+      "recall": 0.133,
+      "ndcg": 0.057162758257059486
+    },
+    "item_bias_file": true,
+    "message": "embeddings match the BPR config"
+  },
+  "snr": {
+    "action": {
+      "snr_db": 0.8774673024701186,
+      "cosine_retention": 0.5791157353003645,
+      "rmse": 0.39544477506152925
+    },
+    "context": {
+      "snr_db": 0.8648492999180658,
+      "cosine_retention": 0.5739245249397759,
+      "rmse": 0.2790055859522511
+    },
+    "snr_db_mean": 0.8711583011940922,
+    "cosine_mean": 0.5765201301200702
+  },
+  "train_sizes": [
+    100000
+  ],
+  "n_trials": 20,
+  "batch_size": null,
+  "val_size_fixed": 20000,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [],
+  "slim": true,
+  "policy_loss_types": [
+    "dr"
+  ],
+  "search_use_log_trick": true,
+  "opc_use_log_trick_fixed": false,
+  "opc_gradient": "direct",
+  "no_prop_use_log_trick_fixed": false,
+  "study_methods": [
+    "opc",
+    "nll",
+    "hybrid_seq_f0.25",
+    "hybrid_seq_f0.5",
+    "hybrid_seq_f0.75",
+    "hybrid_seq_adapt"
+  ],
+  "opc_policy_loss_types": [
+    "dr"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "train_weights": "none",
+  "select_weights": "clip:10",
+  "train_weight_mode": "none",
+  "train_weight_param": null,
+  "select_weight_mode": "clip",
+  "select_weight_param": 10.0,
+  "log_select_weights": [],
+  "policy_transform": "linear",
+  "transform_hidden": 64,
+  "learn_logit_scale": true,
+  "reward_data": "train",
+  "crossfit_folds": 5,
+  "post_temper": false,
+  "sn_scope": "batch",
+  "sampler": "random",
+  "paired_arms": true,
+  "stage": "confirmatory",
+  "code_commit": {
+    "commit": null,
+    "dirty": null
+  },
+  "search_space": {
+    "lr": [
+      0.0001,
+      0.002
+    ],
+    "num_epochs": [
+      5,
+      30
+    ],
+    "lr_decay": [
+      0.8,
+      1.0
+    ],
+    "weight_decay": null
+  },
+  "dr_score_clip_m": 10.0,
+  "shared_regression_size": 50000,
+  "require_cuda": true,
+  "shared_train_val_splits": true,
+  "combined_reg_train_val_sim": true,
+  "random_logged_partition": true,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 8192,
+  "logging_uniform_mix": 0.0,
+  "optuna_selection": "ci_low",
+  "reward_model": "regression",
+  "reward_features": "interaction",
+  "q_error": 0.0,
+  "q_bad_value": null,
+  "rand_ctr": {},
+  "cause": null,
+  "blob": null,
+  "labels": {
+    "opc": {
+      "arm": "opc",
+      "config_key": "cfg-fbe1c2aa2745",
+      "code_commit": null,
+      "code_dirty": null,
+      "written_at": "2026-11-19T04:22:50Z"
+    },
+    "nll": {
+      "arm": "nll",
+      "config_key": "cfg-62348ea55a92",
+      "code_commit": null,
+      "code_dirty": null,
+      "written_at": "2026-11-19T04:22:50Z"
+    },
+    "hybrid_seq_f0.25": {
+      "arm": "hybrid_seq_f0.25",
+      "config_key": "cfg-8aa4c245505c",
+      "code_commit": null,
+      "code_dirty": null,
+      "written_at": "2026-11-19T04:22:50Z"
+    },
+    "hybrid_seq_f0.5": {
+      "arm": "hybrid_seq_f0.5",
+      "config_key": "cfg-7cf5745cdc35",
+      "code_commit": null,
+      "code_dirty": null,
+      "written_at": "2026-11-19T04:22:50Z"
+    },
+    "hybrid_seq_f0.75": {
+      "arm": "hybrid_seq_f0.75",
+      "config_key": "cfg-3a4eae6b5c4b",
+      "code_commit": null,
+      "code_dirty": null,
+      "written_at": "2026-11-19T04:22:50Z"
+    },
+    "hybrid_seq_adapt": {
+      "arm": "hybrid_seq_adapt",
+      "config_key": "cfg-171214192eb8",
+      "code_commit": null,
+      "code_dirty": null,
+      "written_at": "2026-11-19T04:22:50Z"
+    }
+  },
+  "arm_configs": {
+    "cfg-fbe1c2aa2745": {
+      "arm": "opc",
+      "batch_size": null,
+      "cpu_threads": 4,
+      "crossfit_folds": 5,
+      "deterministic": true,
+      "hybrid_adapt": null,
+      "hybrid_nll_frac": null,
+      "learn_click_bias": null,
+      "learn_logit_scale": true,
+      "logging_uniform_mix": 0.0,
+      "n_trials": 20,
+      "opc_gradient": "direct",
+      "optuna_batch_sizes": null,
+      "optuna_selection": "ci_low",
+      "policy_loss_types": [
+        "dr"
+      ],
+      "policy_reward_mc_sim": 8,
+      "policy_reward_mode": "exact",
+      "policy_transform": "linear",
+      "post_temper": false,
+      "reward_data": "train",
+      "reward_features": "interaction",
+      "reward_model": "regression",
+      "sampler": "random",
+      "search_space": {
+        "lr": [
+          0.0001,
+          0.002
+        ],
+        "lr_decay": [
+          0.8,
+          1.0
+        ],
+        "num_epochs": [
+          5,
+          30
+        ],
+        "weight_decay": null
+      },
+      "select_weights": "clip:10",
+      "shared_regression_size": 50000,
+      "slim": true,
+      "sn_scope": "batch",
+      "stage": "confirmatory",
+      "train_weights": "none",
+      "transform_hidden": 64,
+      "val_frac": 0.15,
+      "val_max": null,
+      "val_min": 5000,
+      "val_size": 20000,
+      "world_options": {
+        "best_ctr": 0.3,
+        "centering": 0.0,
+        "ctr_reference": "logger",
+        "group_source": "cluster",
+        "logger_greedy_share": 0.8,
+        "logging_spread": 0.5,
+        "pop_strength": 0.0,
+        "residual_gamma": 1.0,
+        "residual_kind": "softthresh",
+        "residual_spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+      }
+    },
+    "cfg-62348ea55a92": {
+      "arm": "nll",
+      "batch_size": null,
+      "cpu_threads": 4,
+      "crossfit_folds": 5,
+      "deterministic": true,
+      "hybrid_adapt": null,
+      "hybrid_nll_frac": null,
+      "learn_click_bias": null,
+      "learn_logit_scale": true,
+      "logging_uniform_mix": 0.0,
+      "n_trials": 20,
+      "opc_gradient": "direct",
+      "optuna_batch_sizes": null,
+      "optuna_selection": "ci_low",
+      "policy_loss_types": [
+        "dr"
+      ],
+      "policy_reward_mc_sim": 8,
+      "policy_reward_mode": "exact",
+      "policy_transform": "linear",
+      "post_temper": false,
+      "reward_data": "train",
+      "reward_features": "interaction",
+      "reward_model": "regression",
+      "sampler": "random",
+      "search_space": {
+        "lr": [
+          0.0001,
+          0.002
+        ],
+        "lr_decay": [
+          0.8,
+          1.0
+        ],
+        "num_epochs": [
+          5,
+          30
+        ],
+        "weight_decay": null
+      },
+      "select_weights": "clip:10",
+      "shared_regression_size": 50000,
+      "slim": true,
+      "sn_scope": "batch",
+      "stage": "confirmatory",
+      "train_weights": "none",
+      "transform_hidden": 64,
+      "val_frac": 0.15,
+      "val_max": null,
+      "val_min": 5000,
+      "val_size": 20000,
+      "world_options": {
+        "best_ctr": 0.3,
+        "centering": 0.0,
+        "ctr_reference": "logger",
+        "group_source": "cluster",
+        "logger_greedy_share": 0.8,
+        "logging_spread": 0.5,
+        "pop_strength": 0.0,
+        "residual_gamma": 1.0,
+        "residual_kind": "softthresh",
+        "residual_spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+      }
+    },
+    "cfg-8aa4c245505c": {
+      "arm": "hybrid_seq_f0.25",
+      "batch_size": null,
+      "cpu_threads": 4,
+      "crossfit_folds": 5,
+      "deterministic": true,
+      "hybrid_adapt": null,
+      "hybrid_nll_frac": 0.25,
+      "learn_click_bias": true,
+      "learn_logit_scale": true,
+      "logging_uniform_mix": 0.0,
+      "n_trials": 20,
+      "opc_gradient": "direct",
+      "optuna_batch_sizes": null,
+      "optuna_selection": "ci_low",
+      "policy_loss_types": [
+        "dr"
+      ],
+      "policy_reward_mc_sim": 8,
+      "policy_reward_mode": "exact",
+      "policy_transform": "linear",
+      "post_temper": false,
+      "reward_data": "train",
+      "reward_features": "interaction",
+      "reward_model": "regression",
+      "sampler": "random",
+      "search_space": {
+        "lr": [
+          0.0001,
+          0.002
+        ],
+        "lr_decay": [
+          0.8,
+          1.0
+        ],
+        "num_epochs": [
+          5,
+          30
+        ],
+        "weight_decay": null
+      },
+      "select_weights": "clip:10",
+      "shared_regression_size": 50000,
+      "slim": true,
+      "sn_scope": "batch",
+      "stage": "confirmatory",
+      "train_weights": "none",
+      "transform_hidden": 64,
+      "val_frac": 0.15,
+      "val_max": null,
+      "val_min": 5000,
+      "val_size": 20000,
+      "world_options": {
+        "best_ctr": 0.3,
+        "centering": 0.0,
+        "ctr_reference": "logger",
+        "group_source": "cluster",
+        "logger_greedy_share": 0.8,
+        "logging_spread": 0.5,
+        "pop_strength": 0.0,
+        "residual_gamma": 1.0,
+        "residual_kind": "softthresh",
+        "residual_spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+      }
+    },
+    "cfg-7cf5745cdc35": {
+      "arm": "hybrid_seq_f0.5",
+      "batch_size": null,
+      "cpu_threads": 4,
+      "crossfit_folds": 5,
+      "deterministic": true,
+      "hybrid_adapt": null,
+      "hybrid_nll_frac": 0.5,
+      "learn_click_bias": true,
+      "learn_logit_scale": true,
+      "logging_uniform_mix": 0.0,
+      "n_trials": 20,
+      "opc_gradient": "direct",
+      "optuna_batch_sizes": null,
+      "optuna_selection": "ci_low",
+      "policy_loss_types": [
+        "dr"
+      ],
+      "policy_reward_mc_sim": 8,
+      "policy_reward_mode": "exact",
+      "policy_transform": "linear",
+      "post_temper": false,
+      "reward_data": "train",
+      "reward_features": "interaction",
+      "reward_model": "regression",
+      "sampler": "random",
+      "search_space": {
+        "lr": [
+          0.0001,
+          0.002
+        ],
+        "lr_decay": [
+          0.8,
+          1.0
+        ],
+        "num_epochs": [
+          5,
+          30
+        ],
+        "weight_decay": null
+      },
+      "select_weights": "clip:10",
+      "shared_regression_size": 50000,
+      "slim": true,
+      "sn_scope": "batch",
+      "stage": "confirmatory",
+      "train_weights": "none",
+      "transform_hidden": 64,
+      "val_frac": 0.15,
+      "val_max": null,
+      "val_min": 5000,
+      "val_size": 20000,
+      "world_options": {
+        "best_ctr": 0.3,
+        "centering": 0.0,
+        "ctr_reference": "logger",
+        "group_source": "cluster",
+        "logger_greedy_share": 0.8,
+        "logging_spread": 0.5,
+        "pop_strength": 0.0,
+        "residual_gamma": 1.0,
+        "residual_kind": "softthresh",
+        "residual_spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+      }
+    },
+    "cfg-3a4eae6b5c4b": {
+      "arm": "hybrid_seq_f0.75",
+      "batch_size": null,
+      "cpu_threads": 4,
+      "crossfit_folds": 5,
+      "deterministic": true,
+      "hybrid_adapt": null,
+      "hybrid_nll_frac": 0.75,
+      "learn_click_bias": true,
+      "learn_logit_scale": true,
+      "logging_uniform_mix": 0.0,
+      "n_trials": 20,
+      "opc_gradient": "direct",
+      "optuna_batch_sizes": null,
+      "optuna_selection": "ci_low",
+      "policy_loss_types": [
+        "dr"
+      ],
+      "policy_reward_mc_sim": 8,
+      "policy_reward_mode": "exact",
+      "policy_transform": "linear",
+      "post_temper": false,
+      "reward_data": "train",
+      "reward_features": "interaction",
+      "reward_model": "regression",
+      "sampler": "random",
+      "search_space": {
+        "lr": [
+          0.0001,
+          0.002
+        ],
+        "lr_decay": [
+          0.8,
+          1.0
+        ],
+        "num_epochs": [
+          5,
+          30
+        ],
+        "weight_decay": null
+      },
+      "select_weights": "clip:10",
+      "shared_regression_size": 50000,
+      "slim": true,
+      "sn_scope": "batch",
+      "stage": "confirmatory",
+      "train_weights": "none",
+      "transform_hidden": 64,
+      "val_frac": 0.15,
+      "val_max": null,
+      "val_min": 5000,
+      "val_size": 20000,
+      "world_options": {
+        "best_ctr": 0.3,
+        "centering": 0.0,
+        "ctr_reference": "logger",
+        "group_source": "cluster",
+        "logger_greedy_share": 0.8,
+        "logging_spread": 0.5,
+        "pop_strength": 0.0,
+        "residual_gamma": 1.0,
+        "residual_kind": "softthresh",
+        "residual_spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+      }
+    },
+    "cfg-171214192eb8": {
+      "arm": "hybrid_seq_adapt",
+      "batch_size": null,
+      "cpu_threads": 4,
+      "crossfit_folds": 5,
+      "deterministic": true,
+      "hybrid_adapt": {
+        "f_max": 0.75,
+        "f_min": 0.25,
+        "patience": 2
+      },
+      "hybrid_nll_frac": null,
+      "learn_click_bias": true,
+      "learn_logit_scale": true,
+      "logging_uniform_mix": 0.0,
+      "n_trials": 20,
+      "opc_gradient": "direct",
+      "optuna_batch_sizes": null,
+      "optuna_selection": "ci_low",
+      "policy_loss_types": [
+        "dr"
+      ],
+      "policy_reward_mc_sim": 8,
+      "policy_reward_mode": "exact",
+      "policy_transform": "linear",
+      "post_temper": false,
+      "reward_data": "train",
+      "reward_features": "interaction",
+      "reward_model": "regression",
+      "sampler": "random",
+      "search_space": {
+        "lr": [
+          0.0001,
+          0.002
+        ],
+        "lr_decay": [
+          0.8,
+          1.0
+        ],
+        "num_epochs": [
+          5,
+          30
+        ],
+        "weight_decay": null
+      },
+      "select_weights": "clip:10",
+      "shared_regression_size": 50000,
+      "slim": true,
+      "sn_scope": "batch",
+      "stage": "confirmatory",
+      "train_weights": "none",
+      "transform_hidden": 64,
+      "val_frac": 0.15,
+      "val_max": null,
+      "val_min": 5000,
+      "val_size": 20000,
+      "world_options": {
+        "best_ctr": 0.3,
+        "centering": 0.0,
+        "ctr_reference": "logger",
+        "group_source": "cluster",
+        "logger_greedy_share": 0.8,
+        "logging_spread": 0.5,
+        "pop_strength": 0.0,
+        "residual_gamma": 1.0,
+        "residual_kind": "softthresh",
+        "residual_spec": "m=4,tau=1.5,s_th=0.25,proj_tag=default,norm=v2"
+      }
+    }
+  }
+}

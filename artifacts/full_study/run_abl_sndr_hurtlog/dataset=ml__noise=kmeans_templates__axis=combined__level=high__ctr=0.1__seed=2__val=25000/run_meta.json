@@ -1,0 +1,72 @@
+{
+  "dataset": "ml",
+  "noise_mode": "kmeans_templates",
+  "noise_axis": "combined",
+  "noise_level": "high",
+  "seed": 2,
+  "params": {
+    "n_users": 6038,
+    "n_actions": 3533,
+    "emb_dim": 32,
+    "n_clusters": 59,
+    "eps1": 0.2,
+    "eps2": 0.25,
+    "eps_meta": 0.1,
+    "sigma1": 1.0,
+    "sigma2": 1.0,
+    "sigma_meta": 1.0,
+    "noise_mode": "kmeans_templates",
+    "noise_axis": "combined",
+    "ctr": 0.1,
+    "policy_temperature": 2.0,
+    "logging_uniform_mix": 0.3
+  },
+  "ctr": 0.1,
+  "eps1": 0.2,
+  "eps2": 0.25,
+  "eps_meta": 0.1,
+  "train_sizes": [
+    10000,
+    25000,
+    100000
+  ],
+  "n_trials": 20,
+  "batch_size": 2048,
+  "val_size_fixed": 25000,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [
+    4096,
+    8192,
+    16384
+  ],
+  "slim": true,
+  "policy_loss_types": [
+    "sndr"
+  ],
+  "search_use_log_trick": true,
+  "opc_use_log_trick_fixed": true,
+  "no_prop_use_log_trick_fixed": false,
+  "study_methods": [
+    "opc",
+    "no_propensity"
+  ],
+  "opc_policy_loss_types": [
+    "sndr"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "shared_regression_size": 50000,
+  "require_cuda": true,
+  "shared_train_val_splits": true,
+  "combined_reg_train_val_sim": true,
+  "random_logged_partition": true,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 5000,
+  "logging_uniform_mix": 0.3,
+  "optuna_selection": "r_hat"
+}

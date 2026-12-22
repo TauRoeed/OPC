@@ -1,0 +1,107 @@
+{
+  "dataset": "ml",
+  "noise_mode": "kmeans_templates",
+  "noise_axis": "combined",
+  "noise_level": "low",
+  "seed": 13,
+  "params": {
+    "n_users": 6038,
+    "n_actions": 3533,
+    "emb_dim": 32,
+    "n_clusters": 59,
+    "eps1": 0.05,
+    "eps2": 0.05,
+    "eps_meta": 0.0,
+    "sigma1": 1.0,
+    "sigma2": 1.0,
+    "sigma_meta": 1.0,
+    "noise_mode": "kmeans_templates",
+    "noise_axis": "combined",
+    "ctr": 0.03,
+    "policy_temperature": 1.0,
+    "logging_uniform_mix": 0.0
+  },
+  "ctr": 0.03,
+  "eps1": 0.05,
+  "eps2": 0.05,
+  "eps_meta": 0.0,
+  "snr": {
+    "action": {
+      "snr_db": 8.094117632611402,
+      "cosine_retention": 0.8949750872805802,
+      "rmse": 0.13232795884312473,
+      "signal_frac": 0.9
+    },
+    "context": {
+      "snr_db": 7.285300352804429,
+      "cosine_retention": 0.9063463388555627,
+      "rmse": 0.11507206351129944,
+      "signal_frac": 0.9
+    },
+    "eps1": 0.05,
+    "eps2": 0.05,
+    "eps_meta": 0.0,
+    "snr_db_mean": 7.689708992707915,
+    "cosine_mean": 0.9006607130680715
+  },
+  "train_sizes": [
+    5000,
+    25000,
+    100000,
+    250000,
+    400000
+  ],
+  "n_trials": 15,
+  "batch_size": 2048,
+  "val_size_fixed": 50000,
+  "val_frac": 0.15,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [],
+  "slim": true,
+  "policy_loss_types": [
+    "sndr"
+  ],
+  "search_use_log_trick": true,
+  "opc_use_log_trick_fixed": true,
+  "no_prop_use_log_trick_fixed": false,
+  "study_methods": [
+    "opc",
+    "no_propensity"
+  ],
+  "opc_policy_loss_types": [
+    "sndr"
+  ],
+  "no_prop_policy_loss_types": [
+    "naive"
+  ],
+  "shared_regression_size": 0,
+  "require_cuda": true,
+  "shared_train_val_splits": true,
+  "combined_reg_train_val_sim": true,
+  "random_logged_partition": true,
+  "qhat_user_chunk": 10000,
+  "qhat_action_chunk": 10000,
+  "logging_uniform_mix": 0.0,
+  "optuna_selection": "ci_low",
+  "reward_model": "oracle_bounded_1",
+  "q_error": 1.0,
+  "q_bad_value": 0.02,
+  "rand_ctr": {
+    "rand_ctr": 0.027310367671414374,
+    "rand_q_mean": 0.027698679845354422,
+    "n_rand_samples": 60380.0,
+    "density_regime": "SparseReward",
+    "ctr_mode": "calibrated_to_target",
+    "target_rand_ctr": 0.02,
+    "ctr_calibrated": 0.03,
+    "calibration_error": 0.007700837701559066,
+    "ctr_used": 0.03,
+    "q_error": 1.0,
+    "logging_uniform_mix": 0.0,
+    "n_users": 6038,
+    "n_rand_recommended": 60380
+  }
+}

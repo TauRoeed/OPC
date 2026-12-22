@@ -1,0 +1,59 @@
+{
+  "run_tag": "full_ml_crm_kl",
+  "created_at": "2026-07-19T05:26:22.865543Z",
+  "datasets": [
+    "ml",
+    "myket",
+    "anime"
+  ],
+  "noise_modes": [
+    "kmeans_templates"
+  ],
+  "noise_axes": [
+    "combined"
+  ],
+  "noise_levels": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "ctr_levels": [
+    0.02,
+    0.1
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "train_sizes": [
+    10000,
+    25000,
+    100000
+  ],
+  "val_size_fixed": null,
+  "val_sizes": [
+    25000
+  ],
+  "val_frac": 0.15,
+  "policy_loss_types": [
+    "kl_crm"
+  ],
+  "no_log_trick": false,
+  "shared_regression_size": 50000,
+  "qhat_user_chunk": 5000,
+  "qhat_action_chunk": 5000,
+  "require_cuda": true,
+  "val_min": 5000,
+  "val_max": null,
+  "policy_reward_mode": "exact",
+  "policy_reward_mc_sim": 8,
+  "optuna_batch_sizes": [
+    4096,
+    8192,
+    16384
+  ],
+  "policy_temperature": 1.0,
+  "max_workers": 27,
+  "num_gpus": 1
+}

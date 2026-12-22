@@ -1,0 +1,15 @@
+NC1 DiD (negative control)
+DiD = D_nc1(0.5) - D(0) = +0.20 pt   95% CI [-0.08, +0.49]
+Go |DiD|<=0.3? True
+Mean D: γ0=-1.07  γ*=-0.87
+Per-seed DiD (pt):
+  seed 300: -0.11
+  seed 301: -0.58
+  seed 302: +0.17
+  seed 303: -0.14
+  seed 304: +0.63
+  seed 305: +0.68
+  seed 306: +0.40
+  seed 307: +0.10
+  seed 308: +0.34
+  seed 309: +0.53

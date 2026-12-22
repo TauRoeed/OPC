@@ -606,16 +606,72 @@ def calibrate_world(emb_x, emb_a, *, seed: int, config: WorldConfig, metadata_x=
                    "n_user_groups": sides["users"].n_groups, "n_item_groups": sides["items"].n_groups},
         "_kept_fn": kept,
         "_ctr_users": cu,
+        "_ctr_items": items,
     }
     _CALIBRATION_CACHE.clear()  # one entry: conditions of a worker usually share dataset and seed
     _CALIBRATION_CACHE[key] = result
     return result
 
 
+def eps_for_kept_target(cal: dict, levels: dict[str, str], target: float) -> dict[str, float]:
+    """Equal-κ mix on the *active* bias types (level != none) so ``signal_kept`` hits ``target``.
+
+    Matches the locked cocktail construction, but only over types that participate. Solo
+    ``high/none/none`` + target 0.5 ⇒ warp alone at 50% kept; ``high`` + target 0.85 ⇒ all
+    three together at 85% kept (15% ruin).
+    """
+    if not (0.0 < float(target) <= 1.0):
+        raise ValueError(f"bias_kept_target must be in (0, 1], got {target}")
+    active = [k for k in BIAS_TYPES if levels.get(k, "none") != "none"]
+    if not active:
+        raise ValueError("bias_kept_target needs at least one active bias type (not all none)")
+    kept_fn = cal["_kept_fn"]
+    # Per-type eps grid → kept curve (same as calibrate_world)
+    grid = np.linspace(0.0, 1.0, 26)
+    curves = {}
+    for k in active:
+        c = np.array([kept_fn({k: e}) for e in grid])
+        curves[k] = np.minimum.accumulate(c) - np.arange(len(c)) * 1e-12
+
+    def eps_for(k: str, kappa: float) -> float:
+        return float(np.interp(-kappa, -curves[k], grid))
+
+    def kept_at_kappa(kap: float) -> float:
+        return float(kept_fn({k: eps_for(k, kap) for k in active}))
+
+    # At kappa=target each active type alone keeps ~target; combination is ≤ target.
+    if abs(kept_at_kappa(1.0) - 1.0) > 1e-6 and target >= 0.999:
+        return {k: 0.0 for k in BIAS_TYPES}
+    lo, hi = float(target), 1.0
+    k_lo, k_hi = kept_at_kappa(lo), kept_at_kappa(hi)
+    if k_lo >= target - 1e-4:
+        # Even setting each active type to kept≈target already meets or exceeds the joint target
+        # (typical for a single active type): use that solo eps.
+        kap = lo
+    elif k_hi < target - 1e-3:
+        raise WorldCalibrationError(
+            f"bias_kept_target={target}: active {active} cannot reach kept≥{target} "
+            f"(max joint kept {k_hi:.3f})"
+        )
+    else:
+        kap = float(brentq(lambda k: kept_at_kappa(k) - target, lo, hi, xtol=1e-10))
+    eps = {k: 0.0 for k in BIAS_TYPES}
+    for k in active:
+        eps[k] = eps_for(k, kap)
+    got = float(kept_fn(eps))
+    if abs(got - target) > 0.02:
+        raise WorldCalibrationError(
+            f"bias_kept_target={target}: achieved joint kept {got:.3f} with active {active}"
+        )
+    return eps
+
+
 def build_world(emb_x, emb_a, bias, *, seed: int, config: WorldConfig | None = None,
                 metadata_x=None, metadata_a=None, logging_uniform_mix: float = 0.0,
                 item_bias=None, logger_pop_strength: float | None = None,
-                logger_greedy_share=DEFAULT_LOGGER_GREEDY_SHARE) -> dict:
+                logger_greedy_share=DEFAULT_LOGGER_GREEDY_SHARE,
+                residual_gamma: float = 0.0, residual_kind: str = "none",
+                residual_spec=None, bias_kept_target: float | None = None) -> dict:
     """Dataset dict for one condition (same keys the trainers use) plus a JSON-able ``world`` record.
 
     ``logger_greedy_share`` (default 0.8; 0 / 'off' = the spread temperature T): the logger's
@@ -630,7 +686,12 @@ def build_world(emb_x, emb_a, bias, *, seed: int, config: WorldConfig | None = N
     for the clean vectors and the logger's for the biased ones. With both weights 0 the item bias
     is ignored and the world is the taste-only one. ``emb_dim`` stays the taste dimension;
     ``item_popularity`` holds b for the models that learn their own popularity weight.
+
+    Residual misspec (``residual_gamma``, ``residual_kind``, ``residual_spec``): after the gamma=0
+    logger is sharpened, the truth env is swapped for a ``ResidualBanditEnv`` with frozen T_log
+    and a re-solved offset so the reference CTR stays at the target (see PROTOCOL_LOCKED).
     """
+    from utils.residual_env import make_residual_env, parse_residual_spec, resolve_offset_prime
     from utils.simulation_utils import SyntheticBanditEnv
 
     config = config or WorldConfig()
@@ -650,7 +711,11 @@ def build_world(emb_x, emb_a, bias, *, seed: int, config: WorldConfig | None = N
     cal = calibrate_world(emb_x, emb_a, seed=seed, config=config, metadata_x=metadata_x, metadata_a=metadata_a,
                           item_bias=item_bias)
     levels = parse_bias(bias)
-    eps = {k: cal["eps_table"][k][levels[k]] for k in BIAS_TYPES}
+    bkt = None if bias_kept_target is None else float(bias_kept_target)
+    if bkt is not None:
+        eps = eps_for_kept_target(cal, levels, bkt)
+    else:
+        eps = {k: cal["eps_table"][k][levels[k]] for k in BIAS_TYPES}
     b = cal["item_bias"]
     taste_x = cal["sides"]["users"].biased(eps)
     taste_a = cal["sides"]["items"].biased(eps)
@@ -658,17 +723,51 @@ def build_world(emb_x, emb_a, bias, *, seed: int, config: WorldConfig | None = N
     our_x, our_a = our_x.astype(np.float32), our_a.astype(np.float32)
     X, A = cal["clean_x"].copy(), cal["clean_a"].copy()  # own copies: the calibration is cached
     d = cal["taste_dim"]
-    env = SyntheticBanditEnv(emb_x=X, emb_a=A, scale=cal["scale"], offset=cal["offset"], ctr=float(config.target_ctr))
+    env0 = SyntheticBanditEnv(emb_x=X, emb_a=A, scale=cal["scale"], offset=cal["offset"], ctr=float(config.target_ctr))
 
-    # the logger of this bias configuration: sharpened toward its own greedy ranking
+    # the logger of this bias configuration: sharpened toward its own greedy ranking on env0 (gamma=0)
     mix = float(np.clip(logging_uniform_mix, 0.0, 1.0))
     cu = cal["_ctr_users"]
-    sharp = sharpen_logger(our_x, our_a, cu, cal["logging_temperature"], env, share)
+    sharp = sharpen_logger(our_x, our_a, cu, cal["logging_temperature"], env0, share)
     T_log = sharp["temperature"] if share > 0.0 else float(cal["logging_temperature"])
+
+    r_gamma = float(residual_gamma)
+    r_kind = str(residual_kind or "none").lower()
+    r_spec = parse_residual_spec(residual_spec)
+    if r_gamma == 0.0 or r_kind in ("none", "", "identity"):
+        env = env0
+        r_kind = "none"
+        r_gamma = 0.0
+    else:
+        env = make_residual_env(
+            env0, gamma=r_gamma, kind=r_kind, seed=seed, alpha=float(cal["alpha"]), spec=r_spec,
+            taste_dim=int(d),
+        )
+        resolve_offset_prime(env, cu, cal["_ctr_items"], target_ctr=float(config.target_ctr))
+        # freeze T_log: only recompute logger stats under env_g (share=0 keeps f=1)
+        sharp_g = sharpen_logger(our_x, our_a, cu, T_log, env, share=0.0)
+        sharp = {**sharp, "greedy_ctr": sharp_g["greedy_ctr"], "spread_ctr": sharp_g["spread_ctr"],
+                 "softmax_ctr": sharp_g["softmax_ctr"], "share_achieved": sharp_g["share_achieved"],
+                 "effective_items": sharp_g["effective_items"]}
+
     crng = np.random.default_rng(derive_seed(seed, "world", "logging_ctr"))
     items = _sample_policy_items(our_x.astype(np.float64), our_a.astype(np.float64), cu, T_log,
                                  int(config.ctr_samples_per_user), crng)
     logging_ctr_softmax = float(env.reward_prob(np.repeat(cu, items.shape[1]), items.reshape(-1)).mean())
+    # reference / best-item / uniform under the final env (offset' already matches reference pairs)
+    if r_gamma != 0.0:
+        ref_ctr = float(env.reward_prob(np.repeat(cu, cal["_ctr_items"].shape[1]),
+                                        cal["_ctr_items"].reshape(-1)).mean())
+        best_rows = [env.reward_prob_block(cu[s:s + 64], 0, A.shape[0]).max(axis=1)
+                     for s in range(0, len(cu), 64)]
+        best_item_ctr = float(np.concatenate(best_rows).mean())
+        urng = np.random.default_rng(derive_seed(seed, "world", "residual_uniform_ctr"))
+        u_items = urng.integers(0, A.shape[0], size=(len(cu), int(config.ctr_samples_per_user)))
+        uniform_ctr = float(env.reward_prob(np.repeat(cu, u_items.shape[1]), u_items.reshape(-1)).mean())
+    else:
+        ref_ctr = float(cal["reference_ctr"])
+        best_item_ctr = float(cal["best_item_ctr"])
+        uniform_ctr = float(cal["uniform_ctr"])
     world = copy.deepcopy({k: v for k, v in cal.items()
                            if k not in ("sides", "clean_x", "clean_a", "user_prior", "item_bias") and not k.startswith("_")})
     Xt, At = X[:, :d], A[:, :d]  # taste parts
@@ -676,10 +775,11 @@ def build_world(emb_x, emb_a, bias, *, seed: int, config: WorldConfig | None = N
         bias=levels,
         bias_label=bias_label(levels),
         eps=eps,
+        bias_kept_target=bkt,
         signal_kept=float(cal["_kept_fn"](eps)),
         pop_strength=beta_true,
         logger_pop_strength=beta_log,
-        logging_ctr=(1.0 - mix) * logging_ctr_softmax + mix * cal["uniform_ctr"],
+        logging_ctr=(1.0 - mix) * logging_ctr_softmax + mix * uniform_ctr,
         logging_uniform_mix=mix,
         logging_temperature=T_log,
         spread_temperature=float(cal["logging_temperature"]),
@@ -690,6 +790,12 @@ def build_world(emb_x, emb_a, bias, *, seed: int, config: WorldConfig | None = N
         logger_softmax_ctr=sharp["softmax_ctr"],
         logger_share_achieved=sharp["share_achieved"],
         logger_effective_items=sharp["effective_items"],
+        reference_ctr=ref_ctr,
+        best_item_ctr=best_item_ctr,
+        uniform_ctr=uniform_ctr,
+        residual_gamma=r_gamma,
+        residual_kind=r_kind,
+        residual_spec=r_spec,
         vector_rms={"users": {"clean": _rms(Xt), "biased": _rms(taste_x)}, "items": {"clean": _rms(At), "biased": _rms(taste_a)}},
         cosine_to_clean={"users": _mean_cosine(Xt, taste_x), "items": _mean_cosine(At, taste_a)},
     )
@@ -712,6 +818,9 @@ def build_world(emb_x, emb_a, bias, *, seed: int, config: WorldConfig | None = N
         "policy_temperature": float(T_log),
         "logging_uniform_mix": mix,
         "world": world,
+        "residual_gamma": r_gamma,
+        "residual_kind": r_kind,
+        "residual_spec": r_spec,
     }
 
 
@@ -811,6 +920,30 @@ def add_world_arguments(parser, *, bias_default=("low", "medium", "high"), ctr_r
             help="Policy whose CTR is set to --ctr-levels: the logger at medium bias (default) "
             "or the uniform random policy.",
         )
+    g.add_argument(
+        "--residual-gamma", type=float, default=0.0,
+        help="Misspec residual magnitude g (sd of residual as a fraction of linear-logit sd alpha). "
+        "0 = Phase-1 linear truth (default).",
+    )
+    g.add_argument(
+        "--residual-kind",
+        choices=["none", "rstar", "rsquare", "nc1", "pl", "softand", "softthresh", "cosine"],
+        default="none",
+        help="Residual family: rstar/softand/softthresh (structured), cosine (exploratory), "
+             "rsquare/pl/nc1 (foils).",
+    )
+    g.add_argument(
+        "--residual-spec", type=str, default="s=1,m=4,psi=tanh",
+        help="Residual hyperparameters as key=value pairs (default %(default)s).",
+    )
+    g.add_argument(
+        "--bias-kept-target",
+        type=float,
+        default=None,
+        help="If set, re-solve mix weights on the *active* bias types (non-none in --bias-configs) "
+        "so joint signal_kept equals this value (e.g. 0.5 = same severity as locked all-high; "
+        "0.85 = 15%% ruin). Adds __bkt= to the run key.",
+    )
     return g
 
 
@@ -827,6 +960,14 @@ def world_options_from_args(args) -> dict:
         opts["ctr_reference"] = str(args.ctr_reference)
     if getattr(args, "logger_pop_strength", None) is not None:
         opts["logger_pop_strength"] = float(args.logger_pop_strength)
+    if getattr(args, "residual_gamma", None) is not None:
+        opts["residual_gamma"] = float(args.residual_gamma)
+    if getattr(args, "residual_kind", None) is not None:
+        opts["residual_kind"] = str(args.residual_kind)
+    if getattr(args, "residual_spec", None) is not None:
+        opts["residual_spec"] = str(args.residual_spec)
+    if getattr(args, "bias_kept_target", None) is not None:
+        opts["bias_kept_target"] = float(args.bias_kept_target)
     return opts
 
 
@@ -834,22 +975,41 @@ WORLD_RUN_KEY_TAGS = (  # world option -> run-key tag, added only when the optio
     ("pop_strength", "pop"), ("logger_pop_strength", "logpop"), ("centering", "center"),
     ("logging_spread", "spread"), ("best_ctr", "best"), ("group_source", "groups"), ("ctr_reference", "ref"),
     ("logger_greedy_share", "lgs"),
+    ("residual_gamma", "rg"), ("residual_kind", "rk"), ("residual_spec", "rs"),
+    ("bias_kept_target", "bkt"),
 )
 
 
 def world_run_key_suffix(world_options: dict, defaults: dict | None = None) -> str:
     """'__pop=0.5__logpop=1' style suffix for the world options that differ from the defaults, so
     runs of different worlds never share (and skip) each other's condition folders."""
-    base = (asdict(WorldConfig()) | {"logger_pop_strength": None, "logger_greedy_share": DEFAULT_LOGGER_GREEDY_SHARE}
-            | dict(defaults or {}))
+    base = (asdict(WorldConfig()) | {
+        "logger_pop_strength": None, "logger_greedy_share": DEFAULT_LOGGER_GREEDY_SHARE,
+        "residual_gamma": 0.0, "residual_kind": "none", "residual_spec": "s=1,m=4,psi=tanh",
+        "bias_kept_target": None,
+    } | dict(defaults or {}))
     opts = dict(world_options or {})
     if opts.get("logger_pop_strength") is not None and opts["logger_pop_strength"] == opts.get("pop_strength", base["pop_strength"]):
         opts.pop("logger_pop_strength")  # same as the truth: the default
+    # residual_spec only matters when gamma > 0 and kind != none
+    if float(opts.get("residual_gamma", 0.0) or 0.0) == 0.0 or str(opts.get("residual_kind", "none")) in ("none", "", "identity"):
+        opts.pop("residual_gamma", None)
+        opts.pop("residual_kind", None)
+        opts.pop("residual_spec", None)
+    else:
+        # Always materialize kind-aware residual_spec so softand/softthresh defaults cannot collide.
+        from utils.residual_env import format_residual_spec, parse_residual_spec
+        rk = str(opts.get("residual_kind", "none"))
+        opts["residual_spec"] = format_residual_spec(parse_residual_spec(opts.get("residual_spec")), kind=rk)
+        # Latent-alt specs never equal the v1 default string, so they always enter the key.
     parts = []
     for key, tag in WORLD_RUN_KEY_TAGS:
         if key in opts and opts[key] is not None and opts[key] != base.get(key):
             val = opts[key]
-            parts.append(f"__{tag}={val:g}" if isinstance(val, float) else f"__{tag}={val}")
+            if key == "residual_spec":
+                parts.append(f"__{tag}={str(val).replace(',', '_').replace('=', '')}")
+            else:
+                parts.append(f"__{tag}={val:g}" if isinstance(val, float) else f"__{tag}={val}")
     return "".join(parts)
 
 

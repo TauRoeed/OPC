@@ -85,6 +85,7 @@ class Policy:
         action_chunk: int = 5000,
         rng: np.random.Generator | None = None,
         uniform_mix: float = 0.0,
+        candidate_idx: np.ndarray | None = None,
     ):
         self.n_users = int(n_users)
         self.n_items = int(n_items)
@@ -94,6 +95,12 @@ class Policy:
         self.action_chunk = int(action_chunk)
         self.rng = np.random.default_rng(np.random.randint(0, 2**31 - 1)) if rng is None else rng
         self.uniform_mix = float(np.clip(uniform_mix, 0.0, 1.0))
+        self.candidate_idx = None
+        if candidate_idx is not None:
+            c = np.asarray(candidate_idx, dtype=np.int64)
+            if c.ndim != 2 or c.shape[0] != self.n_users:
+                raise ValueError(f"candidate_idx must be (n_users, K), got {c.shape}")
+            self.candidate_idx = c
 
         self.set_embeddings(user_emb=user_emb, item_emb=item_emb)
 
@@ -155,6 +162,8 @@ class Policy:
         p_out = np.empty(n, dtype=np.float64)
         if n == 0:
             return actions_out, p_out
+        if self.candidate_idx is not None:
+            return self._sample_actions_topk(users, uniforms)
         pt = max(self.temperature, 1e-8)
         alpha = float(self.uniform_mix)
         rows = max(1, SAMPLER_BLOCK_CELLS // max(1, self.n_items))
@@ -178,6 +187,38 @@ class Policy:
                 p_out[s:e] = probs[np.arange(e - s), a]
             return actions_out, p_out
         return self._sample_actions_torch(users, uniforms, device, rows)
+
+    def _sample_actions_topk(self, users: np.ndarray, uniforms: np.ndarray):
+        """Softmax + sample only over ``candidate_idx[u]`` (K ≪ n_items)."""
+        n = users.shape[0]
+        actions_out = np.empty(n, dtype=np.int64)
+        p_out = np.empty(n, dtype=np.float64)
+        pt = max(self.temperature, 1e-8)
+        alpha = float(self.uniform_mix)
+        cand_all = self.candidate_idx
+        k = int(cand_all.shape[1])
+        rows = max(1, SAMPLER_BLOCK_CELLS // max(1, k))
+        for s in range(0, n, rows):
+            e = min(n, s + rows)
+            ub = users[s:e]
+            c = cand_all[ub]  # (b, K)
+            u = self.user_emb[ub].astype(np.float64)
+            # gather item emb: (b, K, d)
+            ia = self.item_emb[c].astype(np.float64)
+            logits = (u[:, None, :] * ia).sum(axis=2) / pt
+            logits -= logits.max(axis=1, keepdims=True)
+            np.exp(logits, out=logits)
+            logits /= logits.sum(axis=1, keepdims=True)
+            if alpha > 0.0:
+                logits *= 1.0 - alpha
+                logits += alpha / float(k)
+            cdf = np.cumsum(logits, axis=1)
+            target = uniforms[s:e] * cdf[:, -1]
+            j = np.minimum((cdf <= target[:, None]).sum(axis=1), k - 1)
+            b = np.arange(e - s)
+            actions_out[s:e] = c[b, j]
+            p_out[s:e] = logits[b, j]
+        return actions_out, p_out
 
     @torch.no_grad()
     def _sample_actions_torch(self, users, uniforms, device, rows):

@@ -1,0 +1,111 @@
+[
+  {
+    "gamma": 0.5,
+    "bias": "none/none/none",
+    "logger_scale": 0.5,
+    "reward_model": "interaction",
+    "global_lambda": 0.2,
+    "lambda_table": [
+      {
+        "lambda": 0.0,
+        "cv_loss": 0.001576153313896856,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.01,
+        "cv_loss": 0.0005760697192389522,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.02,
+        "cv_loss": 0.0005334926376135884,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.05,
+        "cv_loss": 0.000501937726236185,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.1,
+        "cv_loss": 0.0004903144126574238,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.15,
+        "cv_loss": 0.00048695343444648664,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.2,
+        "cv_loss": 0.00048595411779055176,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.3,
+        "cv_loss": 0.00048663692129565514,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.4,
+        "cv_loss": 0.0004889672777313883,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.5,
+        "cv_loss": 0.0004923010316796076,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 0.7,
+        "cv_loss": 0.0005018603171224384,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      },
+      {
+        "lambda": 1.0,
+        "cv_loss": 0.0005346105413830361,
+        "validator_ess_frac": 0.0023311190177905897,
+        "validator_low_ess_frac": 1.0
+      }
+    ],
+    "fit": {
+      "cv_loss_start": 0.000485954117794955,
+      "cv_loss_end": 0.0004713966339051207,
+      "coef": {
+        "bias": -4.3586430569570425,
+        "weight": [
+          1.1345064887953742,
+          1.713821344502621,
+          1.3359666723250383
+        ],
+        "feat_mean": [
+          -1.1959235406549356,
+          2.34657979580129,
+          -1.5631069274558662
+        ],
+        "feat_std": [
+          0.957259985954008,
+          1.9885668994911838,
+          1.5738153931469432
+        ]
+      }
+    },
+    "train_seeds": [
+      100
+    ],
+    "test_seeds": [
+      103
+    ]
+  }
+]
