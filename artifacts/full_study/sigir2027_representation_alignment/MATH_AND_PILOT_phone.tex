@@ -1,0 +1,254 @@
+% Phone portrait. Compile twice from this directory:
+%   pdflatex MATH_AND_PILOT_phone.tex && pdflatex MATH_AND_PILOT_phone.tex
+\documentclass[11pt]{article}
+
+\usepackage[
+  paperwidth=108mm,
+  paperheight=192mm,
+  top=7mm,bottom=9mm,left=6.5mm,right=6.5mm
+]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{needspace}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em}
+\setlist[itemize]{leftmargin=1.05em,itemsep=0.18em,topsep=0.15em}
+\setlist[enumerate]{leftmargin=1.15em,itemsep=0.28em,topsep=0.2em}
+\pagestyle{plain}
+\emergencystretch=2em
+\sloppy
+
+\newcommand{\phonesection}[1]{\Needspace{7\baselineskip}\section*{#1}}
+\newcommand{\phonesub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
+
+\title{\textbf{When ordinary likelihood is enough}\\[0.2em]
+\large Checked mathematics, and a pilot that stopped\\[0.1em]
+\normalsize Phone note}
+\author{Working note}
+\date{30 December 2026 (Asia/Jerusalem)}
+
+\begin{document}
+\maketitle
+
+This note states the mathematics the pilot was allowed to use, and what the pilot did. The statements were derived, checked, revised, and checked again. The pilot used seeds 100, 101 and 102. It stopped at the undistorted gate. It is not a confirmatory result.
+
+The question is when correcting a distorted recommender from biased logged feedback needs counterfactual learning, and when ordinary likelihood is enough. The outcome is greedy recommendation value.
+
+\phonesection{1. Two-item model}
+
+Groups \(g=1,\ldots,G\) have shares \(p_g>0\) summing to 1. A row draws group \(g\) with probability \(p_g\). Given the group, the logger shows item~1 with probability \(\rho_g\in(0,1)\), independently of the two rewards. The reward is binary:
+\[
+q(g,0)=b_g,\qquad q(g,1)=b_g+\delta_g,
+\]
+with both click probabilities in \([0,1]\).
+
+A shared decision recommends one item to every group. The population advantage of item~1 is
+\[
+\Delta=\sum_g p_g\delta_g.
+\]
+Item~1 is the better shared item exactly when \(\Delta>0\). Let \(r=\sum_g p_g\rho_g\), with \(0<r<1\).
+
+The logged mean rewards are
+\begin{align*}
+\mu_1^L&=\frac{\sum_g p_g\rho_g(b_g+\delta_g)}{r},\\
+\mu_0^L&=\frac{\sum_g p_g(1-\rho_g)b_g}{1-r},
+\end{align*}
+and \(D=\mu_1^L-\mu_0^L\).
+
+Ordinary likelihood estimates each item mean by the click rate on the rows that showed that item, and recommends the item with the higher estimate. If a finite sample never shows one item, or if the two estimated means are equal, the decision is a fair coin. If \(D\neq 0\), infinite-data ordinary likelihood recommends item~1 exactly when \(D>0\).
+
+\phonesub{The logged difference}
+
+Write
+\begin{align*}
+M&=\sum_g p_g\rho_g\delta_g,\\
+\operatorname{Cov}(\rho,\delta)&=M-r\Delta,\\
+\operatorname{Cov}(\rho,b)&=\sum_g p_g\rho_g b_g-r\sum_g p_g b_g.
+\end{align*}
+Then
+\[
+D=\Delta+\frac{\operatorname{Cov}(\rho,\delta)}{r}+\frac{\operatorname{Cov}(\rho,b)}{r(1-r)}.
+\]
+If the item-0 mean is the same in every group, the second covariance is zero and \(D=M/r\).
+
+\phonesub{When likelihood chooses the worse item}
+
+Assume \(\Delta\neq 0\) and \(D\neq 0\). Infinite-data ordinary likelihood selects the worse shared item exactly when \(\Delta\) and \(D\) have opposite signs. If the baseline is constant, this is the same as opposite signs of \(\Delta\) and \(M\). If the baseline varies, the sign of \(M\) need not determine the decision. If every group has the same exposure, then \(D=\Delta\).
+
+\phonesub{Three examples}
+
+Each example has two groups of share \(1/2\). In each one, \(\Delta>0>D\), so likelihood recommends the worse shared item.
+
+\begin{itemize}
+  \item Two users, item~1 \(=X\): \(\Delta=0.01\), \(D=-0.014\), logged margin \(0.000730\).
+  \item Constant baseline \(1/2\): \(\Delta=0.02\), \(D=-0.028\), logged margin \(0.000392\).
+  \item Varying baseline: \(\Delta=0.10\), \(D=-0.46\), logged margin \(0.109888\).
+\end{itemize}
+
+The two-user inputs are \(b=(0.04,0.06)\), \(\delta=(0.06,-0.04)\), \(\rho=(0.10,0.90)\). The constant-baseline inputs are \(\delta=(0.08,-0.04)\) and \(\rho=(0.10,0.90)\), so \(M=-0.014\). The varying-baseline inputs are \(b=(0.1,0.8)\), \(\delta=(0.1,0.1)\), \(\rho=(0.9,0.1)\). Every group prefers item~1, and \(M/r=0.1\), but the logged means are \(0.27\) and \(0.73\).
+
+\phonesub{Two margins}
+
+Assume \(\Delta\neq 0\) and \(D\neq 0\). The population margin is the value lost by ordinary likelihood:
+\[
+m_{\mathrm{pop}}=|\Delta|\,\mathbf{1}\{\Delta D<0\}.
+\]
+When the signs disagree, this margin equals \(|\Delta|\). When they agree, it is 0. If \(D=0\), the infinite-data decision is a tie, and the fair-coin rule loses \(|\Delta|/2\) in expectation.
+
+The logged margin is a cross-entropy gap, not the signed difference \(D\). Let \(\bar\mu=r\mu_1^L+(1-r)\mu_0^L\), and write \(H\) for binary entropy. When \(\Delta D>0\), the logged margin is 0. When \(\Delta D<0\),
+\[
+m_{\mathrm{log}}=H(\bar\mu)-r H(\mu_1^L)-(1-r)H(\mu_0^L).
+\]
+The signs determine whether this margin is positive. Its size also depends on the logged means. On the constant-baseline example, \(D=-0.028\) both at baseline \(1/2\) and at baseline \(0.05\), while the logged margin is \(0.000392\) nats and \(0.002897\) nats.
+
+\phonesection{2. Weighted estimation}
+
+The Horvitz--Thompson mean of item~1 is unbiased for the population value of item~1. The self-normalized inverse-propensity mean is the maximizer of weighted Bernoulli likelihood with one free probability per item. With independent rows and \(0<\rho_g<1\), it converges to that population value. Infinite-data weighted likelihood therefore recommends the better shared item, and it repairs all three reversals above. In this saturated model, the repair does not require direct maximization of policy value.
+
+The finite-sample self-normalized mean is generally biased. The Horvitz--Thompson mean is unbiased and can fall outside \([0,1]\). Stage~A's weighted learner is the statistic \(W\) of Section~5. That statistic subtracts the known baseline and then divides by the propensity.
+
+\phonesection{3. Blocks}
+
+A block partition puts every group in exactly one nonempty block. Groups in a block share one decision. Let \(\delta_B\) be the share-weighted advantage inside block \(B\). The representation gap is
+\[
+G_{\mathrm{rep}}(\mathcal B)
+=\sum_g p_g\max(0,\delta_g)
+-\sum_B p_B\max(0,\delta_B).
+\]
+The baseline cancels. Splitting blocks cannot increase this gap.
+
+Let \(D_B\) be the logged mean difference inside block \(B\). Assume \(\delta_B\neq 0\) and \(D_B\neq 0\). The objective gap is
+\[
+G_{\mathrm{obj}}(\mathcal B)
+=\sum_B p_B\,|\delta_B|\,\mathbf{1}\{\delta_B D_B<0\}.
+\]
+If the baseline is constant inside the block, \(D_B\) has the sign of the block's logged advantage. If every block is one group, the objective gap is 0.
+
+One checked split uses baseline \(1/2\) and groups \((p,\delta,\rho)=(1/4,0.08,0.1)\), \((1/4,-0.04,0.9)\), \((1/2,0.1,0.5)\). One block has objective gap 0. Splitting off the third group raises the objective gap to \(0.01\).
+
+\phonesection{4. The simulator}
+
+\phonesub{Click model and learners}
+
+The default world has popularity weight 0. The clean score is the BPR dot product, standardized by one mean \(m\) and one standard deviation \(s>0\) over all user--item pairs. Signal kept is the average, over users, of the correlation between a user's biased scores and clean scores. With residual strength \(\gamma=0\),
+\[
+q^*(u,a)=\sigma\bigl(\alpha z(u,a)+c\bigr),
+\]
+\[
+z(u,a)=\frac{x_u\cdot a_a-m}{s},
+\]
+and the calibrated \(\alpha\) is positive. With \(\gamma>0\), the click logit adds \(\gamma\alpha\,\phi_{\mathrm{std}}(u,a)\), and the click offset is re-solved so the reference click rate stays at its target. Then \(q^*\) need not increase with the clean score.
+
+Greedy value is \(\sum_u\mathrm{prior}(u)\,q^*(u,\pi(u))\). The user prior is not uniform. Greedy ties go to the first item.
+
+The affine class corrects each side by \((I+D)x+b\), with a full matrix. The score is the corrected dot product. NLL fits \(\sigma(\tau s(u,a)+\beta)\) with \(\tau>0\) and a global click bias. Neither changes the greedy item. Unweighted logged binary cross-entropy estimates
+\[
+L(h)=\sum_u\mathrm{prior}(u)\sum_a\pi_0(a\mid u)\,
+\ell\bigl(q^*(u,a),\hat q_h(u,a)\bigr).
+\]
+
+The affine-plus-group class adds one learned vector offset for each cluster of the biased user vectors and each cluster of the biased item vectors, after the affine map. Distortion clusters are k-means groups on the clean vectors, with \(k\) between 8 and 64. Click rates and logging probabilities are not constant inside a cluster, so the one-group result of the block model does not transfer to this class.
+
+For a clip \(c\), the weighted-NLL training weight is \(\min(1/\pi_0(a\mid u),c)\), divided by the mean of those clipped weights. No clip means \(c=\infty\). Without a clip and with full support, the population risk is proportional to cross-entropy averaged uniformly over items. A finite clip changes that target: item \(a\) receives weight \(\min\{1,c\,\pi_0(a\mid u)\}\).
+
+Unclipped weights are unstable. The draws use the simulator logger, policy seed 20261229, and simulation seeds 3000 through 3399. Over 400 draws of 6,250 rows, the median raw effective sample size was 11.9 on the undistorted world of seed 100, and 22.2 on the warp world of seed 101. The 10th and 90th percentiles were 2.8 and 33.6, and 4.7 and 57.2. Clipping the raw weight at 100 raised those medians to 3,239 and 3,790.
+
+DR is trained as a softmax policy and selected by a validation lower bound. The reported outcome is the greedy value of the fitted scores.
+
+\phonesub{Numerical margins}
+
+A search returns a feasible model. Its value is a lower bound on the class ceiling \(\hat V_{\mathcal H}\). The numerical population margin is \(\hat V_{\mathcal H}-V(\hat h_{\mathrm{NLL}})\). It can err in either direction.
+
+The numerical logged margin uses tolerance \(0.001\), fixed before the pilot:
+\[
+\hat m_{\mathrm{log}}
+=\min\{L(h):V(h)\ge \hat V_{\mathcal H}-0.001\}
+-\hat L_{\mathcal H}.
+\]
+This is a tolerance estimate, not a bound on the exact logged margin. The representation-gap estimate is the unrestricted greedy value minus \(\hat V_{\mathcal H}\). The existing restore penalty toward the identity is not part of the logging risk, and the ceiling fits do not use it.
+
+\phonesub{When the population margin is zero}
+
+If some model in the class equals \(q^*\) everywhere a user has positive prior, and the logger gives every item positive probability, then the population margin is zero. This condition is sufficient. It is not necessary.
+
+A restricted class can have a positive population margin even under uniform logging. In the checked counterexample, one user has item features \((0,2,3)\) and click rates \((0.5,0.05,0.6)\). The model \(\sigma(\theta x+\beta)\) fitted under uniform logging has \(\theta\approx-0.015\) and recommends the item of rate \(0.5\).
+
+\phonesub{Warp}
+
+A warp is a rescaled linear mix of the clean vector and a linear image of that vector. On seeds 100--102, at signal kept 0.75, the mixed maps have condition numbers between 15 and 114. Inverting them recovers the clean dot products up to one positive scale.
+
+If both mixed maps are invertible, \(\gamma=0\), \(\alpha>0\), and the logger has full support, the affine class can represent \(q^*\), and the population margin is zero. On a cell where those conditions hold, a numerical population margin above \(0.002\) is a failed fit.
+
+\phonesection{5. Finite samples}
+
+Under a constant baseline, let \(A_i=1\) when item~1 is shown. The known-baseline rule uses \(Z_i=A_i(R_i-b)\), which has mean \(M\). The weighted known-baseline rule uses \(W_i=(A_i/\rho_{g_i})(R_i-b)\), which has mean \(\Delta\). Let \(\sigma_L\) and \(\sigma_W\) be the per-row standard deviations. If rows are independent, \(\Delta>0\) and \(M<0\), then
+\[
+N>\frac{\sigma_W\sigma_L}{|\Delta M|}
+\]
+is necessary and sufficient for the Cantelli upper bound on the regret of \(W\) to fall below the Cantelli lower bound on the regret of the known-baseline rule. The inequality does not apply to ordinary likelihood, to NLL, or to the simulator.
+
+The counterexample has shares \((0.99,0.01)\), advantages \((-0.003,0.5)\), exposure \((0.999,5\cdot 10^{-5})\), baseline \(1/2\), \(\Delta=0.00203\), \(M=-0.00297\), and \(N=585{,}248\). The inequality holds. Over 2,000 replications, the weighted rule was wrong with probability 0.755, the known-baseline rule with probability 1.000, and ordinary likelihood with probability 0.684.
+
+Stage~A, opposed narrow, baseline \(0.05\): shared ordinary-likelihood error was 0.996 at 1,000 rows and 1.000 at 20,000 rows. Per-group error was 0.064 and 0. At 25 rows, ordinary likelihood was wrong with probability 0.629 and \(W\) with probability 0.810.
+
+For a model fitted by unweighted NLL,
+\[
+V^*-V(\hat h)
+=G_{\mathrm{rep}}+m_{\mathrm{pop}}
++\bigl(V(h_{\mathrm{NLL}})-V(\hat h)\bigr).
+\]
+The last term contains sampling error and optimization error. For weighted NLL or DR, the same subtraction also contains the value difference between the two population solutions. No sample-size theorem is claimed for NLL with a learned bias.
+
+\phonesection{6. Pilot plan}
+
+The pilot uses seeds 100, 101 and 102. It ends with a report.
+
+The three gaps are the representation gap, the population margin, and the finite-sample remainder of the NLL fit. The pilot has separated them only when the undistorted gate passed, the warp cell is invertible and its numerical population margin is at most \(0.002\), and the cluster contrast or the residual contrast passed its gate and has a numerical representation gap or population margin of at least \(0.005\). A failed warp fit does not count as a separated gap.
+
+Unless a step says otherwise, a gate uses the mean over the three seeds, and the report shows each seed. A failed cluster gate drops only the cluster contrast. A failed residual gate drops only the residual contrast. A failed undistorted gate stops the pilot. A weighted-NLL failure drops only weighted NLL.
+
+\begin{enumerate}
+\item Undistorted world, \(\gamma=0\), affine class, 6,250 and 100,000 rows. NLL and DR must each have mean greedy value within \(0.01\) of the uncorrected bank. If the gate fails, fix the optimizer, the regularization, and an eligible identity correction, then repeat. If it fails again, stop. Then fit weighted NLL with raw clips 100, 1,000, and no clip. Freeze the smallest clip whose mean is within \(0.01\) of the bank at both row counts. If none passes, drop weighted NLL.
+\item Warp world, signal kept 0.75, \(\gamma=0\), affine class. If either mixed map has condition number above \(10^4\), the warp contrast is unidentified. Otherwise compute the numerical margins. If the population margin exceeds \(0.002\), refit once. If it still exceeds \(0.002\), record a fit failure and skip warp training. If the margin is at most \(0.002\), train the kept learners at 6,250 and 100,000 rows.
+\item Cluster world, signal kept 0.75, \(\gamma=0\), both classes, 100,000 rows. An oracle group fit must recover at least 70 percent of the greedy gap between the affine ceiling and the clean greedy value. If it does not, skip this contrast. Passing the gate shows partial recovery, not a closed representation gap.
+\item Residual world: family \texttt{rstar}, with \(s=1\), \(m=4\) and \(\psi=\tanh\), at \(\gamma=0.5\), on warp at signal kept 0.75. Recheck the locked gates on every pilot seed. At least 20 percent of users must change their best item. The affine softmax-oracle value minus the affine likelihood-oracle value must rise by at least \(0.025\). The softmax value ceiling must exceed the logger by at least \(0.09\). The logger click rate must stay within \(0.01\) of the \(\gamma=0\) world, and the logger effective sample size within 20 percent. The noise control \texttt{nc1} must move that oracle gap by at most \(0.005\). If any gate fails, or if the affine greedy population margin is below \(0.005\), skip this contrast.
+\item Write the report and stop.
+\end{enumerate}
+
+\phonesection{7. Pilot result}
+
+The pilot ran on 29 December 2026, from 23:06 to 23:13 Jerusalem time, on the CPU. The undistorted gate failed twice, so the pilot stopped. Warp, cluster, and residual cells were not trained. Weighted NLL was not fit. The three gaps were not separated.
+
+The mean bank greedy value over the three seeds is \(0.3029\). The gate asks each learner's mean greedy value to stay within \(0.01\) of that bank.
+
+The first attempt used learning rate \(0.001\), 20 epochs, and identity penalty \(0.0001\). Identity was eligible.
+\begin{itemize}
+  \item NLL at 6,250 rows: mean \(0.3024\), gap \(0.0005\), pass.
+  \item DR at 6,250 rows: mean \(0.2929\), gap \(0.0100\), fail.
+  \item NLL at 100,000 rows: mean \(0.3029\), gap \(0.0000\), pass.
+  \item DR at 100,000 rows: mean \(0.2867\), gap \(0.0163\), fail.
+\end{itemize}
+
+The repair used learning rate \(0.0003\), 16 epochs, and identity penalty \(0.01\).
+\begin{itemize}
+  \item NLL at 6,250 rows: mean \(0.3027\), gap \(0.0002\), pass.
+  \item DR at 6,250 rows: mean \(0.2934\), gap \(0.0095\), pass.
+  \item NLL at 100,000 rows: mean \(0.3029\), gap \(0.0000\), pass.
+  \item DR at 100,000 rows: mean \(0.2877\), gap \(0.0152\), fail.
+\end{itemize}
+
+On the repair, the 100,000-row DR greedy values were \(0.2875\), \(0.2868\) and \(0.2886\) on seeds 100, 101 and 102. Every DR row selected the trained softmax policy. Its validation DR lower bound beat the identity policy, and its greedy value stayed below the bank.
+
+The unclipped inverse-propensity effective sample sizes on the 100,000 training rows were \(5.50\), \(30.82\) and \(100.29\).
+
+The pilot does not claim a rule for when to reweight, a finite-sample theorem for NLL, or a confirmatory result from three seeds.
+\end{document}
